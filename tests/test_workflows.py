@@ -201,3 +201,54 @@ def test_auto_merge_uses_structured_output_and_auto_flag(repo_root):
     assert "--json-schema" in text, "auto-merge must demand a structured verdict"
     assert "--auto" in text, "auto-merge must defer to branch protection via gh pr merge --auto"
     assert "structured_output" in text
+
+
+# The lanes a bot's pull request starts by itself. No other lane runs on an event dependabot triggers.
+BOT_PR_LANES = ("claude-review.yml", "claude-auto-merge.yml")
+STAND_DOWN_EXPR = "${{ github.actor == 'dependabot[bot]' && secrets.CLAUDE_CODE_OAUTH_TOKEN == '' }}"
+STAND_DOWN = "env.DEPENDABOT_WITHOUT_TOKEN == 'true'"
+NOT_STOOD_DOWN = "env.DEPENDABOT_WITHOUT_TOKEN != 'true'"
+
+
+def test_dependabot_run_without_the_token_stands_down(repo_root):
+    """GitHub gives a run that dependabot starts the repository's Dependabot secrets, never its
+    Actions secrets. Until the OAuth token is stored there too, that run has no Claude credential,
+    and claude-code-action failed both checks on every bump (#153, #154). The lane says so and
+    stops instead: nothing is reviewed, evaluated, approved or merged. Only that run stands down:
+    any other run without the token must still fail, because there a secret is missing."""
+    for name in BOT_PR_LANES:
+        data = load_yaml(repo_root / ".github" / "workflows" / name)
+        for job_name, job in data["jobs"].items():
+            where = f"{name}:{job_name}"
+            assert job["env"].get("DEPENDABOT_WITHOUT_TOKEN") == STAND_DOWN_EXPR, (
+                f"{where}: stand down only when dependabot started the run and the OAuth token is absent"
+            )
+            steps = job["steps"]
+            said = [i for i, s in enumerate(steps) if STAND_DOWN in str(s.get("if", ""))]
+            assert len(said) == 1, f"{where}: exactly one step says why Claude did not run"
+            step = steps[said[0]]
+            assert "uses" not in step and "::warning" in step["run"] and "GITHUB_STEP_SUMMARY" in step["run"], (
+                f"{where}: a run that stands down says so in a warning and in the job summary"
+            )
+            assert "${{" not in step["run"], f"{where}: nothing is interpolated into the script"
+            assert "${{" not in "".join(map(str, (step.get("env") or {}).values())), f"{where}: the message is fixed text"
+            claude = [i for i, s in enumerate(steps) if str(s.get("uses", "")).startswith("anthropics/claude-code-action")]
+            assert claude and said[0] < claude[0], f"{where}: say it before the step that would have failed"
+            # Claude and everything after it (the auto-merge lane's approve-and-merge step) are held back.
+            for held in steps[claude[0]:]:
+                assert NOT_STOOD_DOWN in str(held.get("if", "")), (
+                    f"{where}: step '{held.get('name', held.get('uses'))}' must not run when the lane stood down"
+                )
+            # The stand-down adds a condition; it never replaces the config switch each step already had.
+            for i in (said[0], *range(claude[0], len(steps))):
+                assert "_enabled == 'true'" in steps[i]["if"], f"{where}: step {i} lost its config gate"
+
+
+def test_only_the_bot_pr_lanes_stand_down(claude_workflow_files):
+    """A lane no dependabot event can start has no reason to pass without a credential."""
+    for path in claude_workflow_files:
+        if path.name in BOT_PR_LANES:
+            continue
+        assert "DEPENDABOT_WITHOUT_TOKEN" not in path.read_text(encoding="utf-8"), (
+            f"{path.name}: only the pull-request lanes stand down on a dependabot run"
+        )

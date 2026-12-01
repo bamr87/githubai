@@ -23,6 +23,8 @@ gh secret set CLAUDE_CODE_OAUTH_TOKEN     # paste it
 
 Every workflow uses `CLAUDE_CODE_OAUTH_TOKEN` first and falls back to an `ANTHROPIC_API_KEY` secret only when the OAuth token is absent. Organizations: set it once as an org secret and every adopted repo inherits it.
 
+If dependabot opens pull requests in the repo, store the token as a Dependabot secret as well (`gh secret set CLAUDE_CODE_OAUTH_TOKEN --app dependabot`): a run that dependabot triggers reads only those. Without it the review and auto-merge lanes stand down on dependabot's pull requests with a warning, and a person reviews and merges them.
+
 Then install the [Claude GitHub App](https://github.com/apps/claude) on the repo — `claude-code-action` uses it for branch, comment, and PR operations.
 
 ## 3. Tell Claude what your repo is

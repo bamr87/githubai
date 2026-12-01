@@ -6,6 +6,12 @@ name: Claude Review
 # merges - the auto-merge lane (claude-auto-merge.yml) has its own
 # independent gate. Re-review on demand with the `claude:review` label.
 #
+# A run that Dependabot starts reads the repository's Dependabot secrets,
+# never its Actions secrets (GitHub's rule). Until CLAUDE_CODE_OAUTH_TOKEN is
+# stored there too, that run has no Claude credential: it says so in a warning
+# and stands down, so the check passes with nothing reviewed. Any other run
+# without the token still fails.
+#
 # Reusable: call from any repo as
 #   uses: bamr87/githubai/.github/workflows/claude-review.yml@main
 #   secrets: inherit
@@ -90,6 +96,13 @@ jobs:
       # writes as that App's bot, so its work is authored by an identity you can
       # review and approve; either one missing keeps the lane exactly as before.
       HAS_AGENT_APP: ${{ secrets.AGENT_APP_CLIENT_ID != '' && secrets.AGENT_APP_PRIVATE_KEY != '' }}
+      # GitHub gives a run that Dependabot starts (github.actor is dependabot[bot])
+      # the repository's Dependabot secrets, never its Actions secrets. Without
+      # the OAuth token among them Claude cannot run, and claude-code-action
+      # would fail this check on every bump. That run says so and stands down
+      # instead. Only that run: any other one without the token still fails,
+      # because there a secret is missing.
+      DEPENDABOT_WITHOUT_TOKEN: ${{ github.actor == 'dependabot[bot]' && secrets.CLAUDE_CODE_OAUTH_TOKEN == '' }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -130,8 +143,21 @@ jobs:
       - name: Remove framework checkout
         run: rm -rf .githubai-framework
 
+      - name: Stand down (a Dependabot run without the Claude token)
+        if: steps.cfg.outputs.review_enabled == 'true' && env.DEPENDABOT_WITHOUT_TOKEN == 'true'
+        env:
+          TITLE: Claude Review did not run
+          MESSAGE: >-
+            Dependabot started this run, and GitHub gives such a run the repository's Dependabot secrets instead of its Actions secrets.
+            CLAUDE_CODE_OAUTH_TOKEN is not among them, so Claude did not review this pull request.
+            To have Dependabot's pull requests reviewed, store the token under Settings > Secrets and variables > Dependabot as well.
+            To review this one, add the claude:review label; a run that a person starts reads the Actions secrets.
+        run: |
+          echo "::warning title=${TITLE}::${MESSAGE}"
+          printf '### %s\n\n%s\n' "$TITLE" "$MESSAGE" >> "$GITHUB_STEP_SUMMARY"
+
       - name: Review with Claude
-        if: steps.cfg.outputs.review_enabled == 'true'
+        if: steps.cfg.outputs.review_enabled == 'true' && env.DEPENDABOT_WITHOUT_TOKEN != 'true'
         uses: anthropics/claude-code-action@v1
         with:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
