@@ -50,7 +50,41 @@ permissions:
   contents: read
 
 jobs:
+  # A Dependabot-triggered run gets no repository secrets (Dependabot has its own
+  # secret store), so claude-code-action exits non-zero with `Environment variable
+  # validation failed` for a missing credential, not for anything in the pull
+  # request. Ask first, so an absent credential is a skip, not a failure (the
+  # fleet pattern: bamr87/godotgo claude-code-review.yml). A comparison, never
+  # the value, is probed.
+  preflight:
+    name: Claude credential present?
+    # The kill switch lives here too; a manual dispatch bypasses it.
+    if: ${{ github.event_name == 'workflow_dispatch' || vars.CLAUDE_REVIEW_ENABLED != 'false' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      armed: ${{ steps.probe.outputs.armed }}
+    steps:
+      - id: probe
+        env:
+          ARMED: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN != '' }}
+        run: |
+          set -euo pipefail
+          echo "armed=$ARMED" >> "$GITHUB_OUTPUT"
+          if [ "$ARMED" = "true" ]; then
+            echo "A Claude credential is present."
+            exit 0
+          fi
+          echo "::warning title=Claude Review skipped::No CLAUDE_CODE_OAUTH_TOKEN reachable from this run (a Dependabot run has no repository secrets). Skipping instead of failing; No review is posted."
+          {
+            echo "### Claude Review skipped: no credential"
+            echo
+            echo "No review is posted."
+            echo "To run on Dependabot pull requests, add \`CLAUDE_CODE_OAUTH_TOKEN\` as a Dependabot secret."
+          } >> "$GITHUB_STEP_SUMMARY"
+
   review:
+    needs: preflight
     # Kill switch (fleet convention — bamr87/bamr87 docs/HARNESS-OPS.md): the lane
     # can be disarmed from the repo's Variables, without a commit. The variable
     # absent or anything but 'false' keeps it on; a manual dispatch always runs.
@@ -58,6 +92,7 @@ jobs:
     # Same-repo branches only (fork PRs have no secret access). Drafts wait
     # until ready unless a maintainer applies `claude:review` explicitly.
     if: |
+      needs.preflight.outputs.armed == 'true' &&
       (github.event_name == 'workflow_dispatch' || vars.CLAUDE_REVIEW_ENABLED != 'false') &&
       (
         github.event_name != 'pull_request' ||

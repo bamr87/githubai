@@ -51,7 +51,41 @@ permissions:
   contents: read
 
 jobs:
+  # A Dependabot-triggered run gets no repository secrets (Dependabot has its own
+  # secret store), so claude-code-action exits non-zero with `Environment variable
+  # validation failed` for a missing credential, not for anything in the pull
+  # request. Ask first, so an absent credential is a skip, not a failure (the
+  # fleet pattern: bamr87/godotgo claude-code-review.yml). A comparison, never
+  # the value, is probed.
+  preflight:
+    name: Claude credential present?
+    # The kill switch lives here too; a manual dispatch bypasses it.
+    if: ${{ github.event_name == 'workflow_dispatch' || vars.CLAUDE_AUTO_MERGE_ENABLED != 'false' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      armed: ${{ steps.probe.outputs.armed }}
+    steps:
+      - id: probe
+        env:
+          ARMED: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN != '' }}
+        run: |
+          set -euo pipefail
+          echo "armed=$ARMED" >> "$GITHUB_OUTPUT"
+          if [ "$ARMED" = "true" ]; then
+            echo "A Claude credential is present."
+            exit 0
+          fi
+          echo "::warning title=Claude Auto-Merge skipped::No CLAUDE_CODE_OAUTH_TOKEN reachable from this run (a Dependabot run has no repository secrets). Skipping instead of failing; Fails closed: a skipped evaluation never approves or enables auto-merge."
+          {
+            echo "### Claude Auto-Merge skipped: no credential"
+            echo
+            echo "Fails closed: a skipped evaluation never approves or enables auto-merge."
+            echo "To run on Dependabot pull requests, add \`CLAUDE_CODE_OAUTH_TOKEN\` as a Dependabot secret."
+          } >> "$GITHUB_STEP_SUMMARY"
+
   evaluate:
+    needs: preflight
     # Kill switch (fleet convention — bamr87/bamr87 docs/HARNESS-OPS.md): the lane
     # can be disarmed from the repo's Variables, without a commit. The variable
     # absent or anything but 'false' keeps it on; a manual dispatch always runs.
@@ -59,6 +93,7 @@ jobs:
     # Workflow-level prefilter; the authoritative gate (config allowed_authors
     # and allowed_paths) is enforced against the merged config below.
     if: |
+      needs.preflight.outputs.armed == 'true' &&
       (github.event_name == 'workflow_dispatch' || vars.CLAUDE_AUTO_MERGE_ENABLED != 'false') &&
       (
         github.event_name != 'pull_request' ||
