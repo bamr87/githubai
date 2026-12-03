@@ -1,0 +1,73 @@
+{
+  "name": "githubai",
+  "displayName": "githubai",
+  "description": "GitHub and AI across the SDLC: repositories, issues, runs and the PR queue in VS Code, on the editor's own GitHub session. Every write is a plan you confirm.",
+  "version": "0.7.0",
+  "publisher": "bamr87",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/bamr87/githubai.git",
+    "directory": "packages/vscode"
+  },
+  "homepage": "https://github.com/bamr87/githubai#readme",
+  "bugs": {
+    "url": "https://github.com/bamr87/githubai/issues"
+  },
+  "categories": [
+    "Other"
+  ],
+  "keywords": [
+    "github",
+    "pull requests",
+    "actions",
+    "ai",
+    "claude"
+  ],
+  "engines": {
+    "vscode": "^1.101.0"
+  },
+  "main": "./dist/extension.cjs",
+  "activationEvents": [],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": true
+    },
+    "virtualWorkspaces": true
+  },
+  "contributes": {
+    "commands": [
+      {
+        "command": "githubai.open",
+        "title": "Open",
+        "category": "githubai"
+      },
+      {
+        "command": "githubai.signIn",
+        "title": "Sign in to GitHub",
+        "category": "githubai"
+      },
+      {
+        "command": "githubai.refresh",
+        "title": "Refresh",
+        "category": "githubai"
+      }
+    ]
+  },
+  "scripts": {
+    "build": "node esbuild.mjs --production",
+    "build:dev": "node esbuild.mjs",
+    "package": "vsce package --no-dependencies -o githubai.vsix",
+    "test": "vitest run",
+    "e2e": "vitest run --config vitest.browser.config.ts"
+  },
+  "devDependencies": {
+    "@bamr87/githubai-core": "*",
+    "@bamr87/githubai-engine": "*",
+    "@bamr87/githubai-github": "*",
+    "@types/vscode": "~1.101.0",
+    "@vscode/vsce": "^4.1.1"
+  }
+}
