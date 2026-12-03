@@ -19,3 +19,13 @@ node_modules/
 
 # Cloudflare wrangler state
 app/relay/.wrangler/
+
+# The product workspace in packages/ (its own packages/.gitignore covers the rest). The
+# lockfile packages/package-lock.json is committed on purpose (ADR 0007 decision 9).
+packages/**/node_modules/
+packages/**/dist/
+*.vsix
+
+# githubai's local data directory, and screen recordings from verify runs (screenshots stay)
+.githubai/
+test/evidence/**/*.webm

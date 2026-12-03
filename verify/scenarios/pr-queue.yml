@@ -1,0 +1,58 @@
+# =============================================================================
+# verify/scenarios/pr-queue.yml — a USER SCENARIO (scenario/v1)
+# =============================================================================
+# kit: verify v0.1.0 (seeded from bamr87/bamr87 templates/verify/)
+#
+# A scenario is the sequence of things a person does to use one feature, written
+# so that BOTH a deterministic runner (verify/runner.mjs) and an AI agent can
+# execute it. Keep scenarios small: one feature, one path through it. Steps:
+#
+#   - goto: /route                       navigate (relative to app.url)
+#   - click: <selector>                  Playwright selector (text=…, role=…, css)
+#   - fill: { selector, value }          type into a field
+#   - press: Enter                       key press on the focused element
+#   - select: { selector, value }        <select> option
+#   - hover: <selector>
+#   - wait: { selector | ms | url }      wait for an element, a delay, or a URL substring
+#   - expect: { visible: <selector> }    assertions — any of:
+#             { hidden: <selector> }
+#             { text: "substring" }      page text contains
+#             { title: "substring" }     document.title contains
+#             { url: "substring" }       location.href contains
+#             { count: { selector, min, max } }
+#             { no_console_errors: true }
+#             { no_horizontal_scroll: true }
+#             { status: 200 }            last main-frame response status
+#   - screenshot: <name>                 → test/evidence/<scenario id>/<viewport>-<name>.png
+#   - eval: { name, script }             record a JS expression's value in report.json
+#
+# `viewports` lists names from verify/verify.yml (or inline {width,height});
+# the runner executes the whole scenario once per viewport.
+# =============================================================================
+id: pr-queue
+feature: GHAI-011
+title: "The PR queue shows every open pull request in the workspace, grouped, with who moves next"
+description: "A maintainer opens the PR queue for the demo organization acme and sees its open pull requests across repositories in groups, each row naming the repository and number, the checks summary, readiness and who moves next. There is no merge or close action anywhere."
+viewports: [desktop, narrow]
+steps:
+  # The default view reads the queue as decisions: groups of one-line rows, each naming repo#number.
+  - goto: /prs
+  - expect: { status: 200 }
+  - expect: { visible: "main, [role=main]" }
+  - wait: { selector: "[data-pr]" }
+  - expect: { count: { selector: "[data-pr]", min: 2 } }
+  - expect: { text: "Ready for your decision" }
+  - expect: { text: "web#" }
+  - expect: { count: { selector: "role=button[name=/^(merge|close)\\b/i]", max: 0 } }
+  - expect: { no_horizontal_scroll: true }
+  - expect: { no_console_errors: true }
+  - screenshot: queue
+  # The All view is the same queue as a table: one row per pull request, with its repository.
+  - goto: /prs?view=all
+  - wait: { selector: "role=row" }
+  - expect: { count: { selector: "role=row", min: 2 } }
+  - expect: { text: "web#45" }
+  - expect: { count: { selector: "role=button[name=/^(merge|close)\\b/i]", max: 0 } }
+  - expect: { no_horizontal_scroll: true }
+  - expect: { no_console_errors: true }
+  - screenshot: queue-all

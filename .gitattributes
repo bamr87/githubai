@@ -1,0 +1,20 @@
+# Line endings: LF in every working tree, on every OS. biome (packages/biome.json, lineEnding "lf") and
+# .editorconfig require LF, and Git for Windows checks text out as CRLF by default (core.autocrlf=true),
+# which fails `npm run lint` on every source file and leaves the OpenAPI snapshot in CRLF. Git already
+# stores LF; this makes the checkout LF too. ci.yml's product-os job lints the Windows checkout.
+* text=auto eol=lf
+
+# Binary files: never converted.
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.webp binary
+*.woff binary
+*.woff2 binary
+*.pdf binary
+*.zip binary
+*.tgz binary
+*.gz binary
+*.vsix binary

@@ -80,3 +80,190 @@ jobs:
       contents: write
       pull-requests: write
     secrets: inherit
+
+  # The product's artifacts, for the release release-please just cut (ADR 0007 decisions 2, 9 and 10;
+  # docs/rebuild-plan.md § 5), in two jobs so that no dependency's code runs while a write credential is
+  # held. `build` holds only `contents: read` and does everything that runs the workspace's code: `npm ci`
+  # from the committed lockfile with install scripts off, the build, the tests, the smoke test, the packs,
+  # the SBOM and the multi-arch image, which it exports as an OCI archive carrying its SBOM and provenance
+  # attestations. `publish` holds the write permissions and only downloads those artifacts and publishes
+  # them: no checkout, no npm install, no build.
+  #
+  # Attached to the GitHub release: the single-file githubai.mjs with its sha256 (for CI consumers that
+  # must not npm install), the CLI tarball, the VS Code extension and a CycloneDX SBOM. The image goes to
+  # ghcr as built (both platforms and their attestations, digest unchanged) and is signed keyless with
+  # cosign (GitHub OIDC). npm publishes the same tarball with provenance only when NPM_TOKEN exists and
+  # the npm name `githubai` is unclaimed or already the token's; a missing credential skips its step with
+  # a warning, the preflight pattern above. Two things the maintainer provisions before the first release
+  # reaches users: NPM_TOKEN (without it `npx githubai@<version>` does not resolve), and the ghcr package's
+  # visibility set to public after its first push (a first push under a personal account is private, so
+  # an anonymous `docker pull` is denied). From 0.9.0 the extension is published to the Marketplace and
+  # Open VSX the same way (VSCE_PAT, OVSX_PAT).
+  build:
+    name: Build the release artifacts
+    needs: release
+    if: needs.release.outputs.release_created == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+    env:
+      VERSION: ${{ needs.release.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.release.outputs.tag_name }}
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: packages/package-lock.json
+      - name: Install from the committed lockfile (install scripts off)
+        # Nothing in the build needs a dependency's install script (the Dockerfile builds the same way),
+        # and ci.yml installs like this too, so a pull request proves this install builds and packages.
+        working-directory: packages
+        run: npm ci --no-audit --no-fund --ignore-scripts
+      - name: Build
+        working-directory: packages
+        run: npm run build
+      - name: Unit and contract tests
+        working-directory: packages
+        run: npm test
+      - name: Smoke-test the bundle and check its version
+        run: |
+          set -euo pipefail
+          node packages/cli/dist/githubai.mjs serve --demo --port 0 --check
+          got=$(node packages/cli/dist/githubai.mjs version)
+          echo "githubai version: $got"
+          case "$got" in
+            *"$VERSION"*) ;;
+            *) echo "::error::the bundle reports '$got', the release is $VERSION"; exit 1 ;;
+          esac
+      - name: Pack the CLI, the extension, the single file and the SBOM
+        run: |
+          set -euo pipefail
+          mkdir -p out
+          (cd packages/cli/dist && npm pack --ignore-scripts --pack-destination "$GITHUB_WORKSPACE/out")
+          (cd packages && npm run package -w vscode)
+          mv packages/vscode/githubai.vsix "out/githubai-$VERSION.vsix"
+          cp packages/cli/dist/githubai.mjs out/githubai.mjs
+          (cd out && sha256sum githubai.mjs > githubai.mjs.sha256)
+          (cd packages && npm sbom --sbom-format cyclonedx) > "out/githubai-$VERSION.cdx.json"
+          test -f "out/githubai-$VERSION.tgz"
+          ls -l out
+      - uses: docker/setup-qemu-action@v4
+      - uses: docker/setup-buildx-action@v4
+      - name: Build the multi-arch image into an OCI archive (with its SBOM and provenance)
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          platforms: linux/amd64,linux/arm64
+          sbom: true
+          provenance: mode=max
+          outputs: type=oci,dest=${{ runner.temp }}/image/githubai-image.oci.tar
+          labels: |
+            org.opencontainers.image.version=${{ env.VERSION }}
+            org.opencontainers.image.revision=${{ github.sha }}
+      - name: Upload the release files
+        uses: actions/upload-artifact@v7
+        with:
+          name: release-files
+          path: out/
+          if-no-files-found: error
+          retention-days: 7
+      - name: Upload the image archive
+        uses: actions/upload-artifact@v7
+        with:
+          name: release-image
+          path: ${{ runner.temp }}/image/githubai-image.oci.tar
+          if-no-files-found: error
+          compression-level: 0   # the layers are compressed already
+          retention-days: 7
+
+  publish:
+    name: Publish the release artifacts
+    needs: [release, build]
+    if: needs.release.outputs.release_created == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write   # gh release upload
+      packages: write   # push the image to ghcr.io
+      id-token: write   # cosign keyless signing and npm provenance
+    env:
+      TAG: ${{ needs.release.outputs.tag_name }}
+      VERSION: ${{ needs.release.outputs.version }}
+      IMAGE: ghcr.io/${{ github.repository }}
+      # Comparisons, never values: these print true or false.
+      HAS_NPM_TOKEN: ${{ secrets.NPM_TOKEN != '' }}
+    steps:
+      - name: Download the release files
+        uses: actions/download-artifact@v8
+        with:
+          name: release-files
+          path: out
+      - name: Download the image archive
+        uses: actions/download-artifact@v8
+        with:
+          name: release-image
+          path: image
+      - name: Attach the artifacts to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "$TAG" out/* --clobber --repo "$GITHUB_REPOSITORY"
+      - uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
+      - name: Push the image as built
+        # skopeo ships on the Ubuntu runner images. --all copies both platforms and the attestation
+        # manifests; --preserve-digests refuses any conversion, so the digest signed below is the one the
+        # build job produced. Credentials come from the docker login above.
+        id: image
+        run: |
+          set -euo pipefail
+          skopeo --version
+          skopeo copy --all --preserve-digests --digestfile "$RUNNER_TEMP/image.digest" \
+            oci-archive:image/githubai-image.oci.tar "docker://$IMAGE:$VERSION"
+          skopeo copy --all --preserve-digests \
+            oci-archive:image/githubai-image.oci.tar "docker://$IMAGE:latest"
+          echo "digest=$(cat "$RUNNER_TEMP/image.digest")" >> "$GITHUB_OUTPUT"
+      # sigstore publishes no floating v4 tag (only v4.0.0 to v4.1.4; v2 and v3 float), so this names the
+      # newest v4 release, which UPS-QA-40 allows for an action; Dependabot's github-actions updates move it.
+      - uses: sigstore/cosign-installer@v4.1.4
+      - name: Sign the image (keyless)
+        env:
+          DIGEST: ${{ steps.image.outputs.digest }}
+        run: cosign sign --yes "$IMAGE@$DIGEST"
+      - name: Can anyone pull it?
+        # A first push under a personal account creates a private package and nothing above fails for it, so
+        # warn until the maintainer makes the ghcr package public.
+        run: |
+          if ! skopeo inspect --raw --no-creds "docker://$IMAGE:$VERSION" > /dev/null 2>&1; then
+            echo "::warning title=Image not public::An anonymous pull of $IMAGE:$VERSION is denied: make the githubai package on ghcr.io public (package settings, Change visibility)."
+          fi
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+          registry-url: https://registry.npmjs.org
+      - name: Publish to npm with provenance
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: |
+          set -euo pipefail
+          if [ "$HAS_NPM_TOKEN" != "true" ]; then
+            echo "::warning title=npm publish skipped::No NPM_TOKEN on $GITHUB_REPOSITORY; the release carries githubai.mjs, the tarball, the .vsix and the image, but npx githubai@$VERSION will not resolve until the maintainer adds the token."
+            exit 0
+          fi
+          me=$(npm whoami)
+          if owners=$(npm owner ls githubai 2>/dev/null); then
+            if ! printf '%s\n' "$owners" | grep -q "^$me "; then
+              echo "::warning title=npm publish skipped::The npm name githubai belongs to someone else, not $me; publish under another name (docs/rebuild-plan.md § 9)."
+              exit 0
+            fi
+          fi
+          # The tarball the build job packed: no build and no lifecycle script runs here. The leading ./ matters:
+          # without it npm reads out/githubai-<version>.tgz as a GitHub owner/repo shorthand.
+          npm publish "./out/githubai-$VERSION.tgz" --provenance --access public --ignore-scripts

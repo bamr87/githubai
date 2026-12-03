@@ -12,7 +12,21 @@ compares the two). Repo-specific boxes go below `fleet-dod:end`, never inside.
 import re
 
 SECURITY_HEADINGS = ("## Supported versions", "## Reporting a vulnerability", "## Response window")
-SECURITY_SCOPE = ("claude-*.yml", "actions/load-config", "setup/install.sh", "app/relay/")
+# The shipped surfaces: the product packages people run with their tokens, the image, and the Actions half.
+SECURITY_SCOPE = (
+    "packages/core",
+    "packages/cli",
+    "packages/web",
+    "packages/vscode",
+    "Dockerfile",
+    "claude-*.yml",
+    "actions/load-config",
+    "setup/install.sh",
+    "app/relay/",
+)
+# The documents the policy must send a reporter to: the core's inventory and the security model always,
+# and the relay's own inventory for as long as the relay exists (it is frozen, and removed in P4).
+SECURITY_LINKS = ("docs/DATA-HANDLING.md", "docs/security.md")
 LINK_RE = re.compile(r"\]\(([^)\s]+)\)")
 
 PR_TEMPLATE_SECTIONS = ("## What & why", "## How verified", "## Risk & compatibility")
@@ -69,7 +83,8 @@ def test_security_policy_scope_names_the_shipped_surfaces(repo_root):
     for surface in SECURITY_SCOPE:
         assert surface in scope, f"SECURITY.md's scope does not name {surface}"
     links = relative_links(text)
-    for target in ("app/DATA-HANDLING.md", "docs/security.md"):
+    required = SECURITY_LINKS + (("app/DATA-HANDLING.md",) if (repo_root / "app" / "relay").is_dir() else ())
+    for target in required:
         assert target in links, f"SECURITY.md does not link {target}"
     for target in links:
         assert (repo_root / target).exists(), f"SECURITY.md links {target}, which does not exist"

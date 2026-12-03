@@ -30,14 +30,23 @@
 # the runner executes the whole scenario once per viewport.
 # =============================================================================
 id: smoke-home
-feature: TODO-001
-title: "Home page renders and is usable"
-description: "The first thing any visitor does: land on the home page, see the main content, and find the navigation."
-viewports: [desktop, mobile]
+feature: GHAI-010
+title: "Home renders in demo mode and the shell is usable"
+description: "The first thing anyone does: start githubai with --demo, land on Home, see the shell (sidebar, header, the demo connection) with no token, and move to Repos from the sidebar. No console errors and no horizontal scroll, on a desktop and at 360 px."
+viewports: [desktop, narrow]
 steps:
   - goto: /
   - expect: { status: 200 }
-  - expect: { visible: "main, [role=main], #main-content" }
+  - expect: { title: "githubai" }
+  - expect: { visible: "main, [role=main]" }
+  # The sidebar's navigation, or at a phone's width the Menu button that opens it.
+  - expect: { visible: "nav:visible, [role=navigation]:visible, button[aria-controls=githubai-nav]:visible" }
+  - expect: { text: "demo" }
   - expect: { no_horizontal_scroll: true }
   - expect: { no_console_errors: true }
   - screenshot: home
+  - goto: /repos
+  - expect: { status: 200 }
+  - expect: { text: "acme" }
+  - expect: { no_horizontal_scroll: true }
+  - screenshot: repos

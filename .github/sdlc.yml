@@ -9,7 +9,9 @@ type: app
 #   app -> [app]   library -> [lib]   site -> [site]   docs -> [content]
 #   demo -> [site]   control-plane -> [site, hub]   fork -> [fork]
 # List more when the repo is several things at once, e.g. [app, api] or [lib, cli].
-kinds: [app, cli]
+# githubai v2 (ADR 0007): the hostable core and web app (app), the githubai command (cli), the
+# /api/v1 HTTP API (api), and the engine and GitHub client packages (lib).
+kinds: [app, cli, api, lib]
 tier: active              # active | maintenance | experiment | archived (hub _data/standards.yml)
 
 backlog:
@@ -29,7 +31,15 @@ modules:
 adr_path: docs/adr        # where ADRs live: NNNN-slug.md + README.md index (decision D2)
 
 release:
-  type: python            # release-please release-type: simple | node | python | ruby (decision D5)
+  type: simple            # release-please release-type: simple | node | python | ruby (decision D5)
+                          # simple + extra-files: one version in .release-please-manifest.json, written into every
+                          # packages/*/package.json and the lockfile's workspace entries (ADR 0007 decision 10)
 
 # Waived requirements, each also listed in AGENTS.md § Standard deviations.
-deviations: []            # - { id: UPS-WORK-07, reason: "…", until: "2027-01-01" }   # quote the date
+deviations:
+  - id: UPS-REPO-07
+    reason: "packages/package-lock.json is committed and CI installs with npm ci: githubai ships an npm bin, a VS Code extension and a container that people run with their GitHub tokens, so every artifact is built from a reviewed, frozen tree (ADR 0007 decision 9). Manifests keep floor ranges; Dependabot moves the lockfile weekly. Reversal: delete the lockfile and switch CI to npm install."
+  - id: UPS-QA-40
+    reason: "The same committed lockfile, packages/package-lock.json, under the always-latest rule (ADR 0007 decision 9). Two type packages also carry ceilings their tools require: @types/vscode stays at ~1.101.0 to match engines.vscode (vsce refuses newer types) and @types/node at ^22 to type the Node 22.13 runtime floor; .github/dependabot.yml ignores the updates that would cross them. Every other range is a floor at the current latest."
+  - id: UPS-QA-21
+    reason: "The product's CI jobs (ci.yml product, product-os, container; release.yml build and publish) pin Node 22 and 24 instead of the fleet toolchain default, because the core needs Node 22.13 or newer and the fleet default is Node 20, which reached end of life on 2026-04-30 (hub follow-up H10 in docs/rebuild-plan.md)."

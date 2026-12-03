@@ -3,3 +3,8 @@
 # user or team; tighten per path once a repo has more than one maintainer, e.g.
 #   /.github/workflows/ @bamr87
 * @bamr87
+
+# The product workspace (engine, GitHub client, core, CLI, web UI, VS Code extension) and the
+# container image people run with their GitHub tokens: the maintainer reviews every change.
+/packages/ @bamr87
+/Dockerfile @bamr87
