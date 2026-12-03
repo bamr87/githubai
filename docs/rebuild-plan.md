@@ -1,0 +1,508 @@
+# githubai rebuild plan
+
+> The phased plan for the githubai rebuild: what each phase delivers and how it is accepted, the complete P0 file plan with the hub module each file is ported from, the repository layout after P0, CI, tests, how to run every surface, and the hub-side follow-ups with who proposes each.
+
+The decisions behind it are [ADR 0007](adr/0007-rebuild-one-engine-every-surface.md) and [ADR 0008](adr/0008-token-custody-and-write-path.md); the rules are [constitution v2](constitution.md); the requirements are [PRD v2](PRD.md). Hub paths below are in bamr87/bamr87 and are read, never edited, by this plan; githubai paths are relative to the repository root. Where the built workspace departs from this plan (Vitest 5's `packages/vitest.config.ts` in place of `vitest.workspace.ts`, the CLI's workspace name `@bamr87/githubai-cli` beside its published name `githubai`, the two-layer `Store`), [packages/CONTRACTS.md](../packages/CONTRACTS.md) records the departure and why.
+
+## 1. Phases at a glance
+
+| Phase | Release | One line | Authored lines (est.) |
+| --- | --- | --- | --- |
+| P0 | 0.8.0 | Governance reset; the hostable core on any OS and in a container serving the web UI with real data for any repo or org (repos, issues, runs, PR queue, re-run and cancel as plans, audit); the VS Code skeleton hosting the same UI | about 9,400 (about 2,400 of them tests) plus about 400 copied shadcn lines; about 8,850 if the VS Code commit moves to P1 |
+| P1 | 0.9.0 | Every surface over the same core: the complete VS Code extension, the browser-direct build, the CLI, MCP; decisions, PR detail, threads, typed dispatch, hand-off to the user's own Claude Code | about 6,000 |
+| P2 | 0.10.0 | Writes and jobs: issue and PR writes, bulk plans, questions, lane controls, workspace policy, SQLite, the CI consumer command | about 6,500 |
+| P3 | 0.11.0 | Actions intelligence: workflow lint, run health, switches, presence audit, schedules, usage | about 5,000 |
+| P4 | 1.0.0 | Hosted mode with two GitHub Apps, the webhook router (the relay retired), the lanes panel, adopt, config editors; public API freeze | about 5,500 |
+| P5 | 1.1.0 | Projects, the PM lane (#134), repo health (#111), the shared engine and UI packages for the hub, the VS Code web extension, the public snapshot | about 6,000 |
+
+Each phase after P0 lands as two or three pull requests with its own acceptance; a feature stays `planned` or `partial` in `features/features.yml` until its verify scenario passes.
+
+## 2. Phases
+
+### P0 — Foundation: the reset, the hostable core, the web UI and the VS Code skeleton (0.8.0)
+
+**Scope.** One pull request in seven ordered commits (§ 3 gives every file):
+
+1. `chore!: remove ai-seed/ and VERSION`
+2. `docs!: reset governance for the rebuild` (constitution v2, PRD v2, ADR 0007 and 0008, amendment 0003, v1 texts to `docs/history/v1/`, AGENTS.md, README, SECURITY, DATA-HANDLING, security, getting started, features, this plan)
+3. `feat(engine,github): the engine and the GitHub client` (schemas, the PR row read model, the plan protocol, policy, lane denylist; the fetch client, fixtures, hub-parity fixtures)
+4. `feat(core,cli): the hostable core and the githubai command` (createApp, routes, guards, store, `serve`, `doctor`, the Dockerfile)
+5. `feat(web): the web UI` (shell, palette, keys, tokens, Home, Repos, Repo, PR queue, Audit, confirm dialog)
+6. `feat(vscode): the extension skeleton` (in-process core, webview, bridge, native modal confirm). This commit is the split point: if review load is too high, it moves to the first P1 pull request and P0 still meets every acceptance criterion except number 9.
+7. `ci: build, test and release the product` (ci.yml, release.yml, release-please, dependabot, sdlc, verify, the pytest contract suite)
+
+**Acceptance.**
+
+1. **Sixty seconds to a running UI.** On a machine with Node 22.13 or newer, `cd packages && npm ci && npm run build && node cli/dist/githubai.mjs serve --demo --open` renders Home, Repos, a Repo page and the PR queue from fixtures of the fictional `acme` organization with no token and no network. After the release the same is `npx githubai@0.8.0 serve --demo`. CI's `--check` run reaches a 200 from `/health` in under 5 s.
+2. **Real data, any organization.** With `GH_TOKEN` set or after `gh auth login`, `githubai serve --open` binds 127.0.0.1:4400 and opens a URL carrying a per-launch token in its fragment. The workspace switcher lists the user's account and every organization the token can see; Repos lists that workspace's repositories with live permission badges; the Repo page reads issues, pull requests, runs (with jobs) and workflows live; the PR queue shows every open pull request in the workspace with superseded checks collapsed, readiness and its items, the gate verdict under the default policy, who moves next, and the groups.
+3. **Parity with the console.** The hub-parity fixtures under `packages/engine/test/fixtures/hub-parity/` (generated by `tools/gen_hub_parity.py` from the cases of the hub's `tools/test_fleetcore_prqueue.py` and `tools/check_rollup.py` at a recorded hub commit) produce outputs equal to the hub's Python when the engine runs with the hub-policy fixture, apart from the documented field renames (`amr` → `maintainer`, `fleet:` markers → `githubai:`).
+4. **Writes are plans.** "Re-run failed jobs" and "Cancel" on a run show a preview (the target, its observed status, the server's description of the effect, the plan id) and apply only through the confirm dialog. A run whose status changed since the plan is refused with 409 naming the field; a plan applied by a different login is refused with 404, exactly as a plan that does not exist; a plan older than 15 minutes is refused with 410; a user without push permission sees the button disabled and a forced `POST .../apply` gets 403 from the live permission re-check. Each applied operation writes an audit row that the Audit page lists.
+5. **Guards.** A foreign `Host` header gets 421; a request without the launch token gets 401; a cross-origin `POST` gets 403; every response carries the CSP and secure headers; `serve --host 0.0.0.0` with an operator token and no `GITHUBAI_ACCESS_KEY` exits non-zero with the reason, and the access key never appears in stdout, stderr or logs.
+6. **Custody.** `packages/core/test/custody.test.ts` passes: no store field is named like a credential or holds GitHub text (only `*_sha256`); no route response contains the token value; the logs of a full serve, plan and apply run contain neither the token nor the access key.
+7. **Container.** `docker build -t githubai .` produces an image under 200 MB that runs as a non-root user. `docker run --rm -p 127.0.0.1:4400:4400 githubai serve --demo --host 0.0.0.0` answers `/health`. `docker run --rm -p 4400:4400 githubai` starts in bring-your-own-token mode: the Connect page takes a token per tab, and two different tokens on one container see only their own plans and audit rows (test).
+8. **Any OS.** The `product-os` CI matrix (ubuntu-latest, macos-latest, windows-latest × Node 22 and 24) builds and passes `serve --demo --port 0 --check`.
+9. **VS Code skeleton.** In an Extension Development Host, the `githubai.open` command opens a webview panel that renders the same Repos, Repo and PR queue pages from the same bundle over a postMessage transport, with the core in-process and the editor's GitHub session (`repo`, `read:org`) as the token. The extension opens no TCP port; no bridge message carries the token (test); the webview CSP has `connect-src 'none'`; an apply from the webview is confirmed in a native modal and a webview-supplied `confirm` field is stripped (test). CI attaches the packaged `.vsix` as an artifact.
+10. **Tests and gates.** The `product` CI job is green: biome, typecheck, at least 120 vitest cases, the build, and Playwright with axe at 1280 px and 360 px reporting zero serious or critical findings, no console errors and no horizontal scroll on `/`, `/repos`, `/repos/acme/web`, `/prs` and `/audit`. pytest is green after the deletions, including `tests/test_product_contract.py` (no root `package.json`, no model SDK, no fleet literals, layering, one version source, the lane denylist covers every label-gated lane with `workflow_dispatch`). The hub's `standard-ci@v2` job stays green.
+11. **The frontend is the console's.** `test/evidence/rebuild-p0/` holds side-by-side screenshots at 1280 px of the hub console's GitHub page, repo manager and PR queue against githubai's `/repos`, `/repos/acme/web` and `/prs`, with a checklist in the PR body: the same sidebar section and page names, keymap v1 (`j k g G enter o y ?` and `⌘K`) identical to `tools/fleetcore/keys.py`, the token role names of `tools/fleetcore/theme.py`, the table density and the confirm dialog's wording pattern.
+12. **Docs.** The constitution v2, PRD v2, ADR 0007, ADR 0008 and amendment 0003 exist; `features/features.yml` carries GHAI-009 to GHAI-013 with verify scenarios; `python3 tools/docs_index.py --check` and the prose gate pass; the PRD's feature block is regenerated.
+13. **Release.** Merging produces a release-please PR for 0.8.0. On release, `githubai.mjs` with its sha256, the CLI tarball, the `.vsix` and a CycloneDX SBOM are attached to the GitHub release, and the multi-arch image is pushed to ghcr and signed keyless. `npm publish --provenance` runs only when `NPM_TOKEN` exists and the name is the maintainer's; otherwise the job skips it with a warning.
+
+### P1 — Every surface over the same core (0.9.0)
+
+**Scope.**
+
+1. Transports: a registry of `http`, `postMessage` and `inTab`; Vite entries `web`, `webview` and `direct`.
+2. VS Code complete: tree views `githubai.prs`, `githubai.runs` (current branch, from the `vscode.git` API) and `githubai.decisions`; a status bar item; local-core mode (finds the core through `server.json`, mode 0600, per-user ACL on Windows, which holds no credential; how the attach then authenticates is TBD) and remote-core mode (URL setting, token in `SecretStorage`); an MCP server definition provider that injects the token only in `resolveMcpServerDefinition` (the zer0-CMS `src/mcpRegistration.ts` pattern); incremental scopes (`workflow` for dispatch, `project` later); `@vscode/test-electron` on three OSes; Marketplace and Open VSX publishing.
+3. The browser-direct build: the core in the tab with the memory store, a pasted fine-grained token in memory or `sessionStorage`, "Remember" (`localStorage`) offered only on the configured dedicated origin, CSP `connect-src 'self' https://api.github.com`; shipped as a release asset and deployable to the dedicated origin.
+4. Reads: the issue and pull request thread view with sanitized Markdown (port of `tools/console/web/src/components/Markdown.tsx`), PR detail (port of `tools/console/pr_detail.py`), the decision index (port of `tools/console/decision_index.py` classify, view and queue, scoped to a workspace) with its Decisions page and header counts, the job log tail (port of `ghdirect.ts:353-392`).
+5. Typed `workflow_dispatch` as a plan (port of `tools/console/core.py:670-694` `_dispatch`, `FIELD_RX` at :102 and `web/src/jobs/DispatchInputs.tsx`), with the lane denylist and spend-aware confirm text.
+6. CLI: `open`, `login` (the githubai Console App's device flow, port of `github_link.py:215-275`; memory, or the OS keyring with `--store keyring`; never `gh auth login`), `logout` (revokes, port of `github_link.py:344-369`), `repos`, `repo`, `runs`, `prs`, `decisions`, `plan`, `apply` (TTY only), `dispatch`, `handoff`, `mcp`, with `--json` and `--server`.
+7. MCP: read tools generated from the OpenAPI read operations, `brief`, `plan_propose`, `plans_list`; no apply tool; GitHub text wrapped as untrusted; a committed tool snapshot.
+8. Hand-off: "Hand to my Claude Code" and `githubai handoff` open a terminal running `claude --mcp-config <githubai entry> "<owner/repo#n, or the run id>"`.
+9. The `@bamr87/fleet-engines` `GithubClient` adapter with a type-level test; `putSecret` and `listFactoryRuns` refused.
+10. A PWA manifest; `githubai open` for a desktop window.
+
+**Acceptance.**
+
+1. One page test suite renders every page through the `http`, `postMessage` and `inTab` transports against `fixtureClient` and gets identical documents.
+2. Installing the `.vsix` in VS Code 1.101 or newer and opening a folder whose remote is on GitHub shows that repository's runs and the user's waiting pull requests in the trees and the latest run of the current branch in the status bar; the suites pass under `@vscode/test-electron` on ubuntu (xvfb), macOS and Windows.
+3. No bridge message, cached MCP definition or setting contains the GitHub token (tests).
+4. `dist/direct` served from any static host works with a pasted token; a test proves the built bundle has no GitHub route code outside the core bundle.
+5. `githubai runs acme/web --failed --json` works against GitHub directly and with `--server` against a remote core; `githubai apply` refuses without a TTY.
+6. `claude mcp add githubai -- npx githubai@0.9.0 mcp` gives Claude Code the snapshotted tools; there is no apply tool; `plan_propose` returns a plan id that the web UI's pending plans list shows.
+7. The decision index answers in one call within its time budget, and the hub's `tools/console/test_decision_index_fixtures.json` (1,021 lines of GraphQL answers) reproduces the hub's classification under the hub-policy fixture.
+8. The dispatch form refuses unknown inputs, invalid choices and malformed values before any GitHub call, and refuses `claude-implement.yml` and `claude-auto-merge.yml`, and any workflow that calls them through `uses:`, on every transport (tests).
+9. `githubai handoff acme/web#12` starts `claude` with an argv that holds only `acme/web#12` and the MCP config, never a title or body (test); the extension and the core make no request to any host but the GitHub API (test).
+10. `githubai login` completes the device flow and holds the token in memory only unless `--store keyring`; `githubai doctor` reports its source, scopes and rate limit.
+
+### P2 — Writes, jobs and pull requests (0.10.0)
+
+**Scope.**
+
+1. `sqliteStore` over `node:sqlite` with the same D1-shaped SQL as a future Workers adapter (the relay's `app/relay/src/store.js:45-48` shape); VS Code keeps the memory store and JSONL audit by default.
+2. The job runner (port of `tools/console/core_jobs.py`: states, derived status, exclusive keys, one GitHub-write slot per workspace at :245, cancel, `interrupted` on restart) with ops as async functions under an `AbortController`; the ops registry with zod params, kind and server-side confirm text (port of `core.py` `list_ops` :1926 and `_exclusive_key` :1919); the job drawer and Jobs page (ports of `web/src/jobs/{JobRunner,JobLog,JobStatus,RunButton,OpForm}.tsx`).
+3. Issue and pull request writes and PR bulk plans of up to 50 items (port of `tools/console/pr_queue.py` plan :794 and apply :947-1027 with its 28 `gh` calls replaced by REST and GraphQL request descriptors, and `tools/fleetcore/prqueue.py` `ACTIONS` :866, `REVERSIBLE` :899, `plan_id` :1001, `comment_body` :1010). Merge and close are not built.
+4. Questions: `tools/fleetcore/prdecide.py` ported whole into `engine/prs/decide.ts`, working on issues as well as pull requests, with `githubai:` markers; the Decide and Plans tabs.
+5. Lane controls as label plans and the fixed-template `@claude` comments.
+6. Workspace policy read live from the org's `.github` repository (`.github/githubai-org.yml`, `console:` section), the user's own `.github` repository or `~/.config/githubai/policy.yml`.
+7. The CI consumer: `githubai pr row` and `githubai pr readiness`, matching the hub's `pr_queue.live_row` document under the hub policy.
+8. Audit export and retention; a hub parity job over recorded fixtures only (never a live fleet read on a pull request).
+
+**Acceptance.**
+
+1. A bulk "mark ready and label" plan over three pull requests previews each before and after; moving one head SHA between preview and apply refuses the plan naming that pull request; a successful apply writes three audit rows with the login and `via`.
+2. The 51st item in a plan is rejected; the 201st operation in an hour is refused; two concurrent applies in one workspace serialize, the second queued or refused with `JobConflict`; a restart marks running jobs `interrupted`.
+3. Merge and close appear in no action list, API schema or MCP tool (test).
+4. Lane controls only add or remove `claude:*` labels or post the fixed templates (test); no route can emit a `githubai-implement` or `githubai-auto-merge` dispatch (test).
+5. A workspace policy file that expresses the hub's `pr_queue:`, `decisions:` and `weekly.closeout` rules reproduces the hub's groups on the hub fixtures (the generality test).
+6. A 50-repository workspace with about 300 open pull requests builds its queue in under 10 s cold and under 1 s warm on fixtures, within the configured GraphQL budget (a budget-counter test).
+7. `githubai.mjs pr row --repo R --pr N --json`, downloaded as the release asset and checked against its sha256, runs on `ubuntu-latest`'s Node with no install and matches the hub's `live_row` output on the parity fixtures.
+8. `sqliteStore` passes the same store suite as the memory store; DATA-HANDLING lists each table (test).
+9. Side-by-side screenshots of the console's PR queue, Decide tab and job drawer against githubai's are in `test/evidence/rebuild-p2/`.
+
+### P3 — Actions intelligence (0.11.0)
+
+**Scope.** The workspace workflow model from `@bamr87/fleet-engines` facts (`templates/fleet-engines/src/fleet/{parse,facts,audit}.ts`, by dependency) read by blob SHA with "not read is never a pass" (from `.github/scripts/dash-gen/workflow_sync.py`); the generic rule pack of `workflow_atlas.py` `lint_workflow` (:826) without the hub-only rules, with org overrides; `classify_failure`, `run_health` and `CAUSES` (`workflow_atlas.py:1011-1251`) and `check_state` (`tools/fleetcore/workflows.py:124-167`) ported with a capped failed-job log read; switches derived from each workflow's `vars.*_ENABLED` gate (port of `tools/console/switches.py` `fetch_variables` :163, `set_variable` :232, `variable_on` :269, `plan` :586, `apply` :681, and `web/src/pages/switchPlan.ts`); repository and organization variables; a names-only presence audit (`tools/fleet-config.py` audit :459); the cron calendar (`harness_registry.py` `parse_cron`/`describe_cron`, `workflow_atlas.py` `suggest_cron` :1266); usage and billing (`actions_analytics.py`, installation membership instead of `startswith('bamr87/')`); workflow enable and disable; Recharts; CLI and MCP tools.
+
+**Acceptance.**
+
+1. `classify_failure` and `run_health` match the hub's Python on the `workflow_atlas` test corpus (parity fixtures).
+2. Lint flags every seeded violation in the fixture workflows; an org override changes a rule's severity.
+3. A switch whose variable read returns 403 shows unknown; a flip goes through preview, confirm, apply, read-back and an audit row, and a read-back mismatch is reported, not retried.
+4. The calendar flags hour collisions above the cap and schedules GitHub disabled after inactivity.
+5. Without billing permission the usage page says "not readable" and never shows zero.
+6. No route writes a secret value (test).
+
+### P4 — Hosted mode, the two Apps and the lanes panel (1.0.0)
+
+**Scope.**
+
+1. Two GitHub Apps, each manifest pinned by a test and registered by its operator through `githubai setup app --kind router|console` (port of the relay's manifest flow, `app/relay/src/index.js:238-310`):
+   - **Router App** (replaces `app/manifest.json`): metadata, actions, checks and statuses read; contents write only for `repository_dispatch`; events `issues`, `issue_comment`, `pull_request`, `workflow_run`, `installation`, `installation_repositories`. Its private key is a server secret; its installation tokens are minted per use with an explicit permissions body and repository list (`{contents: write}` only for dispatch, read otherwise), cached in memory and never persisted.
+   - **Console App** (sign-in and the device flow): no webhook; user-facing permissions sized to the FRs (issues, pull requests, actions and variables write; workflows write only if the maintainer keeps adopt PRs on the App rather than the user's OAuth token; checks, statuses, metadata, Dependabot, code scanning and secret scanning alerts read; organization projects write). Only its client id and client secret are deployed; setup refuses to store its private key and no code path reads one.
+2. Hosted sign-in: the Console App web flow with PKCE S256 (from `tools/console/github_link.py` `start_web` :278 and `finish_web` :300) and HMAC state with a nonce cookie (from `app/relay/src/session.js` and `index.js:126-170`); the user's token sealed with AES-GCM (HKDF from `GITHUBAI_SESSION_KEY`) in an HttpOnly, Secure, SameSite=Lax cookie that lasts 8 hours and holds no refresh token.
+3. Installations as workspaces, paginated beyond the relay's 100 (`index.js:41`); permissions re-checked live per request (fixing the relay's snapshot trust, `app/relay/src/github.js:148`); tenant isolation of every store read.
+4. `/webhook` ported from `app/relay/src/{webhook,routing,policy,store}.js` with its node tests rewritten in vitest; the Activity page replaces `dashboard.js`; `yaml.js` gives way to the `yaml` package.
+5. The lanes panel, "Adopt githubai" as a PR plan, `githubai.yml` and `githubai-org.yml` editors whose saves are PRs (the comment-preserving idea of `tools/console/core_config.py` `_splice_block` :439, on the `yaml` Document API), `resolveConfig` held equal to `actions/load-config/load_config.py`.
+6. `githubai identity register|run` replaces `app/identity/register.py` and `agent_token.py`; `app/identity/manifest.json` stays.
+7. Delete `app/relay/` (tag `relay-final` first), `app/manifest.json`, `app/DATA-HANDLING.md`, `app/OPERATIONS.md`, `app/MARKETPLACE.md` (folded into `docs/`), the relay cases of `tests/test_app.py` (re-expressed in vitest) and the `relay` CI job.
+8. A spike, before the Console App manifest is pinned: can a GitHub App user token read a user-owned Projects v2 board? The answer sets P5's App-mode limits.
+9. ADR 0009 (hosted mode and the two Apps); freeze `/api/v1`, the CLI, MCP and VS Code names at 1.0.0.
+
+**Acceptance.**
+
+1. The relay's tenant-isolation test (`app/relay/test/index.test.js:102-132`) passes on the Node core and is extended to every store read: a session never sees another installation's plans, audit or activity.
+2. A tampered or expired session cookie gets 401; a forged OAuth state is rejected; the cookie stays under 4 KB with 100 workspaces; no store field or log line holds a token (test greps logs from a full sign-in, plan and apply).
+3. Installation-token requests carry explicit down-scoped permissions and repository lists (test); the server environment never holds the Console App's private key (test).
+4. Routing parity holds both ways: the structural check of `tests/test_app.py::test_relay_routing_mirrors_actions_mode_gating`, retargeted to `packages/engine/src/githubai/routing.ts`, and the behavioural suite pass; a duplicate delivery produces exactly one `duplicate` activity row.
+5. The "Adopt githubai" PR's files equal `setup/install.sh --dry-run` for the same profile and ref; `resolveConfig` equals `load_config.py --print` for every profile.
+6. `app/relay/` is gone and CI is green; the OpenAPI and MCP snapshots are frozen and gate renames.
+
+### P5 — Projects, health and the shared packages (1.1.0)
+
+**Scope.** Projects v2 read (port of `tools/console/gh_projects.py`: `PROJECTS_Q` :92, `ITEMS_Q` :97, `items_view` :577, `linked_graph` :219, `CallBudget` :295) with the owner type detected through GraphQL `repositoryOwner`; allowlisted write plans (`gh_projects_write.py` `ALLOWLIST` :37, `DENY_WORDS` :59, `plan` :133, `apply` :168; the `Board.state`/`execute` executor of `tools/projects_backfill.py:240-470`) with dnd kit drag producing a staged plan (`web/src/pages/workPlan.ts`); `claude-pm.yml` (#134) whose output is a pending plan; repository health and attention (`dash_gen.py` `gather_health` :272-379, `compute_attention` :382-440) and the health report (#111); a public snapshot build limited to public repositories (the never-publish rules of `tools/console/snapshot.py`); a local-only page bridge for the user's MCP agent (`tools/console/page_bridge.py`, `web/src/assist/pageBridge.ts`); `@bamr87/githubai-engine` and `@bamr87/githubai-ui` (the shell, tokens, primitives and GitHub pages behind a page-registry plugin API, with Storybook and axe stories) with exact versions of their internals; an embedded chromeless mode for framing; the VS Code web extension for vscode.dev and github.dev; ADR 0010 (githubai owns the GitHub-generic engine and UI; the hub consumes them by dependency). Optional and unsupported until it has a conformance test: a Hono Cloudflare Workers adapter over the D1-shaped store.
+
+**Acceptance.**
+
+1. A user-owned board is readable with an OAuth token and reported "not readable with an App token" in App mode.
+2. Projects writes outside the allowlist or containing a deny word are refused at plan time; dragging a card produces a plan that applies only after confirm.
+3. A `claude-pm.yml` run on this repository produces a plan the pending plans page lists and applies after confirm; the lane holds no write beyond posting its plan.
+4. Storybook builds and axe reports zero serious or critical findings on every story and route; the snapshot build contains no private-repository document (test).
+5. The extension runs on vscode.dev in the web extension host and lists repositories with VS Code's GitHub auth.
+6. A hub pull request consumes `@bamr87/githubai-ui` and `@bamr87/githubai-engine` by dependency with no copied source, and the hub frames or mounts githubai pages with no style leakage (Playwright screenshot diff).
+
+## 3. P0 file plan
+
+Line counts are estimates for authored code and tests; JSON fixtures, the lockfile and Markdown are not counted. Hub paths are in bamr87/bamr87 at the commit recorded in `packages/PORTED.yml`.
+
+### Deleted
+
+| Path | Why |
+| --- | --- |
+| `ai-seed/` (163 files) | Imported reference project; nothing imports it, CI does not test it; history stays in git and in bamr87/ai-seed |
+| `VERSION` | Disagrees with `.release-please-manifest.json` (`1.0.0-alpha.1` against `0.7.0`); the manifest is the one source |
+
+### Moved
+
+| From | To | Why |
+| --- | --- | --- |
+| `docs/constitution.md` (v1) | `docs/history/v1/constitution.md` | Replaced by v2; kept readable |
+| `docs/PRD.md` (v1) | `docs/history/v1/PRD.md` | Replaced by v2 |
+| `docs/architecture.md` (v1) | `docs/history/v1/architecture.md` | Rewritten |
+
+### Governance and docs (written or rewritten)
+
+| Path | What | Source |
+| --- | --- | --- |
+| `docs/constitution.md` | Constitution v2 | This design's `constitution.md` |
+| `docs/PRD.md` | PRD v2 (FR1-FR51, NFR1-NFR20); feature block regenerated | This design's `prd.md` |
+| `docs/adr/0007-rebuild-one-engine-every-surface.md` | The rebuild decision | This design's `adr-0007-rebuild.md` |
+| `docs/adr/0008-token-custody-and-write-path.md` | Token custody per surface and mode, the plan protocol, the lane denylist, agents propose, the threat model's decisions (DNS rebinding, CSRF, webview CSP, MCP) | New; carries ADR 0007 decisions 5 and 6 in full |
+| `docs/adr/README.md` | Index rows for 0007 and 0008; 0004 superseded; 0006 accepted | Edit |
+| `docs/adr/0004-zero-dependency-relay.md` | Status `superseded`, `Superseded by: 0007` | Edit (status lines only) |
+| `docs/adr/0006-agent-identity-app.md` | Status `accepted` (shipped in 0.7.0, kept by 0007) | Edit (status line only) |
+| `docs/amendments/0003-constitution-v2.md` | Ratification record for constitution v2 (Supersedes 0001 and 0002; affects the whole constitution, the PRD, GHAI-007) | New |
+| `docs/amendments/0001-ratify-constitution.md`, `0002-mission-statement.md` | A `superseded by 0003` status line each (0002 noted as never ratified) | Edit (status lines only) |
+| `docs/amendments/README.md` | Table rows | Edit |
+| `docs/architecture.md` | Layers, hosts, transports, data flow, the write path, state | Rewrite |
+| `docs/DATA-HANDLING.md` | Every store table, file, cookie and cache of the core, per mode, and what is never stored; links `app/DATA-HANDLING.md` for the relay until P4 | New (from `app/DATA-HANDLING.md`'s promise) |
+| `docs/security.md` | Adds the core's threat model: DNS rebinding, CSRF, launch token and access key, BYOT transit, webview CSP and bridge, token custody per surface | Extend |
+| `docs/getting-started.md` | Three ways in: `npx githubai serve`, the container, the VS Code extension; the Actions lanes' install unchanged | Rewrite |
+| `docs/rebuild-plan.md` | This plan | This design's `plan.md` |
+| `docs/README.md` | Index roots gain `packages`; regenerated by `tools/docs_index.py --write` | Edit + generate |
+| `AGENTS.md` | What the repo is now, commands, layout, hard rules = invariants I1-I14, sync duties (OpenAPI snapshot, DATA-HANDLING ↔ store, lane denylist ↔ lanes, labels ↔ installer, PORTED.yml ↔ ports), standard deviations; the ai-seed paragraph removed | Rewrite (`CLAUDE.md` keeps `@AGENTS.md`) |
+| `README.md` | The product, the three surfaces plus the lanes, quick starts | Rewrite |
+| `SECURITY.md` | Scope adds `packages/*`, the `Dockerfile` and the container image; out-of-scope drops ai-seed | Edit |
+| `features/features.yml` | GHAI-001-005 re-traced to FR30, GHAI-006 to FR46, GHAI-008 to FR47; GHAI-007 `deprecated`; new GHAI-009 hostable core and container (FR38, FR44, FR1, FR2), GHAI-010 web UI shell (FR39, FR3), GHAI-011 PR queue (FR18), GHAI-012 repositories, issues, runs and run plans (FR4, FR5, FR8, FR9, FR26, FR28), GHAI-013 VS Code extension (FR40) | Edit |
+| `.github/sdlc.yml` | `kinds: [app, cli, api, lib]`; `release.type: simple`; `deviations:` the committed lockfile (UPS-REPO-07, UPS-QA-40) and the Node floor against the fleet toolchain | Edit |
+
+### `packages/` — the workspace root
+
+| Path | What | Ported from | Lines |
+| --- | --- | --- | --- |
+| `packages/package.json` | Private workspace root: workspaces `engine github core cli web vscode`; scripts `build`, `check` (biome, `tsc -b`, vitest, build), `e2e`, `dev`; `engines.node >=22.13`; dev dependencies as floors (typescript, vitest, @biomejs/biome, esbuild, vite, @playwright/test, @axe-core/playwright, @types/node) | New | 45 |
+| `packages/package-lock.json` | The committed lockfile (ADR 0007 decision 9) | Generated by `npm install` | — |
+| `packages/tsconfig.base.json`, `biome.json`, `vitest.workspace.ts` | Strict TS (ESM, `moduleResolution: bundler`), lint and format for TS/TSX/JSON, the test workspace | New | 60 |
+| `packages/README.md` | The layers, the commands, where each surface's entry point is | New | — |
+| `packages/PORTED.yml` | Each ported file: its githubai path, hub source path and the hub commit it came from | New (the Python proposal's provenance idea) | 60 |
+
+### `packages/engine` — pure logic, no `fetch`, no `node:`
+
+| Path | What | Ported from | Lines |
+| --- | --- | --- | --- |
+| `engine/package.json`, `tsconfig.json` | `@bamr87/githubai-engine` (private until P5); dependencies `zod`, `yaml` | New | 30 |
+| `engine/src/index.ts` | Public exports | New | 30 |
+| `engine/src/schemas.ts` | zod schemas of the P0 documents: session, workspace, repo, repo detail, issue, pull, run, run job, workflow, PR row and queue (`githubai.prs/v1`), plan, audit row | Shapes of hub `tools/console/github_link.py` `list_repos` :450, `repo_detail` :481; `tools/console/web/src/api/prTypes.ts` | 220 |
+| `engine/src/validate.ts` | `NWO_RX`, `LABEL_RX`, `NAME_RX`, `FIELD_RX` | Hub `tools/console/core.py:100-102`, :801; `web/src/api/ghdirect.ts` validators | 50 |
+| `engine/src/policy.ts` | `Policy` type and defaults: gate labels `[]`, hold labels `do-not-merge`, `blocked`, `claude:needs-human`; protected paths `.github/workflows/**`; trusted bots `dependabot[bot]`, `renovate[bot]`; marker namespace `githubai`; merge and close absent; standing approval off; caps 50 and 200 | Replaces hub `_data/fleet.yml` `pr_queue:`, `decisions:` and `tools/weekly/closeout.py` `gate_patterns` :471 inputs | 110 |
+| `engine/src/prs/checks.ts` | `collapseChecks`, `checksSummary`, the superseded-run rule | Hub `tools/fleetcore/prqueue.py` `collapse_checks` :214, `checks_summary` :253; `tools/check_rollup.py` | 150 |
+| `engine/src/prs/tasks.ts` | `tasksOf`, `isCiClaim` | `prqueue.py` `tasks_of` :337, `is_ci_claim` :328 | 60 |
+| `engine/src/prs/readiness.ts` | `readinessOf` (without the trace and loop items), `mergeMethod` | `prqueue.py` `readiness_of` :469, `merge_method` :645 | 140 |
+| `engine/src/prs/gate.ts` | `gateOf` over a `Policy` | `prqueue.py` `gate_of` :655; `closeout.py` `gate_verdict` :479 | 80 |
+| `engine/src/prs/row.ts` | `nextOf` (who moves next: maintainer, author, agent, CI), `kindsOf`, `row`, `batchHeadsOf`, `build` (groups) | `prqueue.py` `next_of` :685, `kinds_of` :598, `row` :759, `batch_heads_of` :805, `build` :815 | 240 |
+| `engine/src/plan.ts` | `planId` over action, params, each target's observed state, creator login and workspace; caps; expiry; `compareObserved` (what moved); `sha256` of free text | `prqueue.py` `plan_id` :1001 (extended); `tools/console/gh_projects_write.py` caps; `pr_queue.py` apply re-plan :947-1027 | 150 |
+| `engine/src/actions/runs.ts` | `run.rerun_failed` and `run.cancel`: params schema, observed-state reader, description, REST request descriptors | `github_link.py` `ACTIONS` :633, `act` :671 (run subset); `ghdirect.ts` act validation | 90 |
+| `engine/src/lanes.ts` | The lane dispatch denylist: workflow files `claude-implement.yml`, `claude-auto-merge.yml` and any workflow whose `uses:` calls `bamr87/githubai/.github/workflows/claude-(implement\|auto-merge).yml`; `isLaneDispatch()` | New | 40 |
+| `engine/test/prs.parity.test.ts` | Runs every hub-parity fixture under the hub-policy fixture and compares outputs | New | 110 |
+| `engine/test/fixtures/hub-parity/` | `prqueue/*.json`, `check_rollup/*.json`, `hub-policy.json`, `SOURCE.json` (hub commit, generator version) | Generated by `tools/gen_hub_parity.py` | — |
+| `engine/test/prs.unit.test.ts` | The de-fleeted cases of the hub's tests | Hub `tools/test_fleetcore_prqueue.py` (455 lines) | 260 |
+| `engine/test/plan.test.ts` | Determinism, observed-state changes change the id, creator and workspace binding, expiry, caps, text hashing | New | 130 |
+| `engine/test/lanes.test.ts` | Denylist by file name and by `uses:` | New | 50 |
+| `engine/test/boundary.test.ts` | No `node:` import or `fetch` in `engine/src`; no source module over 800 lines in any package | New | 50 |
+
+### `packages/github` — the GitHub client
+
+| Path | What | Ported from | Lines |
+| --- | --- | --- | --- |
+| `github/package.json`, `tsconfig.json` | `@bamr87/githubai-github` (private); no runtime dependencies | New | 25 |
+| `github/src/client.ts` | `createGithubClient({tokenProvider, fetch, baseUrl, budget})`: REST, GraphQL, Link pagination, an in-memory ETag cache keyed per token digest, rate headers, secondary-limit backoff, page halving on 502/504, GHES base URL | Hub `github_link.py` `api`; `decision_index.py` `gql` and the Pool/Budget model :149-176, :435-510; the thin-client shape of `templates/fleet-engines/src/github/` | 360 |
+| `github/src/errors.ts` | `GithubError` (status, rate-limited, permission, not found) | `github_link.py` `GitHubError`; `web/src/api/errors.ts` | 40 |
+| `github/src/token.ts` | `tokenKind` (classic, fine-grained, App user, installation, OAuth) | `github_link.py` `token_kind` :142 | 30 |
+| `github/src/fixtures.ts` | `fixtureClient(recordings)` for tests, `--demo` and verify | New | 90 |
+| `github/fixtures/demo/` | The fictional `acme` organization: repositories, issues, pull requests with GraphQL detail, runs, jobs, workflows; written by hand to GitHub's documented response shapes and the shape of the hub's `test_decision_index_fixtures.json` | New (synthetic: no real data) | — |
+| `github/test/client.test.ts` | Pagination, 304 served from the cache, budget accounting, backoff, GraphQL errors, base URL | New | 180 |
+
+### `packages/core` — the web-standard core
+
+| Path | What | Ported from | Lines |
+| --- | --- | --- | --- |
+| `core/package.json`, `tsconfig.json` | `@bamr87/githubai-core` (private); dependencies `hono`, `@hono/zod-openapi`, `zod` | New | 30 |
+| `core/src/app.ts` | `createApp(deps)`: route registration, the OpenAPI document, error mapping (`GithubError` → 4xx), `AppType` export for `hc` | Hub `tools/console/app.py` `_gh_errors` :1249-1259 | 130 |
+| `core/src/routes/health.ts`, `session.ts` | `/health`; `/api/v1/session`, `/api/v1/workspaces` | `github_link.py` `status` :372 | 90 |
+| `core/src/routes/repos.ts` | `/api/v1/repos`, `/repos/{o}/{r}`, issues, pulls, runs, run jobs, workflows | `github_link.py` `list_repos` :450 (with `GhRepo.permissions` instead of `fleet_repos()`), `repo_detail` :481; `ghdirect.ts` document shapes | 200 |
+| `core/src/routes/prs.ts` | `/api/v1/prs`: search open PRs per workspace owner, batched GraphQL detail with parameterized gate labels, then `engine/prs/build` | `tools/console/pr_queue.py` `DETAIL_Q`, `read_details` :199-247, `queue` (read half :115-361) on the client instead of `gh`; `decision_index.py` `search_all` :268-456 (minimal scan) | 200 |
+| `core/src/routes/plans.ts` | `POST /plans`, `GET /plans`, `GET /plans/{id}`, `POST /plans/{id}/apply` (re-observe, 409, 403, 410, write slot), `GET /audit` | `pr_queue.py` `plan` :794, `apply` :947-1027; `gh_projects_write.py` `plan` :133, `apply` :168; `core_jobs.py` `_remote_lock` :245 | 210 |
+| `core/src/middleware/guards.ts` | Host allowlist (421), Origin check on non-GET (403), launch token or access key with constant-time compare (401), CSP and secure headers | `app.py` `ALLOWED_HOSTS` :112, `host_refusal` :135, `token_ok`/`require_token` :264-281; `app/relay/src/http.js` `BASE_HEADERS` | 140 |
+| `core/src/middleware/identity.ts` | The acting token per request: the host's token provider (local, VS Code, in-tab) or the request's bearer (BYOT), with the login cached 5 minutes under the token's sha256 | `github_link.py` `token_source` :132 (as an injected provider) | 90 |
+| `core/src/redact.ts` | Log and error redaction | `tools/console/core_auth.py` `_scrub`; `gh_projects.py` `redact` | 50 |
+| `core/src/store/types.ts`, `memory.ts`, `audit-jsonl.ts` | The `Store` interface in D1's `prepare/bind/run/first/all` shape; the memory store; a JSONL audit sink | `app/relay/src/store.js:45-48`, :248 | 150 |
+| `core/openapi.snapshot.json` | The committed OpenAPI document | Generated | — |
+| `core/test/routes.test.ts` | A contract test per route against `fixtureClient` | New | 170 |
+| `core/test/guards.test.ts` | 421, 401, 403, CSP | `tools/console/test_console.py` guard cases | 90 |
+| `core/test/plans.test.ts` | 409 moved, 403 no push, 404 other login (as a missing plan), 410 expired, caps (refused applies counted, 50 pending plans per login), audit row with the server's `via`, acting token used for the write | New | 150 |
+| `core/test/custody.test.ts` | Store field scan, response scan for the token value, log grep after serve, plan and apply | `tests/test_app.py::test_relay_schema_has_nowhere_to_put_a_token` (idea) | 90 |
+| `core/test/redact.test.ts`, `openapi.test.ts` | Redactor cases; snapshot equality | New | 60 |
+
+### `packages/cli` — the `githubai` command
+
+| Path | What | Ported from | Lines |
+| --- | --- | --- | --- |
+| `cli/package.json`, `tsconfig.json` | Published as `githubai`, bin `githubai`, `dependencies: {}` after bundling | New | 30 |
+| `cli/src/main.ts` | `node:util` `parseArgs`: `serve`, `doctor`, `version` | Hub `tools/console/ops_cli.py` (shape) | 60 |
+| `cli/src/serve.ts` | `@hono/node-server`, static web assets, modes (local, BYOT, demo) chosen by `--mode` and defaulting to local on a loopback bind and BYOT on a network bind without an operator token, bind rules, launch token in the URL fragment, `--open`, `--data`, `--check`, `server.json` at 0600 without the launch token | `app.py`; `core_auth.py` | 170 |
+| `cli/src/tokens.ts` | `GH_TOKEN` → `GITHUB_TOKEN` for github.com, `GH_ENTERPRISE_TOKEN` → `GITHUB_ENTERPRISE_TOKEN` for an Enterprise Server, then `gh auth token --hostname` (`execFile`, no shell, timeout, stdin ignored, the token variables stripped from the child's env); an `http://` API URL refused unless loopback | `github_link.py` `token_source` :132-139 | 60 |
+| `cli/src/doctor.ts` | Runtime, mode, token source and kind, scopes, rate limit, data dir; never the token | `github_link.py` `status` :372 | 60 |
+| `cli/build.mjs` | esbuild bundle of the CLI and the web assets into `dist/`; fails if the published manifest would declare a dependency | `projects/zer0-cms/esbuild.js:49-117` (pattern) | 60 |
+| `cli/test/bind.test.ts`, `tokens.test.ts`, `bundle.test.ts`, `serve.test.ts` | Bind rules and the access key; token order and no token in argv or logs; no dependencies in the published manifest; `--check` smoke | New | 150 |
+
+### `packages/web` — the React UI
+
+| Path | What | Ported from | Lines |
+| --- | --- | --- | --- |
+| `web/package.json`, `tsconfig.json`, `vite.config.ts`, `index.html`, `webview.html` | Two Vite entries (`web`, `webview`); dependencies react, react-dom, react-router, @tanstack/react-query, @tanstack/react-table, tailwindcss v4, @tailwindcss/vite, @radix-ui/*, lucide-react, cmdk, sonner | Hub `tools/console/web/vite.config.ts` (base path discipline) | 100 |
+| `web/src/entries/web.tsx`, `webview.tsx` | QueryClient, router (`BrowserRouter` or `MemoryRouter`), transport choice | `web/src/main.tsx:74-77` | 60 |
+| `web/src/app/routes.tsx` | One route registry that generates the routes, the sidebar and the palette entries | `web/src/nav.ts` (inverted: the registry generates nav, ending the `nav.test.ts`/`STATIC_ROUTES` equality chore) | 90 |
+| `web/src/app/Shell.tsx` | Sidebar, header (workspace switcher, login, rate chip), outlet | `web/src/components/Shell.tsx`, `ShellNav.tsx` | 180 |
+| `web/src/app/CommandMenu.tsx` | The ⌘K palette on cmdk | `web/src/components/CommandCenter.tsx` | 80 |
+| `web/src/app/keys.ts`, `keyscope.ts` | Keymap v1 and scoped table keys | `web/src/components/GlobalKeys.tsx`, `keyscope.ts`; `tools/fleetcore/keys.py` | 140 |
+| `web/src/app/ErrorBoundary.tsx`, `pageTitle.ts` | | `web/src/components/ErrorBoundary.tsx`, `pageTitle.ts` | 55 |
+| `web/src/styles/tokens.css` | Role variables for light and dark with a generator stamp, mapped into Tailwind v4 `@theme` | `tools/fleetcore/theme.py` `TOKENS` :24, `CSS_ROLES` :64 | 100 |
+| `web/src/styles/webview.css` | Role variables remapped onto `--vscode-*` | New | 40 |
+| `web/src/components/ui/` | shadcn copies: button, badge, dialog, alert-dialog, table, tabs, command, sonner | shadcn/ui (copied, not counted) | (≈400) |
+| `web/src/components/DataTable.tsx` | Sort, `aria-sort`, row links, tone edge, scoped keys, on TanStack Table | `web/src/components/DataTable.tsx` | 170 |
+| `web/src/components/Status.tsx` | Status pill and stat tile | `web/src/components/ui.tsx` | 70 |
+| `web/src/components/ConfirmPlan.tsx` | Plan preview (targets, observed state, the server's description), confirm, the 409 "what moved" view; delegates to the host's native confirm in VS Code | `web/src/github/useGhAction.tsx`; the confirm modal of `web/src/jobs/JobRunner.tsx:49-160` | 140 |
+| `web/src/components/Feedback.tsx` | "Improve this page": its own dialog that files a prefilled public issue on bamr87/githubai with the route pattern, the source file, the version, the surface (browser or VS Code) and the person's words, never the address, query, title, repository or organization names or the console log; it warns first when the workspace has private repositories. As built, the vendored `public/fleet-feedback.js` is not mounted, because it attaches the page address and the console log | `public/` (kept, served, not mounted) | 30 |
+| `web/src/api/client.ts`, `transport.ts`, `hooks.ts` | Typed `hc<AppType>` client and `ApiError`; `http` (launch token from the fragment into `sessionStorage`) and `postMessage` transports; TanStack Query hooks | `web/src/api/client.ts`, `errors.ts`, `backend.ts` `mode()`, `hooks.ts` (GitHub subset) | 250 |
+| `web/src/platform.ts` | Platform capabilities: `openExternal`, `clipboard`, `confirm` (host-native in VS Code) | New | 50 |
+| `web/src/lib/format.ts`, `ansi.ts`, `prefs.ts` | Moved as they are; `prefs` keys namespaced `githubai.` | `web/src/lib/format.ts`, `ansi.ts`, `prefs.ts` | 180 |
+| `web/src/pages/Home.tsx` | Identity, token source and kind, scopes, rate limit, mode; the Connect form in BYOT mode | `web/src/pages/Connect.tsx` GithubCard; `web/src/github/ConnectPanel.tsx` | 120 |
+| `web/src/pages/Repos.tsx` | A workspace's repositories | `web/src/pages/GithubPage.tsx` | 110 |
+| `web/src/pages/Repo.tsx` | Tabs: issues, pull requests, runs (re-run failed and cancel through `ConfirmPlan`), workflows | `web/src/github/RepoManager.tsx` | 200 |
+| `web/src/pages/PrQueue.tsx`, `prQueueView.ts` | Groups, rows, filters, who moves next; the view-model moved as it is | `web/src/pages/PrQueue.tsx`, `PrParts.tsx` (rows), `prQueueView.ts` | 360 |
+| `web/src/pages/Audit.tsx` | The audit list | New | 60 |
+| `web/src/**/*.test.ts(x)` | Ported unit tests (format, ansi, prefs, keyscope, keys, client, prQueueView, DataTable); `routes.test.ts` (registry, nav and the e2e route list agree); `confirm-source.test.ts` (confirm UI only in `ConfirmPlan.tsx`) | Hub `web/src/**/*.test.ts`; `tools/console/test_console.py:3375-3402` (the source rule) | 420 |
+| `web/e2e/smoke.spec.ts`, `plan.spec.ts`, `evidence.spec.ts` | Every route with axe at 1280 and 360 px, console errors, horizontal scroll; the re-run plan flow including 409; the side-by-side screenshots | Hub `templates/ux-audit/` (pattern) | 190 |
+
+### `packages/vscode` — the extension skeleton
+
+| Path | What | Ported from | Lines |
+| --- | --- | --- | --- |
+| `vscode/package.json`, `tsconfig.json`, `esbuild.mjs` | `bamr87.githubai`, `engines.vscode ^1.101`, commands `githubai.open`, `githubai.signIn`, `githubai.refresh`; bundled extension and webview | `projects/zer0-cms/esbuild.js` (pattern) | 90 |
+| `vscode/src/extension.ts` | Activation, commands, the panel | New | 60 |
+| `vscode/src/host.ts` | `createApp` in-process with a token provider over `vscode.authentication.getSession('github', ['repo','read:org'])`, the memory store and a JSONL audit in `globalStorageUri` | New | 80 |
+| `vscode/src/bridge.ts` | postMessage request relay: `/api/v1/*` path and method allowlist, header allowlist, response streaming; strips any `confirm` from webview apply requests and asks with `showWarningMessage({modal: true})` first | `projects/zer0-cms/web/packages/webview/src/transport.ts`, `src/studio/studio.ts` StudioBridge (patterns) | 140 |
+| `vscode/src/webview.ts` | Panel HTML with a nonce CSP (`default-src 'none'; connect-src 'none'; script-src 'nonce-…'; style-src ${cspSource}`) | `projects/zer0-cms/src/core/studio/page.ts` (pattern) | 60 |
+| `vscode/test/bridge.test.ts` | With a `vscode` mock: no message carries the token; disallowed paths refused; apply requires the modal; webview `confirm` ignored | New | 120 |
+
+### Repository level
+
+| Path | What | Lines |
+| --- | --- | --- |
+| `Dockerfile`, `.dockerignore` | Multi-stage: `node:24` builds the workspace with `npm ci`; `node:24-alpine` runtime with the CLI bundle only, non-root user, `VOLUME /data`, `EXPOSE 4400`, `HEALTHCHECK` on `/health`, default command `serve --host 0.0.0.0 --port 4400 --data /data` (bring-your-own-token mode) | 50 |
+| `.vscode/launch.json` | F5 entries: "Serve demo", "Serve (gh token)", "Run the extension" (`--extensionDevelopmentPath=${workspaceFolder}/packages/vscode`) | 45 |
+| `tools/gen_hub_parity.py` | Read-only: imports a hub checkout given by `--hub` at its current commit, runs the PR row functions over the inputs of the hub's tests, writes `hub-parity/` with `SOURCE.json`; offline | 120 |
+| `tools/hub_drift.py` | Read-only: lists hub commits since the recorded port commit that touched each source in `packages/PORTED.yml` | 60 |
+| `tests/test_product_contract.py` | `test_no_root_package_json`, `test_lockfile_only_in_packages`, `test_no_model_sdk`, `test_no_fleet_literals` (forbids `bamr87/bamr87`, `needs-amr`, `fleet.yml`, `FLEET_TOKEN`, `Amr` under `packages/*/src`; allows `bamr87/githubai`), `test_layering`, `test_single_version_source`, `test_lane_denylist_covers_label_gated_lanes`, `test_data_handling_lists_every_store_table` | 160 |
+| `tests/test_community_files.py` | `SECURITY_SCOPE` adds `packages/core`, `packages/cli`, `packages/web`, `packages/vscode`, `Dockerfile`; requires the `docs/DATA-HANDLING.md` link | 6 |
+| `.github/workflows/ci.yml` | § 5 | 140 |
+| `.github/workflows/release.yml` | Adds the `publish` job (§ 5) | 100 |
+| `release-please-config.json` | `release-type: simple`; `extra-files` writing the version into each `packages/*/package.json` | — |
+| `.github/dependabot.yml` | Adds `npm` for `/packages` (one weekly group) and `docker` for `/` | — |
+| `.github/CODEOWNERS` | `/packages/` | — |
+| `.gitignore` | `packages/**/node_modules`, `packages/**/dist`, `*.vsix`, `.githubai/`, `test/evidence/**/*.webm` | — |
+| `verify/verify.yml` | `build: npm --prefix packages ci && npm --prefix packages run build`; `start: node packages/cli/dist/githubai.mjs serve --demo --port 4000`; `ready: /health`; `install` emptied | — |
+| `verify/scenarios/smoke-home.yml` | Feature `GHAI-010` instead of `TODO-001` | — |
+| `verify/scenarios/pr-queue.yml`, `repo-runs.yml` | GHAI-011 and GHAI-012 scenarios | — |
+
+**Kept unchanged in P0:** `.github/workflows/claude*.yml`, `agent-handoff.yml`, `conformance.yml`, `markdown-oneline.yml`, `pr-review.yml`, `verify.yml`; `actions/`; `app/` (relay frozen, identity kept); `profiles/`; `template/`; `setup/install.sh`; `public/`; `.claude/`; `tools/docs_index.py`, `gen_reference.py`, `unwrap-prose.py`; `pyproject.toml` (tool config only, so standard-ci installs no package); every existing pytest suite.
+
+**Size.** About 9,400 authored lines, about 2,400 of them tests (engine about 2,000, github about 730, core about 1,850, cli about 590, web about 3,050 including unit and e2e tests, vscode about 550, repository level about 680), plus about 400 copied shadcn lines. Moving the VS Code commit to P1 (the split point) brings P0 to about 8,850.
+
+## 4. Repository layout after P0
+
+```text
+.
+├── .github/
+│   ├── workflows/            claude-*.yml, claude.yml, agent-handoff.yml (kept); ci.yml, release.yml (extended); conformance, markdown-oneline, pr-review, verify (kept)
+│   ├── githubai.yml          this repo dogfoods its own lanes (kept)
+│   ├── sdlc.yml              kinds [app, cli, api, lib]; deviations recorded
+│   └── dependabot.yml        + npm /packages, + docker /
+├── .vscode/launch.json       F5: serve demo, serve, run the extension
+├── actions/                  load-config, agent-identity (kept)
+├── app/                      relay (frozen until P4), identity (kept)
+├── docs/
+│   ├── constitution.md       v2
+│   ├── PRD.md                v2
+│   ├── architecture.md, DATA-HANDLING.md, security.md, getting-started.md, rebuild-plan.md
+│   ├── adr/                  0001-0006, 0007, 0008
+│   ├── amendments/           0001, 0002 (superseded), 0003
+│   ├── history/v1/           constitution.md, PRD.md, architecture.md
+│   └── configuration.md, workflows.md, reference/ (kept)
+├── features/features.yml     GHAI-001…013
+├── packages/                 npm workspace root (not the repo root)
+│   ├── package.json, package-lock.json, tsconfig.base.json, biome.json, vitest.workspace.ts, PORTED.yml, README.md
+│   ├── engine/               schemas, prs/, plan, policy, lanes, actions/ — no fetch, no node:
+│   ├── github/               client, errors, token, fixtures/demo
+│   ├── core/                 createApp, routes/, middleware/, store/, openapi.snapshot.json
+│   ├── cli/                  githubai: serve, doctor, version
+│   ├── web/                  React UI: app/, components/, pages/, api/, styles/, e2e/
+│   └── vscode/               bamr87.githubai: host, bridge, webview
+├── profiles/, template/, setup/install.sh   (kept)
+├── public/                   fleet-feedback widget (kept, served by the web UI)
+├── test/evidence/rebuild-p0/ side-by-side screenshots
+├── tests/                    pytest: Actions half + test_product_contract.py
+├── tools/                    docs_index, gen_reference, unwrap-prose (kept); gen_hub_parity, hub_drift (new)
+├── verify/                   verify.yml + scenarios
+├── Dockerfile, .dockerignore
+└── AGENTS.md, CLAUDE.md, README.md, SECURITY.md, CHANGELOG.md, LICENSE, pyproject.toml, release-please-config.json, .release-please-manifest.json
+```
+
+The workspace root is `packages/` so that no `package.json` sits at the repository root: the hub's `standard-ci.yml` npm leg runs only when one does (lines 148-167) and defaults to Node 20 (line 82), which cannot run the product. githubai's own `ci.yml` is the product's gate.
+
+## 5. CI changes
+
+**`ci.yml`** keeps `tests`, `shell`, `relay` (until P4) and `standard`, with `permissions: contents: read`, timeouts and the existing concurrency group, and adds:
+
+| Job | Runs on | Steps |
+| --- | --- | --- |
+| `product` | ubuntu-latest, Node 24 | `npm --prefix packages ci`; `npm --prefix packages run check` (biome, `tsc -b`, vitest with coverage, build, `vsce package`); `npx --prefix packages playwright install --with-deps chromium`; `npm --prefix packages run e2e`; upload the e2e report, the evidence screenshots and the `.vsix` as artifacts |
+| `product-os` | matrix `ubuntu-latest`, `macos-latest`, `windows-latest` × Node `22`, `24` | `npm --prefix packages ci`; build; `node packages/cli/dist/githubai.mjs serve --demo --port 0 --check` (starts, reads `/health` and `/api/v1/repos?workspace=acme`, exits 0) |
+| `container` | ubuntu-latest | `docker buildx build --load -t githubai:ci .`; run it with `serve --demo --host 0.0.0.0`; `curl -fsS` `/health`; fail if the image is 200 MB or more; nothing is pushed |
+
+P1 adds `vscode-test` (`@vscode/test-electron` on ubuntu with xvfb, macOS and Windows). P4 removes `relay`.
+
+**`release.yml`** keeps `preflight` and the release-please caller and adds two jobs that run only when `release_created` is true. An unprivileged `build` job checks out the tag, runs `npm --prefix packages ci`, builds and smoke-tests, writes `npm sbom --sbom-format cyclonedx`, packs the CLI tarball and the `.vsix`, and uploads them as workflow artifacts. A privileged `publish` job only downloads those artifacts and publishes them, so no install script runs while `id-token`, `packages` or `contents` write is held: `gh release upload` the `githubai.mjs` bundle with its sha256, the tarball, the `.vsix` and the SBOM (`contents: write`); the multi-arch image (`linux/amd64`, `linux/arm64`, with SBOM and provenance attestations) pushed to `ghcr.io/bamr87/githubai:<version>` (`packages: write`) and `cosign sign` keyless (`id-token: write`); `npm publish --provenance` only when `NPM_TOKEN` exists (`id-token: write`); from P1, `vsce publish` and `ovsx publish` only when `VSCE_PAT` and `OVSX_PAT` exist. A missing secret skips its step with a warning, following the preflight pattern already in the file.
+
+**`release-please-config.json`** moves from `python` to `simple` with `extra-files` (`{"type": "json", "path": "packages/<pkg>/package.json", "jsonpath": "$.version"}` for each package), keeping `include-v-in-tag` and the changelog sections, so tags stay `vX.Y.Z` and one version runs through every artifact.
+
+**Dependabot** proposes grouped weekly npm updates for `/packages` and Docker base-image updates; the repository's own `claude-auto-merge.yml` evaluates them like the existing Actions and pip updates.
+
+## 6. Tests
+
+| Where | Runner | What it holds |
+| --- | --- | --- |
+| `packages/engine/test/` | vitest | PR row parity with the hub, ported unit cases, the plan protocol, the lane denylist, the layering and size boundaries |
+| `packages/github/test/` | vitest | Pagination, ETag cache, budget, backoff, errors, GHES base URL |
+| `packages/core/test/` | vitest | A contract test per route; guards; plans (409, 403, 410, caps, audit, acting token); custody; redaction; OpenAPI snapshot |
+| `packages/cli/test/` | vitest | Bind rules, token sources, bundle has no dependencies, `--check` smoke |
+| `packages/web/src/**/*.test.ts(x)` | vitest + jsdom | Ported lib and view-model tests, route registry parity, the confirm source rule, DataTable behaviour |
+| `packages/web/e2e/` | Playwright + @axe-core/playwright | Every route at 1280 and 360 px against `serve --demo`; the plan flow; the evidence screenshots |
+| `packages/vscode/test/` | vitest with a `vscode` mock (P0); `@vscode/test-electron` (P1) | The bridge: no token in messages, path allowlist, native confirm |
+| `tests/` | pytest | The Actions half (kept: workflows, templates, installer, profiles, load-config, identity, reference, community files, app) plus `test_product_contract.py` |
+
+The ported tests move before the code they test: each port starts by bringing the hub's cases (as parity fixtures and de-fleeted unit tests), then the TypeScript that passes them.
+
+## 7. Running each surface locally
+
+```bash
+# The hostable core and the web app, on fixtures (no token, no network)
+cd packages && npm ci && npm run build
+node cli/dist/githubai.mjs serve --demo --open        # http://127.0.0.1:4400
+
+# The same with your own data (uses GH_TOKEN, GITHUB_TOKEN or `gh auth token`)
+gh auth login
+node cli/dist/githubai.mjs serve --open               # prints a one-time URL with the launch token
+node cli/dist/githubai.mjs doctor                     # token source, scopes, rate limit
+
+# After the 0.8.0 release, from anywhere
+npx githubai@0.8.0 serve --open
+
+# UI development: Vite on :5173 proxying /api to a core on :4400
+npm run dev
+
+# The container
+docker build -t githubai .
+docker run --rm -p 127.0.0.1:4400:4400 githubai serve --demo --host 0.0.0.0
+docker run --rm -p 4400:4400 -v githubai-data:/data githubai      # bring-your-own-token mode: paste a token in the Connect page
+docker run --rm -p 4400:4400 -e GH_TOKEN -e GITHUBAI_ACCESS_KEY -e GITHUBAI_ALLOWED_HOSTS=githubai.example.com githubai serve --host 0.0.0.0   # single user behind an access key, reached by name
+
+# The VS Code extension
+npm run build -w vscode
+# then open the githubai repo in VS Code and press F5 on "Run the extension", and run "githubai: Open"
+npx @vscode/vsce package --no-dependencies -o githubai.vsix   # in packages/vscode; then Extensions: Install from VSIX
+
+# From P1: the CLI, MCP and the browser-direct build
+npx githubai@0.9.0 runs acme/web --failed --json
+claude mcp add githubai -- npx githubai@0.9.0 mcp
+npm run build -w web -- --mode direct && npx serve web/dist/direct
+
+# The Actions lanes in another repository (unchanged)
+curl -fsSL https://raw.githubusercontent.com/bamr87/githubai/main/setup/install.sh | bash -s -- --labels
+```
+
+## 8. Hub-side follow-ups
+
+None of these blocks githubai. Under hub constitution § 26 and § 28 (amendments 0031 and 0032), direction-setting records are proposed by a Grok bot and software changes are executed by Claude Code with a `Governed by:` line; the maintainer ratifies by merging. The githubai-side reset itself was drafted by Claude Code at the maintainer's explicit instruction (message 4).
+
+| # | Follow-up | Kind | Proposed by | When |
+| --- | --- | --- | --- | --- |
+| H1 | Registry row in `_data/projects.yml` for githubai: description, `stack` (typescript, hono, react, vscode-extension, github-actions), `frontend` (`type: react-vite-tailwind`, `tier: app`, `surfaces: [web, vscode, cli, mcp]`), `dev_port: 4400` (free today); `docs/FRONTEND-PLATFORM.md:81` row to "a component of its own"; `.vscode/launch.json` F5 entries (§ 20); `fleet.code-workspace`; the stars test fixtures if names change | Execution | Claude Code (hub PR) | After P0 merges |
+| H2 | A hub ADR: "The GitHub-generic engine and UI live in githubai". It supersedes ADR 0011's rejected alternative ("a GitHub App or hosted service that manages repositories for its installers") for the GitHub-generic slice only, and `docs/COCKPIT.md`'s "Gitorio absorbs the console" direction; the hub console becomes githubai's first adopter | Direction | Grok Platform Architect bot, at the maintainer's request | Before H6 |
+| H3 | An amendment to hub constitution § 18.3, UPS-FE-72/73 and FF-0032: githubai owns the GitHub-generic app shell and components (`@bamr87/githubai-ui`); the hub keeps the token values and brand; consuming githubai's packages is not a fork | Direction | Grok Platform Architect bot | Before P5 |
+| H4 | A note in hub § 11: its never-list and amendment 0040 bind what the hub instance configures in githubai's workspace policy (merge and close off; no secret, settings or ruleset writes), not githubai's code | Direction | Grok Platform Architect bot | With H2 |
+| H5 | Conformance: acknowledge githubai's declared deviations (the committed `packages/package-lock.json` against UPS-REPO-07 and UPS-QA-40; the Node floor against `toolchain: node: "20"`), so the advisory conformance report reads them from `.github/sdlc.yml` | Execution | Claude Code | After P0 |
+| H6 | Hub console stage A: a pinned githubai sidecar (`npx githubai@X.Y.Z serve --port 4400`, natively on the Mac edge per the edge-only rule, or on the x870e node), a `/api/gh/*` proxy in a sibling module mounted with `add_routes` (the `tools/console/pr_api.py:28` pattern) and a hub-side adapter that maps githubai documents to the shapes the Mantine pages read; `.mcp.json` lists githubai's MCP server beside `fleet` | Execution | Claude Code, governed by H2 | After githubai P2 |
+| H7 | A freeze rule: once githubai P2 ships, the hub's `github_link.py`, `gh_projects.py`, `gh_projects_write.py`, `pr_queue.py`, `pr_detail.py`, `decision_index.py`, `fleetcore/prqueue.py`, `fleetcore/prdecide.py`, the generic half of `switches.py` and `web/src/api/ghdirect.ts` take fixes only, each retired by a hub PR once githubai serves its page; generic fixes go to githubai first | Direction (constrains hub work) | The maintainer decides; the Grok bot records it | With H2 |
+| H8 | `pr-review.yml` (reusable, runs on `pull_request_target` with `pull-requests: write`): switch `pr_readiness.py`'s `pr_queue.live_row` import to the `githubai.mjs` release asset at an exact tag, its sha256 recorded in `_data/fleet.yml`; never `pip install` or `npm install` githubai unpinned in a privileged workflow. Until then the hub keeps its frozen Python for `pr_readiness.py`, `tools/weekly/closeout.py` and `tools/pm_review.py` | Execution (review-gated path) | Claude Code | After githubai P2 |
+| H9 | Hub drift check (i): add githubai's stamped `packages/web/src/styles/tokens.css` (generated from `tools/fleetcore/theme.py`) to the byte-identical list; `public/fleet-feedback*.js` stay on it | Execution | Claude Code | After P0 |
+| H10 | `_data/fleet.yml` `toolchain: node: "20"` (end of life since 2026-04-30) to `"24"`, which reaches every repository's reusable CI | Execution, fleet-wide | Claude Code proposes; the maintainer approves | Independent; githubai does not wait for it |
+| H11 | Hub console stage B: the amendment-0041 rework builds on `@bamr87/githubai-ui`, fleet-only pages register as plugins, and `fleet-engines` keeps its one-way relationship (githubai depends on it, never the reverse) | Execution, governed by H3 | Claude Code | After githubai P5 |
+
+## 9. Decisions for the maintainer
+
+P0 proceeds on the recommendations; each row says what waits on the answer.
+
+| Decision | Recommendation | Blocks |
+| --- | --- | --- |
+| The engine's language: TypeScript (one engine at full function in VS Code, the browser and the server; the hub keeps a frozen Python twin until it retires each module) or Python (most reuse, the hub imports it early, VS Code and the browser degraded without Python) | TypeScript | P0 |
+| The UI library: the amendment-0041 toolkit with the console's layout, keymap and token roles, or Mantine copied from the console | The toolkit | None; reversing before P0 merges costs about 2.2k lines of views |
+| A committed `packages/package-lock.json` as a recorded deviation, or the fleet's floors-only rule with reproducibility from bundles and SBOMs alone | Commit it | None; reversal is one line of CI |
+| Hosted multi-user mode in 1.0, and whether bamr87 ever runs a public instance | Build hosted mode in P4 as software; run no public instance until a separate business decision | P4 |
+| Two GitHub Apps (Router with a narrow key; Console with its key never deployed) or one broad App | Two Apps | P4 |
+| Hosted sessions: 8 hours with no refresh token, or a revocable server-side session store with refresh | 8 hours, no refresh (GitHub re-authorizes an authorized app without a prompt) | P4 |
+| Whether an agent may ever apply a plan | Never; agents propose | None |
+| Merge and close in the product | Not built in 1.0 | P2 (scope only) |
+| The default write allowlist: variable writes and workflow enable or disable as plans with read-back | Allow them; never secret values, settings, rulesets or branch protection | P3 |
+| Names and publisher credentials: the unscoped npm `githubai` (unverified as free) or `@bamr87/githubai`; the Marketplace publisher `bamr87` and `VSCE_PAT`; `OVSX_PAT`; ghcr visibility | Claim `githubai` for the CLI, `@bamr87/githubai-*` for libraries, publisher `bamr87` | The P0 release's npm publish; P1 Marketplace publishing |
+| A dedicated origin for the browser-direct build (a custom domain, or a Pages site under an account other than bamr87) | A custom domain the maintainer controls | P1 deployment of `dist/direct` only |
+| Registering the githubai Console App with the device flow enabled (P1 `githubai login`) and later the Router App | Register the Console App during P1 | P1 `githubai login` only |
+| Who owns the shared app shell: `@bamr87/githubai-ui` as the fleet shell (FF-0032), or a hub-extracted shell githubai consumes | githubai owns it | P5 |
+| The hub freeze rule (H7) | Adopt it when githubai P2 ships | None in githubai |
+| "Web browser" in message 3: the web app (assumed here), or also a browser extension that adds githubai panels to github.com | The web app now; a WebExtension on the in-tab core can follow in P5 if wanted | None |
+| `public/` (the feedback widget): keep and mount it, or delete it and tell the hub's drift check | Keep it, held byte-identical; as built it is served but not mounted (it attaches the page address and console log, which can name private repositories), until the hub's kit gains an option that leaves them out | None |
+
+## 10. Risks
+
+- **Port cost and drift.** About 6.5k lines of Python logic and their tests are rewritten in TypeScript while the hub keeps changing them. Mitigations: tests and parity fixtures move first; `packages/PORTED.yml` and `tools/hub_drift.py` show hub changes since each port; generic fixes go to githubai first; the hub freeze rule (H7).
+- **View rewrite.** About 5k lines of Mantine views become toolkit views over P0-P3, and the hub console cannot mount them in the same document until its rework. Mitigations: view-models and tests move as they are; side-by-side evidence at P0 and P2; the hub proxies or frames until stage B.
+- **`node:sqlite` is still marked experimental,** and its behaviour inside VS Code's Electron is unverified. Mitigations: the `Store` interface, the memory store with a JSONL audit as the VS Code default, a test that the extension works without SQLite.
+- **The VS Code webview's limits** (CSP, no history API, theme variables, state restore, a token-free bridge). Mitigations: zer0-CMS's proven transport and bridge, a test over every message, native modals for confirms.
+- **GitHub platform limits.** App user tokens may not reach user-owned Projects boards; organization billing needs owner rights; SAML SSO organizations need per-org token authorization; the device flow needs a registered App. Mitigations: "not readable with this credential" states, the P4 spike, `doctor` explaining SSO.
+- **Rate limits** on workspace-wide queues. Mitigations: the budget model, ETags, batched GraphQL, a time budget per call, never green when unread.
+- **Local server attack surface** (DNS rebinding, CSRF, other local users, logged keys). Mitigations: the Host allowlist, Origin checks, the per-launch token in the fragment, no credential on disk (`server.json` holds no key), keys never logged, tests per host adapter. `--open` still hands the key to the system opener's command line, a known limitation in docs/security.md.
+- **Supply chain.** Floors in manifests let a major version arrive in one Dependabot PR. Mitigations: the committed lockfile, CI on three OSes, bundled artifacts, provenance, SBOM, signed image, exact-version launch commands.
+- **Scope across five surfaces and two Apps.** Mitigations: every surface runs the same `createApp`, so a feature lands once; hard phase boundaries; P0's split point for the VS Code commit.
+- **Credentials only the maintainer can create** (npm name, Marketplace and Open VSX tokens, App registrations). Mitigation: releases build and attach every artifact without them and publish when they appear.
+- **A third front door** beside the Harness Console and Gitorio. Mitigation: hub follow-ups H2 and H3 settle who owns what; `_data/harness_registry.yml` (`harness-registry/v1`, read by GitFactory) is untouched.
+- **One Node process is not a SaaS.** In-process jobs and SQLite serve a person, a team or an organization, not many tenants at scale. Mitigation: said plainly in the PRD's out of scope; the D1-shaped store keeps other adapters possible.

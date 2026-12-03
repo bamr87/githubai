@@ -2,7 +2,8 @@
 
 > The relay is a Cloudflare Worker with no npm dependencies and no build step, so org policy is parsed by the YAML subset in `app/relay/src/yaml.js`, which must keep agreeing with PyYAML.
 
-- **Status**: accepted
+- **Status**: superseded
+- **Superseded by**: [ADR 0007](0007-rebuild-one-engine-every-surface.md) (2026-12-02): the relay is frozen until P4, which ports its logic into `packages/engine` and `packages/core` and deletes it; until then this record still describes `app/relay/`
 - **Date**: 2026-08-19
 - **Deciders**: the maintainer (bamr87); recorded after the fact on 2026-11-15 from the shipped code and docs (#137)
 - **Related**: #110 (hosted multi-tenant relay); constitution § 2; [app/README.md](../../app/README.md); [`app/relay/src/yaml.js`](../../app/relay/src/yaml.js); tests `tests/test_app.py::test_relay_has_no_dependencies`, `tests/test_app.py::test_relay_yaml_parser_agrees_with_pyyaml` and `app/relay/test/yaml.test.js`
@@ -36,4 +37,4 @@ The relay has no `dependencies` or `devDependencies` in `app/relay/package.json`
 ## Supersedes / Superseded by
 
 - Supersedes: none
-- Superseded by: none
+- Superseded by: [ADR 0007](0007-rebuild-one-engine-every-surface.md)

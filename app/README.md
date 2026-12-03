@@ -72,7 +72,7 @@ Policy is **subtractive**: it can stop the relay dispatching, never make a repos
 
 ## Dashboard
 
-Signing in with GitHub at the relay's root shows, for installations you administer: which repositories are covered, whether org policy loaded, and every delivery the relay handled with its outcome — dispatched, ignored, blocked by policy, rate limited, or failed. It is read-only and deliberately narrow. GitHubAI's PRD puts "a web UI beyond GitHub" out of scope and that still holds; this answers the one question a router owes its operators — *what did you do with my events, and why* — and nothing else.
+Signing in with GitHub at the relay's root shows, for installations you administer: which repositories are covered, whether org policy loaded, and every delivery the relay handled with its outcome — dispatched, ignored, blocked by policy, rate limited, or failed. It is read-only and deliberately narrow: it answers the one question a router owes its operators — *what did you do with my events, and why* — and nothing else. (It was written when the v1 PRD put "a web UI beyond GitHub" out of scope. [PRD v2](../docs/PRD.md) adds githubai's own web console in `packages/`, and in 1.0 the core's webhook router replaces this relay and its dashboard.)
 
 Sessions are HMAC-signed cookies holding your login and the installation ids you were entitled to at sign-in. The GitHub user token used to look those ids up is discarded immediately and never stored.
 
@@ -82,7 +82,7 @@ Sessions are HMAC-signed cookies holding your login and the installation ids you
 2. **Deploy the relay.** [`OPERATIONS.md`](OPERATIONS.md) has the runbook: create the D1 database, apply `schema.sql`, set the secrets, `wrangler deploy`, then point the App's webhook URL at `https://<worker>/webhook`.
 3. **Install the App** on the org or selected repositories. Include the `.github` repository if you want org policy.
 4. **Add the dispatch workflow** to each repo: `setup/install.sh --app` installs `claude-dispatch.yml` alongside the config. Keep `claude.yml` for `@claude` mentions, `claude-maintenance.yml` for its cron, and `claude-release.yml` for tag pushes — schedules and tag events do not route through the relay.
-5. **Secrets stay per-repo/org**: `CLAUDE_CODE_OAUTH_TOKEN` (or `ANTHROPIC_API_KEY` fallback) exactly as in Actions-only mode. One org-level Actions secret covers every repository.
+5. **Secrets stay per-repo/org**: `CLAUDE_CODE_OAUTH_TOKEN` only, exactly as in Actions-only mode; the lanes authenticate with OAuth only, so an `ANTHROPIC_API_KEY` secret is ignored. One org-level Actions secret covers every repository.
 
 ## Development
 

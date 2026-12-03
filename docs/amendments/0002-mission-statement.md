@@ -1,13 +1,13 @@
 <!-- kit: governance v0.1.0 -->
 # 0002 — Missions
 
-- **Status:** proposed
+- **Status:** superseded by [0003](0003-constitution-v2.md) before it was ratified (never ratified; never accepted)
 - **Date:** 2026-11-16
 - **Proposed by:** Grok Bot (agent), at the maintainer's request
 - **Ratified by:**
 - **Affects:** constitution §1; PRD §1.1; feature GHAI-007
 - **Supersedes:** none
-- **Related:** [docs/PRD.md](../../docs/PRD.md) §1.1; feature GHAI-007
+- **Related:** the v1 PRD, now [docs/history/v1/PRD.md](../history/v1/PRD.md) §1.1; feature GHAI-007 (deprecated by 0003)
 
 ## Context
 

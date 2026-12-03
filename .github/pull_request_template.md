@@ -27,4 +27,5 @@
 
 <!-- Repo-specific gates go BELOW this line. A repo may add boxes; it never removes or rewords the ones above. -->
 
-- [ ] **Sync duties** from `AGENTS.md` are done in this PR (installer labels, `template/workflows/` stubs, `docs/workflows.md`, regenerated `docs/reference/` and docs index), or none apply.
+- [ ] **Sync duties** from `AGENTS.md` are done in this PR (installer labels, `template/workflows/` stubs, `docs/workflows.md`, regenerated `docs/reference/` and docs index, the OpenAPI snapshot, `docs/DATA-HANDLING.md`, the lane denylist, `packages/PORTED.yml`), or none apply.
+- [ ] **Product gate**: for a change under `packages/`, `npm --prefix packages ci && npm --prefix packages run check` passes, and so does `npm --prefix packages run e2e` for a change a user sees.

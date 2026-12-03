@@ -85,7 +85,7 @@ Without a `DB` binding the relay falls back to an in-memory store scoped to one 
 |---------|--------------|-----|
 | Deliveries show 401 | `WEBHOOK_SECRET` differs from the App's | Reset the secret in App settings, `wrangler secret put` the same value |
 | Deliveries show 502 | Installation token or dispatch call failed | Check the activity row's detail; usually the App lacks `contents: write` on that repo, or the installation was removed |
-| Deliveries show 429 | One installation exceeded the per-minute ceiling | Raise `RATE_LIMIT_PER_MINUTE`, or find the loop that is generating events |
+| Deliveries show 429 | One installation exceeded the per-minute ceiling | Raise `RATE_LIMIT_PER_MINUTE`, or find the automation that is generating events |
 | 202 but nothing runs | The repo has no `claude-dispatch.yml` | `setup/install.sh --app` in that repository |
 | Dispatched but the workflow no-ops | The repo's own `githubai.yml` disables that lane, or the workflow's gate rejected it | Check the repo's Actions run, not the relay |
 | Org policy has no effect | The `.github` repo is not in the installation, or the file is at the wrong path | Add the repo to the installation; the path is `.github/githubai-org.yml` |
