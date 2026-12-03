@@ -1,0 +1,497 @@
+# Provenance of every githubai file ported from the bamr87 hub (the Harness Console, tools/console/ and
+# tools/fleetcore/) or patterned on a fleet repository. tools/hub_drift.py reads it to list the hub commits
+# since `commit` that touched each source, so a generic fix made in the hub after the port is not lost.
+#
+# kind:   port     the behaviour is rewritten in TypeScript, de-fleeted, with the hub's test cases
+#         shape    the document or interface shape is taken; the behaviour is new
+#         pattern  the structure is followed; no code is shared
+# status: planned (in the rebuild plan, not written yet) | ported (written and tested at `commit`)
+#
+# Files with no hub source (new in githubai, or patterned only on githubai's own app/relay) are not listed;
+# each names its pattern in its header comment. Whoever ports or re-ports a file sets its status and, if the
+# hub moved, its own `commit` (AGENTS.md sync duties: PORTED.yml <-> ports). `python3 tools/hub_drift.py
+# --hub <checkout>` lists the hub commits since the port that touched each source.
+
+schema: githubai.ported/v1
+hub:
+  repo: bamr87/bamr87
+  commit: 597934f9402574a2e31c6b6c5ce6b59c0d27be6e
+  recorded: "2026-12-02"
+fleet:
+  zer0-cms:
+    repo: bamr87/zer0-cms
+    # The submodule commit the hub records at hub.commit (projects/zer0-cms).
+    commit: f83d4b874443f25afcc27725509af57e740ec5ab
+
+
+ports:
+  # --- packages/engine --------------------------------------------------------------------------------------
+  - path: packages/engine/src/schemas.ts
+    kind: shape
+    status: ported
+    sources:
+      - { file: tools/console/github_link.py, at: "status :372, list_repos :450, _slim_issue :470, repo_detail :481, ACTIONS :633" }
+      - { file: tools/console/web/src/api/prTypes.ts }
+      - { file: tools/fleetcore/prqueue.py, at: "collapse_checks :214, checks_summary :253, readiness_of :469, row :759, build :815, ACTIONS :866" }
+      - { file: tools/fleetcore/prdecide.py, at: "GROUPS :185, groups :259, hygiene :291" }
+  - path: packages/engine/src/policy.ts
+    kind: port
+    status: ported
+    sources:
+      - { file: tools/fleetcore/prqueue.py, at: "HOLD_LABELS :85, REVIEWED_LOOPS :89, DEFAULTS :92, HARNESS_PATHS :113, config :147" }
+      - { file: tools/weekly/closeout.py, at: "DEFAULTS :45, GATE_LABELS :85, config :98, trust :123, gate_patterns :471" }
+      - { file: _data/fleet.yml, at: "pr_queue:, decisions: (the inputs the policy replaces)" }
+  - path: packages/engine/src/validate.ts
+    kind: port
+    status: ported
+    sources:
+      - { file: tools/console/core.py, at: "NAME_RX, FIELD_RX :100-102, NWO_RX, PR_REF_RX :801" }
+      - { file: tools/console/github_link.py, at: "_num, _text, _labels :646-668" }
+      - { file: tools/console/web/src/api/ghdirect.ts, at: "NWO_RX, LABEL_RX, FIELD_RX :27-29" }
+  - path: packages/engine/src/prs/checks.ts
+    kind: port
+    status: ported
+    note: checks past the first 100 take GitHub's rollup as their floor, a guard the hub's checks_summary lacks (pr_queue.py records contexts_total and nothing reads it)
+    sources:
+      - { file: tools/fleetcore/prqueue.py, at: "_check_state :183, collapse_checks :214, checks_summary :253" }
+      - { file: tools/check_rollup.py, at: "corrected_state :124 (the hasNextPage guard)" }
+  - path: packages/engine/src/prs/rollup.ts
+    kind: port
+    status: ported
+    sources:
+      - { file: tools/check_rollup.py, at: "current, verdict, corrected_state" }
+      - { file: tools/weekly/closeout.py, at: "checks_green :441" }
+  - path: packages/engine/src/prs/tasks.ts
+    kind: port
+    status: ported
+    sources:
+      - { file: tools/fleetcore/prqueue.py, at: "is_ci_claim :328, tasks_of :337, ci_claims :352" }
+  - path: packages/engine/src/prs/triage.ts
+    kind: port
+    status: ported
+    sources:
+      - { file: tools/fleetcore/prqueue.py, at: "parse_triage :288, label_of :362, comment_of :374, flags_of :398" }
+  - path: packages/engine/src/prs/readiness.ts
+    kind: port
+    status: ported
+    note: without the hub's governance-trace item (rebuild plan § 3)
+    sources:
+      - { file: tools/fleetcore/prqueue.py, at: "_names :418, reviewed_loop :423, settle_next :438, readiness_of :469, merge_method :645" }
+  - path: packages/engine/src/prs/gate.ts
+    kind: port
+    status: ported
+    note: gateVerdict returns `maintainer` where the hub returns `amr`; the hub's agent merge is githubai's auto-merge lane (autoMergeOf), and the hub's merge rules (merge commits only, no private repository, the default branch) are policy.auto_merge data
+    sources:
+      - { file: tools/fleetcore/prqueue.py, at: "_gate_pr :623, gate_of :655, agent_merge_of :671" }
+      - { file: tools/weekly/closeout.py, at: "_base :116, trust :123, trusted_author :138, major_bump :145, _held :184, gate_patterns :471, gate_verdict :479" }
+  - path: packages/engine/src/prs/groups.ts
+    kind: port
+    status: ported
+    sources:
+      - { file: tools/fleetcore/prdecide.py, at: "open_decisions :180, GROUPS :185, group_of :212, cause_of, groups :259, hygiene :291" }
+  - path: packages/engine/src/prs/actions.ts
+    kind: port
+    status: ported
+    note: every bulk action is offered disabled in P0; merge and close stay hints only
+    sources:
+      - { file: tools/fleetcore/prqueue.py, at: "ACTIONS :866, REVERSIBLE :899, standing_ok :902, actions_view :937, applies :947" }
+  - path: packages/engine/src/prs/row.ts
+    kind: port
+    status: ported
+    sources:
+      - { file: tools/fleetcore/prqueue.py, at: "_days :586, _base_login :594, kinds_of :598, next_of :685, row :759, batch_heads_of :805, build :815" }
+  - path: packages/engine/src/prs/types.ts
+    kind: shape
+    status: ported
+    sources:
+      - { file: tools/console/decision_index.py, at: "item_record :353" }
+      - { file: tools/console/pr_queue.py, at: "detail_record :152" }
+  - path: packages/engine/src/plan.ts
+    kind: port
+    status: ported
+    sources:
+      - { file: tools/fleetcore/prqueue.py, at: "plan_id :1001 (extended with observed state, creator, workspace and text digests)" }
+      - { file: tools/console/gh_projects_write.py, at: "caps" }
+      - { file: tools/console/pr_queue.py, at: "apply re-plan :947-1027" }
+  - path: packages/engine/src/actions/runs.ts
+    kind: port
+    status: ported
+    note: rerun_failed takes failure, cancelled and timed_out within GitHub's 30 days; startup_failure, which the hub re-runs in full, is skipped until run.rerun_all (P2)
+    sources:
+      - { file: tools/console/github_link.py, at: "ACTIONS :633, act :671 (run subset)" }
+      - { file: tools/console/pr_queue.py, at: "RERUNNABLE :71" }
+      - { file: tools/console/web/src/api/ghdirect.ts, at: "act validation" }
+  - path: packages/engine/test/prs.unit.test.ts
+    kind: port
+    status: ported
+    sources:
+      - { file: tools/test_fleetcore_prqueue.py }
+  - path: packages/engine/test/fixtures/hub-parity/
+    kind: port
+    status: ported
+    note: generated by tools/gen_hub_parity.py from the hub's own test inputs at hub.commit; SOURCE.json records each file's blob
+    sources:
+      - { file: tools/test_fleetcore_prqueue.py }
+      - { file: tools/test_fleetcore_prdecide.py, at: "QueueTests, StandingTests" }
+      - { file: tools/test_check_rollup.py }
+      - { file: tools/test_weekly_dispositions.py, at: "Trust, Gate" }
+      - { file: tools/fleetcore/prqueue.py }
+      - { file: tools/fleetcore/prdecide.py }
+      - { file: tools/check_rollup.py }
+      - { file: tools/weekly/closeout.py }
+
+  # --- packages/github --------------------------------------------------------------------------------------
+  - path: packages/github/src/types.ts
+    kind: shape
+    status: ported
+    sources:
+      - { file: tools/console/github_link.py, at: "api, GitHubError" }
+      - { file: templates/fleet-engines/src/github/types.ts, at: "GithubClient :200 (thin-client shape)" }
+  - path: packages/github/src/client.ts
+    kind: port
+    status: ported
+    sources:
+      - { file: tools/console/github_link.py, at: "api" }
+      - { file: tools/console/decision_index.py, at: "gql :268, Pool and Budget :149-176, :435-510" }
+      - { file: templates/fleet-engines/src/github/types.ts }
+  - path: packages/github/src/errors.ts
+    kind: port
+    status: ported
+    sources:
+      - { file: tools/console/github_link.py, at: "GitHubError" }
+      - { file: tools/console/decision_index.py, at: "gql :268" }
+      - { file: tools/console/web/src/api/errors.ts }
+  - path: packages/github/src/token.ts
+    kind: port
+    status: ported
+    sources:
+      - { file: tools/console/github_link.py, at: "token_kind :142" }
+  - path: packages/github/src/urls.ts
+    kind: port
+    status: ported
+    sources:
+      - { file: tools/console/github_link.py, at: "API, WEB (GITHUB_API_URL, GITHUB_WEB_URL)" }
+      - { file: tools/console/decision_index.py, at: "API + /graphql" }
+  - path: packages/github/src/graphql.ts
+    kind: port
+    status: ported
+    sources:
+      - { file: tools/console/decision_index.py, at: "gql :268-276 (each call bounded by min(HTTP_TIMEOUT_S, budget.left())), search_all :305" }
+      - { file: tools/console/pr_queue.py, at: "read_details :199" }
+  - path: packages/github/src/queries.ts
+    kind: shape
+    status: ported
+    sources:
+      - { file: tools/console/decision_index.py, at: "_ITEM, SCAN_Q :116-122" }
+      - { file: tools/console/pr_queue.py, at: "DETAIL_FIELDS, DETAIL_Q, PR_Q :85-101" }
+
+  # --- packages/core ----------------------------------------------------------------------------------------
+  - path: packages/core/src/types.ts
+    kind: shape
+    status: ported
+    note: the Store's D1 shape is githubai's own app/relay/src/store.js:45-48 and :248, not the hub's
+    sources:
+      - { file: tools/console/github_link.py, at: "token_source :132 (as an injected provider)" }
+  - path: packages/core/src/app.ts
+    kind: port
+    status: ported
+    sources:
+      - { file: tools/console/app.py, at: "_gh_errors :1249-1259" }
+  - path: packages/core/src/errors.ts
+    kind: port
+    status: ported
+    sources:
+      - { file: tools/console/app.py, at: "_gh_errors :1249" }
+  - path: packages/core/src/map.ts
+    kind: port
+    status: ported
+    sources:
+      - { file: tools/console/github_link.py, at: "list_repos :450, _slim_issue :472, repo_detail :481" }
+  - path: packages/core/src/queue.ts
+    kind: port
+    status: ported
+    sources:
+      - { file: tools/console/pr_queue.py, at: "detail_record :152, read_details :199-247, queue (read half) :281-361" }
+  - path: packages/core/src/queue-search.ts
+    kind: port
+    status: ported
+    note: the search half of the queue, moved out of queue.ts (recordOf with it); kept per token digest and workspace for a minute and resumed from its cursor, where the hub keeps a decision index on disk
+    sources:
+      - { file: tools/console/decision_index.py, at: "gql :268-276, search_all :305, item_record :353" }
+      - { file: tools/console/pr_queue.py, at: "queue :309-310 (the index read gets at most 60 % of the budget)" }
+  - path: packages/core/src/plan-ops.ts
+    kind: port
+    status: ported
+    sources:
+      - { file: tools/console/pr_queue.py, at: "plan :794, apply :947-1027" }
+      - { file: tools/console/gh_projects_write.py, at: "plan :133, _audit :162, apply :168" }
+      - { file: tools/console/core_jobs.py, at: "_remote_lock :245" }
+  - path: packages/core/src/run-reads.ts
+    kind: port
+    status: ported
+    note: the live run read moved out of plan-ops.ts; GitHub's Date header as the 30-day re-run clock and the per-item refusal test are new in githubai
+    sources:
+      - { file: tools/console/pr_queue.py, at: "apply :947-1027 (the live re-read)" }
+  - path: packages/core/src/routes/session.ts
+    kind: port
+    status: ported
+    sources:
+      - { file: tools/console/github_link.py, at: "status :372" }
+  - path: packages/core/src/routes/repos.ts
+    kind: port
+    status: ported
+    sources:
+      - { file: tools/console/github_link.py, at: "list_repos :450, repo_detail :481" }
+      - { file: tools/console/web/src/api/ghdirect.ts, at: "document shapes" }
+  - path: packages/core/src/routes/prs.ts
+    kind: port
+    status: ported
+    sources:
+      - { file: tools/console/pr_queue.py, at: "DETAIL_Q, read_details :199-247, queue (read half) :115-361" }
+      - { file: tools/console/decision_index.py, at: "search_all :268-456 (minimal scan)" }
+  - path: packages/core/src/routes/plans.ts
+    kind: port
+    status: ported
+    sources:
+      - { file: tools/console/pr_queue.py, at: "plan :794, apply :947-1027" }
+      - { file: tools/console/gh_projects_write.py, at: "plan :133, apply :168" }
+      - { file: tools/console/core_jobs.py, at: "_remote_lock :245" }
+  - path: packages/core/src/middleware/guards.ts
+    kind: port
+    status: ported
+    note: the secure headers also follow githubai's own app/relay/src/http.js BASE_HEADERS
+    sources:
+      - { file: tools/console/app.py, at: "ALLOWED_HOSTS :112, host_refusal :135, content_policy :161, security_headers :210, token_ok and require_token :264-281" }
+  - path: packages/core/src/middleware/identity.ts
+    kind: port
+    status: ported
+    sources:
+      - { file: tools/console/github_link.py, at: "token_source :132, status :372" }
+  - path: packages/core/src/redact.ts
+    kind: port
+    status: ported
+    sources:
+      - { file: tools/console/core_auth.py, at: "_scrub" }
+      - { file: tools/console/gh_projects.py, at: "redact" }
+  - path: packages/core/src/store/audit-jsonl.ts
+    kind: pattern
+    status: ported
+    sources:
+      - { file: tools/console/gh_projects_write.py, at: "_audit :162" }
+  - path: packages/core/test/guards.test.ts
+    kind: port
+    status: ported
+    sources:
+      - { file: tools/console/test_console.py, at: "guard cases" }
+
+  # --- packages/cli -----------------------------------------------------------------------------------------
+  - path: packages/cli/src/main.ts
+    kind: pattern
+    status: ported
+    sources:
+      - { file: tools/console/ops_cli.py, at: "shape and exit codes" }
+  - path: packages/cli/src/serve.ts
+    kind: port
+    status: ported
+    sources:
+      - { file: tools/console/app.py, at: "ALLOWED_HOSTS :112, token_ok :264-281 (the launch token)" }
+      - { file: tools/console/core_auth.py, at: "0600 write :180-185" }
+  - path: packages/cli/src/bind.ts
+    kind: port
+    status: ported
+    sources:
+      - { file: tools/console/app.py, at: "ALLOWED_HOSTS :112 and the DASH_CONSOLE_ALLOWED_HOSTS knob" }
+  - path: packages/cli/src/tokens.ts
+    kind: port
+    status: ported
+    sources:
+      - { file: tools/console/github_link.py, at: "_gh_cli_token :116, token_source :132-139" }
+  - path: packages/cli/src/doctor.ts
+    kind: port
+    status: ported
+    sources:
+      - { file: tools/console/github_link.py, at: "status :372" }
+  - path: packages/cli/build.mjs
+    kind: pattern
+    status: ported
+    repo: zer0-cms
+    sources:
+      - { file: esbuild.js, at: ":49-117" }
+
+  # --- packages/web -----------------------------------------------------------------------------------------
+  - path: packages/web/src/api/types.ts
+    kind: shape
+    status: ported
+    sources:
+      - { file: tools/console/web/src/api/prTypes.ts, at: "re-exported from the engine's schemas" }
+  - path: packages/web/vite.config.ts
+    kind: pattern
+    status: ported
+    sources:
+      - { file: tools/console/web/vite.config.ts, at: "base path discipline" }
+  - path: packages/web/vitest.config.ts
+    kind: pattern
+    status: ported
+    sources:
+      - { file: tools/console/web/vitest.config.ts }
+  - path: packages/web/src/entries/
+    kind: port
+    status: ported
+    sources:
+      - { file: tools/console/web/src/main.tsx, at: ":74-77" }
+  - path: packages/web/src/app/routes.tsx
+    kind: port
+    status: ported
+    sources:
+      - { file: tools/console/web/src/nav.ts, at: "inverted: the registry generates the nav, the palette and the e2e route list" }
+  - path: packages/web/src/app/Shell.tsx
+    kind: port
+    status: ported
+    sources:
+      - { file: tools/console/web/src/components/Shell.tsx }
+  - path: packages/web/src/app/Sidebar.tsx
+    kind: port
+    status: ported
+    sources:
+      - { file: tools/console/web/src/components/ShellNav.tsx }
+  - path: packages/web/src/app/CommandMenu.tsx
+    kind: port
+    status: ported
+    sources:
+      - { file: tools/console/web/src/components/CommandCenter.tsx }
+  - path: packages/web/src/app/keys.ts
+    kind: port
+    status: ported
+    sources:
+      - { file: tools/console/web/src/components/GlobalKeys.tsx }
+      - { file: tools/fleetcore/keys.py, at: "keymap v1" }
+  - path: packages/web/src/app/keyscope.ts
+    kind: port
+    status: ported
+    sources:
+      - { file: tools/console/web/src/components/keyscope.ts }
+  - path: packages/web/src/app/ErrorBoundary.tsx
+    kind: port
+    status: ported
+    sources:
+      - { file: tools/console/web/src/components/ErrorBoundary.tsx }
+  - path: packages/web/src/app/pageTitle.ts
+    kind: port
+    status: ported
+    sources:
+      - { file: tools/console/web/src/components/pageTitle.ts }
+  - path: packages/web/src/styles/tokens.css
+    kind: port
+    status: ported
+    note: role values pinned by tokens.test.ts; Biome-formatted, so not byte-identical to theme.css()
+    sources:
+      - { file: tools/fleetcore/theme.py, at: "TOKENS :24, CSS_ROLES :64" }
+  - path: packages/web/src/components/DataTable.tsx
+    kind: port
+    status: ported
+    sources:
+      - { file: tools/console/web/src/components/DataTable.tsx }
+  - path: packages/web/src/components/Status.tsx
+    kind: port
+    status: ported
+    sources:
+      - { file: tools/console/web/src/components/ui.tsx }
+  - path: packages/web/src/components/ConfirmPlan.tsx
+    kind: port
+    status: ported
+    sources:
+      - { file: tools/console/web/src/github/useGhAction.tsx }
+      - { file: tools/console/web/src/jobs/JobRunner.tsx, at: "confirm modal :49-160" }
+  - path: packages/web/src/api/client.ts
+    kind: port
+    status: ported
+    sources:
+      - { file: tools/console/web/src/api/client.ts }
+      - { file: tools/console/web/src/api/errors.ts }
+      - { file: tools/console/web/src/api/backend.ts, at: "mode()" }
+  - path: packages/web/src/api/hooks.ts
+    kind: port
+    status: ported
+    sources:
+      - { file: tools/console/web/src/api/hooks.ts, at: "GitHub subset" }
+  - path: packages/web/src/api/transport.ts
+    kind: pattern
+    status: ported
+    repo: zer0-cms
+    sources:
+      - { file: web/packages/webview/src/transport.ts }
+  - path: packages/web/src/lib/
+    kind: port
+    status: ported
+    sources:
+      - { file: tools/console/web/src/lib/format.ts }
+      - { file: tools/console/web/src/lib/ansi.ts }
+      - { file: tools/console/web/src/lib/prefs.ts }
+  - path: packages/web/src/pages/Home.tsx
+    kind: port
+    status: ported
+    sources:
+      - { file: tools/console/web/src/pages/Connect.tsx, at: "GithubCard" }
+      - { file: tools/console/web/src/github/ConnectPanel.tsx }
+  - path: packages/web/src/pages/Repos.tsx
+    kind: port
+    status: ported
+    sources:
+      - { file: tools/console/web/src/pages/GithubPage.tsx }
+  - path: packages/web/src/pages/Repo.tsx
+    kind: port
+    status: ported
+    sources:
+      - { file: tools/console/web/src/github/RepoManager.tsx }
+  - path: packages/web/src/pages/PrQueue.tsx
+    kind: port
+    status: ported
+    sources:
+      - { file: tools/console/web/src/pages/PrQueue.tsx }
+  - path: packages/web/src/pages/PrDecide.tsx
+    kind: port
+    status: ported
+    sources:
+      - { file: tools/console/web/src/pages/PrDecide.tsx }
+  - path: packages/web/src/pages/PrParts.tsx
+    kind: port
+    status: ported
+    sources:
+      - { file: tools/console/web/src/pages/PrParts.tsx }
+  - path: packages/web/src/pages/prQueueView.ts
+    kind: port
+    status: ported
+    note: moved as it is, with its test
+    sources:
+      - { file: tools/console/web/src/pages/prQueueView.ts }
+  - path: packages/web/src/confirm-source.test.ts
+    kind: port
+    status: ported
+    sources:
+      - { file: tools/console/test_console.py, at: "the confirm source rule :3375-3402" }
+  - path: packages/web/e2e/
+    kind: pattern
+    status: ported
+    sources:
+      - { file: templates/ux-audit/ }
+
+  # --- packages/vscode --------------------------------------------------------------------------------------
+  - path: packages/vscode/esbuild.mjs
+    kind: pattern
+    status: ported
+    repo: zer0-cms
+    sources:
+      - { file: esbuild.js, at: ":49-117" }
+  - path: packages/vscode/src/bridge.ts
+    kind: pattern
+    status: ported
+    repo: zer0-cms
+    sources:
+      - { file: src/core/studio/bridge.ts, at: "apiUrl, forwarded, sendToPlatform, StudioBridge" }
+      - { file: web/packages/webview/src/transport.ts }
+  - path: packages/vscode/src/webview.ts
+    kind: pattern
+    status: ported
+    repo: zer0-cms
+    sources:
+      - { file: src/core/studio/page.ts, at: "studioPage" }

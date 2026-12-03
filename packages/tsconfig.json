@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json.schemastore.org/tsconfig",
+  "files": [],
+  "references": [
+    { "path": "./engine" },
+    { "path": "./engine/test" },
+    { "path": "./github" },
+    { "path": "./github/test" },
+    { "path": "./core" },
+    { "path": "./core/test" },
+    { "path": "./cli" },
+    { "path": "./web" },
+    { "path": "./web/tsconfig.node.json" },
+    { "path": "./vscode" },
+    { "path": "./tsconfig.tools.json" }
+  ]
+}

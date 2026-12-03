@@ -1,0 +1,6683 @@
+{
+  "schema": "githubai.hub-parity/v1",
+  "source": "tools/fleetcore/prqueue.py",
+  "now": "2026-11-15T12:00:00Z",
+  "policy": "hub-policy.json",
+  "cases": [
+    {
+      "name": "unread: a machine reads it",
+      "fn": "row",
+      "args": {
+        "rec": {
+          "id": "PR_1",
+          "repo": "o/app",
+          "number": 7,
+          "title": "docs: fix a typo",
+          "author": "bamr87",
+          "bot": false,
+          "labels": [],
+          "created_at": "2026-11-10T00:00:00Z",
+          "updated_at": "2026-11-14T00:00:00Z",
+          "draft": false,
+          "head": "docs/typo",
+          "base": "main",
+          "enrich": {
+            "checks": "SUCCESS",
+            "mergeable": "MERGEABLE",
+            "merge_state": "CLEAN"
+          }
+        },
+        "detail": {},
+        "batch_heads": [],
+        "index_kinds": []
+      },
+      "out": {
+        "key": "o/app#7",
+        "repo": "o/app",
+        "number": 7,
+        "title": "docs: fix a typo",
+        "author": "bamr87",
+        "bot": false,
+        "draft": false,
+        "private": false,
+        "labels": [],
+        "created_at": "2026-11-10T00:00:00Z",
+        "updated_at": "2026-11-14T00:00:00Z",
+        "age_days": 5,
+        "idle_days": 1,
+        "head": "docs/typo",
+        "base": "main",
+        "mergeable": "MERGEABLE",
+        "merge_state": "CLEAN",
+        "checks": {
+          "state": "green",
+          "rollup": "SUCCESS",
+          "total": 0,
+          "superseded": 0,
+          "failing": [],
+          "cancelled": [],
+          "pending": [],
+          "action_required": [],
+          "green": 0,
+          "skipped": 0,
+          "false_red": false,
+          "unread": true
+        },
+        "check_runs": [],
+        "kinds": [],
+        "gate": {
+          "gated": true,
+          "reason": "its changed files have not been read yet, so the gate cannot be ruled out"
+        },
+        "agent_merge": {
+          "ok": false,
+          "why": "not read yet"
+        },
+        "next": {
+          "who": "loop",
+          "action": "read its checks and files",
+          "why": "the queue has not read this pull request's detail yet",
+          "command": "tools/dash prs refresh"
+        },
+        "read": false,
+        "label": {
+          "state": "not-needed"
+        },
+        "comment": {
+          "state": "none"
+        },
+        "flags": [],
+        "readiness": {
+          "verdict": "waiting",
+          "left": 0,
+          "merge": null,
+          "items": [
+            {
+              "key": "read",
+              "state": "wait",
+              "text": "its checks and files have not been read yet"
+            }
+          ]
+        },
+        "group": "waiting",
+        "applies": [
+          "comment",
+          "needs-amr",
+          "ask",
+          "close",
+          "merge"
+        ]
+      }
+    },
+    {
+      "name": "a green draft",
+      "fn": "row",
+      "args": {
+        "rec": {
+          "id": "PR_1",
+          "repo": "o/app",
+          "number": 7,
+          "title": "docs: fix a typo",
+          "author": "bamr87",
+          "bot": false,
+          "labels": [],
+          "created_at": "2026-11-10T00:00:00Z",
+          "updated_at": "2026-11-14T00:00:00Z",
+          "draft": true,
+          "head": "docs/typo",
+          "base": "main",
+          "enrich": {
+            "checks": "SUCCESS",
+            "mergeable": "MERGEABLE",
+            "merge_state": "CLEAN"
+          }
+        },
+        "detail": {
+          "read": true,
+          "head_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "mergeable": "MERGEABLE",
+          "merge_state": "CLEAN",
+          "review": null,
+          "repo": {
+            "merge_commit": true,
+            "squash": true,
+            "rebase": false,
+            "private": false,
+            "default_branch": "main"
+          },
+          "files": [
+            {
+              "path": "docs/guide.md",
+              "change": "MODIFIED"
+            }
+          ],
+          "files_total": 1,
+          "contexts": [
+            {
+              "__typename": "CheckRun",
+              "name": "verify",
+              "status": "COMPLETED",
+              "conclusion": "SUCCESS",
+              "completedAt": "2026-11-14T01:00:00Z",
+              "startedAt": "2026-11-14T01:00:00Z",
+              "checkSuite": {
+                "workflowRun": {
+                  "databaseId": 1,
+                  "event": "pull_request",
+                  "workflow": {
+                    "name": "Verify"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "batch_heads": [],
+        "index_kinds": []
+      },
+      "out": {
+        "key": "o/app#7",
+        "repo": "o/app",
+        "number": 7,
+        "title": "docs: fix a typo",
+        "author": "bamr87",
+        "bot": false,
+        "draft": true,
+        "private": false,
+        "labels": [],
+        "created_at": "2026-11-10T00:00:00Z",
+        "updated_at": "2026-11-14T00:00:00Z",
+        "age_days": 5,
+        "idle_days": 1,
+        "head": "docs/typo",
+        "base": "main",
+        "head_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "mergeable": "MERGEABLE",
+        "merge_state": "CLEAN",
+        "files": 1,
+        "checks": {
+          "state": "green",
+          "rollup": "SUCCESS",
+          "total": 1,
+          "superseded": 0,
+          "failing": [],
+          "cancelled": [],
+          "pending": [],
+          "action_required": [],
+          "green": 1,
+          "skipped": 0,
+          "false_red": false
+        },
+        "check_runs": [
+          {
+            "name": "verify",
+            "workflow": "Verify",
+            "kind": "check",
+            "status": "COMPLETED",
+            "conclusion": "SUCCESS",
+            "state": "green",
+            "at": "2026-11-14T01:00:00Z",
+            "run_id": 1,
+            "event": "pull_request",
+            "superseded": 0
+          }
+        ],
+        "kinds": [
+          "draft"
+        ],
+        "gate": {
+          "gated": false,
+          "reason": "no gate label, governing path, release head or repo rule holds it"
+        },
+        "merge_method": "merge",
+        "agent_merge": {
+          "ok": false,
+          "why": "it is a draft"
+        },
+        "next": {
+          "who": "agent",
+          "action": "mark it ready for review",
+          "why": "a draft whose checks pass and whose description leaves nothing open",
+          "act": "ready",
+          "command": "gh pr ready 7 --repo o/app"
+        },
+        "read": true,
+        "label": {
+          "state": "not-needed"
+        },
+        "comment": {
+          "state": "none"
+        },
+        "flags": [
+          "no-comment"
+        ],
+        "readiness": {
+          "verdict": "not-ready",
+          "left": 1,
+          "merge": "agent",
+          "items": [
+            {
+              "key": "ci",
+              "state": "done",
+              "text": "1 check(s) pass on the head commit"
+            },
+            {
+              "key": "base",
+              "state": "done",
+              "text": "merges into its base without a conflict"
+            },
+            {
+              "key": "state",
+              "state": "todo",
+              "text": "still a draft: mark it ready when the work is complete",
+              "who": "author",
+              "act": "ready"
+            },
+            {
+              "key": "gate",
+              "state": "done",
+              "text": "no review gate holds it (§ 12.3)"
+            },
+            {
+              "key": "review",
+              "state": "note",
+              "text": "no review is recorded on it"
+            }
+          ]
+        },
+        "group": "mark-ready",
+        "applies": [
+          "ready",
+          "comment",
+          "needs-amr",
+          "ask",
+          "close"
+        ]
+      }
+    },
+    {
+      "name": "a stale draft",
+      "fn": "row",
+      "args": {
+        "rec": {
+          "id": "PR_1",
+          "repo": "o/app",
+          "number": 7,
+          "title": "docs: fix a typo",
+          "author": "bamr87",
+          "bot": false,
+          "labels": [],
+          "created_at": "2026-11-10T00:00:00Z",
+          "updated_at": "2026-10-01T00:00:00Z",
+          "draft": true,
+          "head": "docs/typo",
+          "base": "main",
+          "enrich": {
+            "checks": "SUCCESS",
+            "mergeable": "MERGEABLE",
+            "merge_state": "CLEAN"
+          }
+        },
+        "detail": {
+          "read": true,
+          "head_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "mergeable": "MERGEABLE",
+          "merge_state": "CLEAN",
+          "review": null,
+          "repo": {
+            "merge_commit": true,
+            "squash": true,
+            "rebase": false,
+            "private": false,
+            "default_branch": "main"
+          },
+          "files": [
+            {
+              "path": "docs/guide.md",
+              "change": "MODIFIED"
+            }
+          ],
+          "files_total": 1,
+          "contexts": [
+            {
+              "__typename": "CheckRun",
+              "name": "verify",
+              "status": "COMPLETED",
+              "conclusion": "SUCCESS",
+              "completedAt": "2026-11-14T01:00:00Z",
+              "startedAt": "2026-11-14T01:00:00Z",
+              "checkSuite": {
+                "workflowRun": {
+                  "databaseId": 1,
+                  "event": "pull_request",
+                  "workflow": {
+                    "name": "Verify"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "batch_heads": [],
+        "index_kinds": []
+      },
+      "out": {
+        "key": "o/app#7",
+        "repo": "o/app",
+        "number": 7,
+        "title": "docs: fix a typo",
+        "author": "bamr87",
+        "bot": false,
+        "draft": true,
+        "private": false,
+        "labels": [],
+        "created_at": "2026-11-10T00:00:00Z",
+        "updated_at": "2026-10-01T00:00:00Z",
+        "age_days": 5,
+        "idle_days": 45,
+        "head": "docs/typo",
+        "base": "main",
+        "head_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "mergeable": "MERGEABLE",
+        "merge_state": "CLEAN",
+        "files": 1,
+        "checks": {
+          "state": "green",
+          "rollup": "SUCCESS",
+          "total": 1,
+          "superseded": 0,
+          "failing": [],
+          "cancelled": [],
+          "pending": [],
+          "action_required": [],
+          "green": 1,
+          "skipped": 0,
+          "false_red": false
+        },
+        "check_runs": [
+          {
+            "name": "verify",
+            "workflow": "Verify",
+            "kind": "check",
+            "status": "COMPLETED",
+            "conclusion": "SUCCESS",
+            "state": "green",
+            "at": "2026-11-14T01:00:00Z",
+            "run_id": 1,
+            "event": "pull_request",
+            "superseded": 0
+          }
+        ],
+        "kinds": [
+          "draft"
+        ],
+        "gate": {
+          "gated": false,
+          "reason": "no gate label, governing path, release head or repo rule holds it"
+        },
+        "merge_method": "merge",
+        "agent_merge": {
+          "ok": false,
+          "why": "it is a draft"
+        },
+        "next": {
+          "who": "amr",
+          "action": "close it, or say who finishes it",
+          "why": "a draft untouched for 45 days",
+          "act": "close"
+        },
+        "read": true,
+        "label": {
+          "state": "not-needed"
+        },
+        "comment": {
+          "state": "none"
+        },
+        "flags": [
+          "no-comment"
+        ],
+        "readiness": {
+          "verdict": "not-ready",
+          "left": 1,
+          "merge": "agent",
+          "items": [
+            {
+              "key": "ci",
+              "state": "done",
+              "text": "1 check(s) pass on the head commit"
+            },
+            {
+              "key": "base",
+              "state": "done",
+              "text": "merges into its base without a conflict"
+            },
+            {
+              "key": "state",
+              "state": "todo",
+              "text": "still a draft: mark it ready when the work is complete",
+              "who": "author",
+              "act": "ready"
+            },
+            {
+              "key": "gate",
+              "state": "done",
+              "text": "no review gate holds it (§ 12.3)"
+            },
+            {
+              "key": "review",
+              "state": "note",
+              "text": "no review is recorded on it"
+            }
+          ]
+        },
+        "group": "other",
+        "applies": [
+          "ready",
+          "comment",
+          "needs-amr",
+          "ask",
+          "close"
+        ]
+      }
+    },
+    {
+      "name": "a conflict",
+      "fn": "row",
+      "args": {
+        "rec": {
+          "id": "PR_1",
+          "repo": "o/app",
+          "number": 7,
+          "title": "docs: fix a typo",
+          "author": "bamr87",
+          "bot": false,
+          "labels": [],
+          "created_at": "2026-11-10T00:00:00Z",
+          "updated_at": "2026-11-14T00:00:00Z",
+          "draft": false,
+          "head": "docs/typo",
+          "base": "main",
+          "enrich": {
+            "checks": "SUCCESS",
+            "mergeable": "MERGEABLE",
+            "merge_state": "CLEAN"
+          }
+        },
+        "detail": {
+          "read": true,
+          "head_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "mergeable": "CONFLICTING",
+          "merge_state": "CLEAN",
+          "review": null,
+          "repo": {
+            "merge_commit": true,
+            "squash": true,
+            "rebase": false,
+            "private": false,
+            "default_branch": "main"
+          },
+          "files": [
+            {
+              "path": "docs/guide.md",
+              "change": "MODIFIED"
+            }
+          ],
+          "files_total": 1,
+          "contexts": [
+            {
+              "__typename": "CheckRun",
+              "name": "verify",
+              "status": "COMPLETED",
+              "conclusion": "SUCCESS",
+              "completedAt": "2026-11-14T01:00:00Z",
+              "startedAt": "2026-11-14T01:00:00Z",
+              "checkSuite": {
+                "workflowRun": {
+                  "databaseId": 1,
+                  "event": "pull_request",
+                  "workflow": {
+                    "name": "Verify"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "batch_heads": [],
+        "index_kinds": []
+      },
+      "out": {
+        "key": "o/app#7",
+        "repo": "o/app",
+        "number": 7,
+        "title": "docs: fix a typo",
+        "author": "bamr87",
+        "bot": false,
+        "draft": false,
+        "private": false,
+        "labels": [],
+        "created_at": "2026-11-10T00:00:00Z",
+        "updated_at": "2026-11-14T00:00:00Z",
+        "age_days": 5,
+        "idle_days": 1,
+        "head": "docs/typo",
+        "base": "main",
+        "head_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "mergeable": "CONFLICTING",
+        "merge_state": "CLEAN",
+        "files": 1,
+        "checks": {
+          "state": "green",
+          "rollup": "SUCCESS",
+          "total": 1,
+          "superseded": 0,
+          "failing": [],
+          "cancelled": [],
+          "pending": [],
+          "action_required": [],
+          "green": 1,
+          "skipped": 0,
+          "false_red": false
+        },
+        "check_runs": [
+          {
+            "name": "verify",
+            "workflow": "Verify",
+            "kind": "check",
+            "status": "COMPLETED",
+            "conclusion": "SUCCESS",
+            "state": "green",
+            "at": "2026-11-14T01:00:00Z",
+            "run_id": 1,
+            "event": "pull_request",
+            "superseded": 0
+          }
+        ],
+        "kinds": [],
+        "gate": {
+          "gated": false,
+          "reason": "no gate label, governing path, release head or repo rule holds it"
+        },
+        "merge_method": "merge",
+        "agent_merge": {
+          "ok": false,
+          "why": "conflicts with its base"
+        },
+        "next": {
+          "who": "loop",
+          "action": "resolve the conflict (JEV)",
+          "why": "conflicts with its base (§ 12.7)",
+          "command": "tools/dash conflicts resolve --pr o/app#7"
+        },
+        "read": true,
+        "label": {
+          "state": "not-needed"
+        },
+        "comment": {
+          "state": "none"
+        },
+        "flags": [
+          "no-comment"
+        ],
+        "readiness": {
+          "verdict": "not-ready",
+          "left": 1,
+          "merge": "agent",
+          "items": [
+            {
+              "key": "ci",
+              "state": "done",
+              "text": "1 check(s) pass on the head commit"
+            },
+            {
+              "key": "base",
+              "state": "todo",
+              "text": "conflicts with its base branch",
+              "who": "loop",
+              "act": "update-branch"
+            },
+            {
+              "key": "state",
+              "state": "done",
+              "text": "marked ready for review"
+            },
+            {
+              "key": "gate",
+              "state": "done",
+              "text": "no review gate holds it (§ 12.3)"
+            },
+            {
+              "key": "review",
+              "state": "note",
+              "text": "no review is recorded on it"
+            }
+          ]
+        },
+        "group": "conflicts",
+        "applies": [
+          "comment",
+          "needs-amr",
+          "ask",
+          "close"
+        ]
+      }
+    },
+    {
+      "name": "a failing check",
+      "fn": "row",
+      "args": {
+        "rec": {
+          "id": "PR_1",
+          "repo": "o/app",
+          "number": 7,
+          "title": "docs: fix a typo",
+          "author": "bamr87",
+          "bot": false,
+          "labels": [],
+          "created_at": "2026-11-10T00:00:00Z",
+          "updated_at": "2026-11-14T00:00:00Z",
+          "draft": false,
+          "head": "docs/typo",
+          "base": "main",
+          "enrich": {
+            "checks": "SUCCESS",
+            "mergeable": "MERGEABLE",
+            "merge_state": "CLEAN"
+          }
+        },
+        "detail": {
+          "read": true,
+          "head_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "mergeable": "MERGEABLE",
+          "merge_state": "CLEAN",
+          "review": null,
+          "repo": {
+            "merge_commit": true,
+            "squash": true,
+            "rebase": false,
+            "private": false,
+            "default_branch": "main"
+          },
+          "files": [
+            {
+              "path": "docs/guide.md",
+              "change": "MODIFIED"
+            }
+          ],
+          "files_total": 1,
+          "contexts": [
+            {
+              "__typename": "CheckRun",
+              "name": "v",
+              "status": "COMPLETED",
+              "conclusion": "FAILURE",
+              "completedAt": "2026-11-14T01:00:00Z",
+              "startedAt": "2026-11-14T01:00:00Z",
+              "checkSuite": {
+                "workflowRun": {
+                  "databaseId": 1,
+                  "event": "pull_request",
+                  "workflow": {
+                    "name": "Verify"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "batch_heads": [],
+        "index_kinds": []
+      },
+      "out": {
+        "key": "o/app#7",
+        "repo": "o/app",
+        "number": 7,
+        "title": "docs: fix a typo",
+        "author": "bamr87",
+        "bot": false,
+        "draft": false,
+        "private": false,
+        "labels": [],
+        "created_at": "2026-11-10T00:00:00Z",
+        "updated_at": "2026-11-14T00:00:00Z",
+        "age_days": 5,
+        "idle_days": 1,
+        "head": "docs/typo",
+        "base": "main",
+        "head_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "mergeable": "MERGEABLE",
+        "merge_state": "CLEAN",
+        "files": 1,
+        "checks": {
+          "state": "failing",
+          "rollup": "SUCCESS",
+          "total": 1,
+          "superseded": 0,
+          "failing": [
+            "Verify / v"
+          ],
+          "cancelled": [],
+          "pending": [],
+          "action_required": [],
+          "green": 0,
+          "skipped": 0,
+          "false_red": false
+        },
+        "check_runs": [
+          {
+            "name": "v",
+            "workflow": "Verify",
+            "kind": "check",
+            "status": "COMPLETED",
+            "conclusion": "FAILURE",
+            "state": "failing",
+            "at": "2026-11-14T01:00:00Z",
+            "run_id": 1,
+            "event": "pull_request",
+            "superseded": 0
+          }
+        ],
+        "kinds": [],
+        "gate": {
+          "gated": false,
+          "reason": "no gate label, governing path, release head or repo rule holds it"
+        },
+        "merge_method": "merge",
+        "agent_merge": {
+          "ok": false,
+          "why": "v concluded FAILURE"
+        },
+        "next": {
+          "who": "agent",
+          "action": "fix the failing checks",
+          "why": "failing: Verify / v",
+          "act": "agent"
+        },
+        "read": true,
+        "label": {
+          "state": "not-needed"
+        },
+        "comment": {
+          "state": "none"
+        },
+        "flags": [
+          "no-comment"
+        ],
+        "readiness": {
+          "verdict": "not-ready",
+          "left": 1,
+          "merge": "agent",
+          "items": [
+            {
+              "key": "ci",
+              "state": "todo",
+              "text": "failing: Verify / v",
+              "who": "agent",
+              "act": "agent"
+            },
+            {
+              "key": "base",
+              "state": "done",
+              "text": "merges into its base without a conflict"
+            },
+            {
+              "key": "state",
+              "state": "done",
+              "text": "marked ready for review"
+            },
+            {
+              "key": "gate",
+              "state": "done",
+              "text": "no review gate holds it (§ 12.3)"
+            },
+            {
+              "key": "review",
+              "state": "note",
+              "text": "no review is recorded on it"
+            }
+          ]
+        },
+        "group": "fix-checks",
+        "applies": [
+          "update-branch",
+          "rerun",
+          "comment",
+          "needs-amr",
+          "ask",
+          "agent",
+          "close"
+        ]
+      }
+    },
+    {
+      "name": "a cancelled check",
+      "fn": "row",
+      "args": {
+        "rec": {
+          "id": "PR_1",
+          "repo": "o/app",
+          "number": 7,
+          "title": "docs: fix a typo",
+          "author": "bamr87",
+          "bot": false,
+          "labels": [],
+          "created_at": "2026-11-10T00:00:00Z",
+          "updated_at": "2026-11-14T00:00:00Z",
+          "draft": false,
+          "head": "docs/typo",
+          "base": "main",
+          "enrich": {
+            "checks": "SUCCESS",
+            "mergeable": "MERGEABLE",
+            "merge_state": "CLEAN"
+          }
+        },
+        "detail": {
+          "read": true,
+          "head_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "mergeable": "MERGEABLE",
+          "merge_state": "CLEAN",
+          "review": null,
+          "repo": {
+            "merge_commit": true,
+            "squash": true,
+            "rebase": false,
+            "private": false,
+            "default_branch": "main"
+          },
+          "files": [
+            {
+              "path": "docs/guide.md",
+              "change": "MODIFIED"
+            }
+          ],
+          "files_total": 1,
+          "contexts": [
+            {
+              "__typename": "CheckRun",
+              "name": "v",
+              "status": "COMPLETED",
+              "conclusion": "CANCELLED",
+              "completedAt": "2026-11-14T01:00:00Z",
+              "startedAt": "2026-11-14T01:00:00Z",
+              "checkSuite": {
+                "workflowRun": {
+                  "databaseId": 1,
+                  "event": "pull_request",
+                  "workflow": {
+                    "name": "Verify"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "batch_heads": [],
+        "index_kinds": []
+      },
+      "out": {
+        "key": "o/app#7",
+        "repo": "o/app",
+        "number": 7,
+        "title": "docs: fix a typo",
+        "author": "bamr87",
+        "bot": false,
+        "draft": false,
+        "private": false,
+        "labels": [],
+        "created_at": "2026-11-10T00:00:00Z",
+        "updated_at": "2026-11-14T00:00:00Z",
+        "age_days": 5,
+        "idle_days": 1,
+        "head": "docs/typo",
+        "base": "main",
+        "head_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "mergeable": "MERGEABLE",
+        "merge_state": "CLEAN",
+        "files": 1,
+        "checks": {
+          "state": "cancelled",
+          "rollup": "SUCCESS",
+          "total": 1,
+          "superseded": 0,
+          "failing": [],
+          "cancelled": [
+            "Verify / v"
+          ],
+          "pending": [],
+          "action_required": [],
+          "green": 0,
+          "skipped": 0,
+          "false_red": false
+        },
+        "check_runs": [
+          {
+            "name": "v",
+            "workflow": "Verify",
+            "kind": "check",
+            "status": "COMPLETED",
+            "conclusion": "CANCELLED",
+            "state": "cancelled",
+            "at": "2026-11-14T01:00:00Z",
+            "run_id": 1,
+            "event": "pull_request",
+            "superseded": 0
+          }
+        ],
+        "kinds": [],
+        "gate": {
+          "gated": false,
+          "reason": "no gate label, governing path, release head or repo rule holds it"
+        },
+        "merge_method": "merge",
+        "agent_merge": {
+          "ok": false,
+          "why": "v concluded CANCELLED"
+        },
+        "next": {
+          "who": "agent",
+          "action": "re-run the cancelled checks",
+          "why": "cancelled with no later run: Verify / v",
+          "act": "rerun"
+        },
+        "read": true,
+        "label": {
+          "state": "not-needed"
+        },
+        "comment": {
+          "state": "none"
+        },
+        "flags": [
+          "no-comment"
+        ],
+        "readiness": {
+          "verdict": "not-ready",
+          "left": 1,
+          "merge": "agent",
+          "items": [
+            {
+              "key": "ci",
+              "state": "todo",
+              "text": "cancelled and not re-run: Verify / v",
+              "who": "loop",
+              "act": "rerun"
+            },
+            {
+              "key": "base",
+              "state": "done",
+              "text": "merges into its base without a conflict"
+            },
+            {
+              "key": "state",
+              "state": "done",
+              "text": "marked ready for review"
+            },
+            {
+              "key": "gate",
+              "state": "done",
+              "text": "no review gate holds it (§ 12.3)"
+            },
+            {
+              "key": "review",
+              "state": "note",
+              "text": "no review is recorded on it"
+            }
+          ]
+        },
+        "group": "rerun",
+        "applies": [
+          "rerun",
+          "comment",
+          "needs-amr",
+          "ask",
+          "close"
+        ]
+      }
+    },
+    {
+      "name": "behind its base",
+      "fn": "row",
+      "args": {
+        "rec": {
+          "id": "PR_1",
+          "repo": "o/app",
+          "number": 7,
+          "title": "docs: fix a typo",
+          "author": "bamr87",
+          "bot": false,
+          "labels": [],
+          "created_at": "2026-11-10T00:00:00Z",
+          "updated_at": "2026-11-14T00:00:00Z",
+          "draft": false,
+          "head": "docs/typo",
+          "base": "main",
+          "enrich": {
+            "checks": "SUCCESS",
+            "mergeable": "MERGEABLE",
+            "merge_state": "CLEAN"
+          }
+        },
+        "detail": {
+          "read": true,
+          "head_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "mergeable": "MERGEABLE",
+          "merge_state": "BEHIND",
+          "review": null,
+          "repo": {
+            "merge_commit": true,
+            "squash": true,
+            "rebase": false,
+            "private": false,
+            "default_branch": "main"
+          },
+          "files": [
+            {
+              "path": "docs/guide.md",
+              "change": "MODIFIED"
+            }
+          ],
+          "files_total": 1,
+          "contexts": [
+            {
+              "__typename": "CheckRun",
+              "name": "verify",
+              "status": "COMPLETED",
+              "conclusion": "SUCCESS",
+              "completedAt": "2026-11-14T01:00:00Z",
+              "startedAt": "2026-11-14T01:00:00Z",
+              "checkSuite": {
+                "workflowRun": {
+                  "databaseId": 1,
+                  "event": "pull_request",
+                  "workflow": {
+                    "name": "Verify"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "batch_heads": [],
+        "index_kinds": []
+      },
+      "out": {
+        "key": "o/app#7",
+        "repo": "o/app",
+        "number": 7,
+        "title": "docs: fix a typo",
+        "author": "bamr87",
+        "bot": false,
+        "draft": false,
+        "private": false,
+        "labels": [],
+        "created_at": "2026-11-10T00:00:00Z",
+        "updated_at": "2026-11-14T00:00:00Z",
+        "age_days": 5,
+        "idle_days": 1,
+        "head": "docs/typo",
+        "base": "main",
+        "head_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "mergeable": "MERGEABLE",
+        "merge_state": "BEHIND",
+        "files": 1,
+        "checks": {
+          "state": "green",
+          "rollup": "SUCCESS",
+          "total": 1,
+          "superseded": 0,
+          "failing": [],
+          "cancelled": [],
+          "pending": [],
+          "action_required": [],
+          "green": 1,
+          "skipped": 0,
+          "false_red": false
+        },
+        "check_runs": [
+          {
+            "name": "verify",
+            "workflow": "Verify",
+            "kind": "check",
+            "status": "COMPLETED",
+            "conclusion": "SUCCESS",
+            "state": "green",
+            "at": "2026-11-14T01:00:00Z",
+            "run_id": 1,
+            "event": "pull_request",
+            "superseded": 0
+          }
+        ],
+        "kinds": [],
+        "gate": {
+          "gated": false,
+          "reason": "no gate label, governing path, release head or repo rule holds it"
+        },
+        "merge_method": "merge",
+        "agent_merge": {
+          "ok": false,
+          "why": "merge state BEHIND (MERGEABLE)"
+        },
+        "next": {
+          "who": "agent",
+          "action": "update the branch from its base",
+          "why": "behind its base, and the repo requires it up to date",
+          "act": "update-branch"
+        },
+        "read": true,
+        "label": {
+          "state": "not-needed"
+        },
+        "comment": {
+          "state": "none"
+        },
+        "flags": [
+          "no-comment"
+        ],
+        "readiness": {
+          "verdict": "ready",
+          "left": 0,
+          "merge": "agent",
+          "items": [
+            {
+              "key": "ci",
+              "state": "done",
+              "text": "1 check(s) pass on the head commit"
+            },
+            {
+              "key": "base",
+              "state": "done",
+              "text": "merges into its base without a conflict, and is behind it"
+            },
+            {
+              "key": "state",
+              "state": "done",
+              "text": "marked ready for review"
+            },
+            {
+              "key": "gate",
+              "state": "done",
+              "text": "no review gate holds it (§ 12.3)"
+            },
+            {
+              "key": "review",
+              "state": "note",
+              "text": "no review is recorded on it"
+            }
+          ]
+        },
+        "group": "update",
+        "applies": [
+          "update-branch",
+          "comment",
+          "needs-amr",
+          "ask",
+          "close",
+          "merge"
+        ]
+      }
+    },
+    {
+      "name": "changes requested",
+      "fn": "row",
+      "args": {
+        "rec": {
+          "id": "PR_1",
+          "repo": "o/app",
+          "number": 7,
+          "title": "docs: fix a typo",
+          "author": "bamr87",
+          "bot": false,
+          "labels": [],
+          "created_at": "2026-11-10T00:00:00Z",
+          "updated_at": "2026-11-14T00:00:00Z",
+          "draft": false,
+          "head": "docs/typo",
+          "base": "main",
+          "enrich": {
+            "checks": "SUCCESS",
+            "mergeable": "MERGEABLE",
+            "merge_state": "CLEAN"
+          }
+        },
+        "detail": {
+          "read": true,
+          "head_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "mergeable": "MERGEABLE",
+          "merge_state": "CLEAN",
+          "review": "CHANGES_REQUESTED",
+          "repo": {
+            "merge_commit": true,
+            "squash": true,
+            "rebase": false,
+            "private": false,
+            "default_branch": "main"
+          },
+          "files": [
+            {
+              "path": "docs/guide.md",
+              "change": "MODIFIED"
+            }
+          ],
+          "files_total": 1,
+          "contexts": [
+            {
+              "__typename": "CheckRun",
+              "name": "verify",
+              "status": "COMPLETED",
+              "conclusion": "SUCCESS",
+              "completedAt": "2026-11-14T01:00:00Z",
+              "startedAt": "2026-11-14T01:00:00Z",
+              "checkSuite": {
+                "workflowRun": {
+                  "databaseId": 1,
+                  "event": "pull_request",
+                  "workflow": {
+                    "name": "Verify"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "batch_heads": [],
+        "index_kinds": []
+      },
+      "out": {
+        "key": "o/app#7",
+        "repo": "o/app",
+        "number": 7,
+        "title": "docs: fix a typo",
+        "author": "bamr87",
+        "bot": false,
+        "draft": false,
+        "private": false,
+        "labels": [],
+        "created_at": "2026-11-10T00:00:00Z",
+        "updated_at": "2026-11-14T00:00:00Z",
+        "age_days": 5,
+        "idle_days": 1,
+        "head": "docs/typo",
+        "base": "main",
+        "head_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "mergeable": "MERGEABLE",
+        "merge_state": "CLEAN",
+        "review": "CHANGES_REQUESTED",
+        "files": 1,
+        "checks": {
+          "state": "green",
+          "rollup": "SUCCESS",
+          "total": 1,
+          "superseded": 0,
+          "failing": [],
+          "cancelled": [],
+          "pending": [],
+          "action_required": [],
+          "green": 1,
+          "skipped": 0,
+          "false_red": false
+        },
+        "check_runs": [
+          {
+            "name": "verify",
+            "workflow": "Verify",
+            "kind": "check",
+            "status": "COMPLETED",
+            "conclusion": "SUCCESS",
+            "state": "green",
+            "at": "2026-11-14T01:00:00Z",
+            "run_id": 1,
+            "event": "pull_request",
+            "superseded": 0
+          }
+        ],
+        "kinds": [],
+        "gate": {
+          "gated": false,
+          "reason": "no gate label, governing path, release head or repo rule holds it"
+        },
+        "merge_method": "merge",
+        "agent_merge": {
+          "ok": false,
+          "why": "changes were requested"
+        },
+        "next": {
+          "who": "agent",
+          "action": "address the review comments",
+          "why": "changes were requested",
+          "act": "agent"
+        },
+        "read": true,
+        "label": {
+          "state": "not-needed"
+        },
+        "comment": {
+          "state": "none"
+        },
+        "flags": [
+          "no-comment"
+        ],
+        "readiness": {
+          "verdict": "not-ready",
+          "left": 1,
+          "merge": "agent",
+          "items": [
+            {
+              "key": "ci",
+              "state": "done",
+              "text": "1 check(s) pass on the head commit"
+            },
+            {
+              "key": "base",
+              "state": "done",
+              "text": "merges into its base without a conflict"
+            },
+            {
+              "key": "state",
+              "state": "done",
+              "text": "marked ready for review"
+            },
+            {
+              "key": "gate",
+              "state": "done",
+              "text": "no review gate holds it (§ 12.3)"
+            },
+            {
+              "key": "review",
+              "state": "todo",
+              "text": "a reviewer requested changes",
+              "who": "author"
+            }
+          ]
+        },
+        "group": "fix-checks",
+        "applies": [
+          "comment",
+          "needs-amr",
+          "ask",
+          "agent",
+          "close",
+          "merge"
+        ]
+      }
+    },
+    {
+      "name": "gated by its label",
+      "fn": "row",
+      "args": {
+        "rec": {
+          "id": "PR_1",
+          "repo": "o/app",
+          "number": 7,
+          "title": "docs: fix a typo",
+          "author": "bamr87",
+          "bot": false,
+          "labels": [
+            "needs-amr"
+          ],
+          "created_at": "2026-11-10T00:00:00Z",
+          "updated_at": "2026-11-14T00:00:00Z",
+          "draft": false,
+          "head": "docs/typo",
+          "base": "main",
+          "enrich": {
+            "checks": "SUCCESS",
+            "mergeable": "MERGEABLE",
+            "merge_state": "CLEAN"
+          }
+        },
+        "detail": {
+          "read": true,
+          "head_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "mergeable": "MERGEABLE",
+          "merge_state": "CLEAN",
+          "review": null,
+          "repo": {
+            "merge_commit": true,
+            "squash": true,
+            "rebase": false,
+            "private": false,
+            "default_branch": "main"
+          },
+          "files": [
+            {
+              "path": "docs/guide.md",
+              "change": "MODIFIED"
+            }
+          ],
+          "files_total": 1,
+          "contexts": [
+            {
+              "__typename": "CheckRun",
+              "name": "verify",
+              "status": "COMPLETED",
+              "conclusion": "SUCCESS",
+              "completedAt": "2026-11-14T01:00:00Z",
+              "startedAt": "2026-11-14T01:00:00Z",
+              "checkSuite": {
+                "workflowRun": {
+                  "databaseId": 1,
+                  "event": "pull_request",
+                  "workflow": {
+                    "name": "Verify"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "batch_heads": [],
+        "index_kinds": []
+      },
+      "out": {
+        "key": "o/app#7",
+        "repo": "o/app",
+        "number": 7,
+        "title": "docs: fix a typo",
+        "author": "bamr87",
+        "bot": false,
+        "draft": false,
+        "private": false,
+        "labels": [
+          "needs-amr"
+        ],
+        "created_at": "2026-11-10T00:00:00Z",
+        "updated_at": "2026-11-14T00:00:00Z",
+        "age_days": 5,
+        "idle_days": 1,
+        "head": "docs/typo",
+        "base": "main",
+        "head_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "mergeable": "MERGEABLE",
+        "merge_state": "CLEAN",
+        "files": 1,
+        "checks": {
+          "state": "green",
+          "rollup": "SUCCESS",
+          "total": 1,
+          "superseded": 0,
+          "failing": [],
+          "cancelled": [],
+          "pending": [],
+          "action_required": [],
+          "green": 1,
+          "skipped": 0,
+          "false_red": false
+        },
+        "check_runs": [
+          {
+            "name": "verify",
+            "workflow": "Verify",
+            "kind": "check",
+            "status": "COMPLETED",
+            "conclusion": "SUCCESS",
+            "state": "green",
+            "at": "2026-11-14T01:00:00Z",
+            "run_id": 1,
+            "event": "pull_request",
+            "superseded": 0
+          }
+        ],
+        "kinds": [],
+        "gate": {
+          "gated": true,
+          "reason": "labelled needs-amr"
+        },
+        "merge_method": "merge",
+        "agent_merge": {
+          "ok": false,
+          "why": "labelled needs-amr"
+        },
+        "next": {
+          "who": "amr",
+          "action": "review and merge it",
+          "why": "labelled needs-amr",
+          "act": "merge",
+          "command": "gh pr merge 7 --repo o/app --merge"
+        },
+        "read": true,
+        "label": {
+          "state": "labelled"
+        },
+        "comment": {
+          "state": "none"
+        },
+        "flags": [
+          "no-comment"
+        ],
+        "readiness": {
+          "verdict": "ready",
+          "left": 0,
+          "merge": "maintainer",
+          "items": [
+            {
+              "key": "ci",
+              "state": "done",
+              "text": "1 check(s) pass on the head commit"
+            },
+            {
+              "key": "base",
+              "state": "done",
+              "text": "merges into its base without a conflict"
+            },
+            {
+              "key": "state",
+              "state": "done",
+              "text": "marked ready for review"
+            },
+            {
+              "key": "gate",
+              "state": "held",
+              "text": "held for the maintainer: labelled needs-amr",
+              "who": "amr"
+            },
+            {
+              "key": "label",
+              "state": "done",
+              "text": "labelled needs-amr"
+            },
+            {
+              "key": "review",
+              "state": "note",
+              "text": "no review is recorded on it"
+            }
+          ]
+        },
+        "group": "decide",
+        "applies": [
+          "comment",
+          "ask",
+          "close",
+          "merge"
+        ]
+      }
+    },
+    {
+      "name": "ungated, green, merge commits allowed",
+      "fn": "row",
+      "args": {
+        "rec": {
+          "id": "PR_1",
+          "repo": "o/app",
+          "number": 7,
+          "title": "docs: fix a typo",
+          "author": "bamr87",
+          "bot": false,
+          "labels": [],
+          "created_at": "2026-11-10T00:00:00Z",
+          "updated_at": "2026-11-14T00:00:00Z",
+          "draft": false,
+          "head": "docs/typo",
+          "base": "main",
+          "enrich": {
+            "checks": "SUCCESS",
+            "mergeable": "MERGEABLE",
+            "merge_state": "CLEAN"
+          }
+        },
+        "detail": {
+          "read": true,
+          "head_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "mergeable": "MERGEABLE",
+          "merge_state": "CLEAN",
+          "review": null,
+          "repo": {
+            "merge_commit": true,
+            "squash": true,
+            "rebase": false,
+            "private": false,
+            "default_branch": "main"
+          },
+          "files": [
+            {
+              "path": "docs/guide.md",
+              "change": "MODIFIED"
+            }
+          ],
+          "files_total": 1,
+          "contexts": [
+            {
+              "__typename": "CheckRun",
+              "name": "verify",
+              "status": "COMPLETED",
+              "conclusion": "SUCCESS",
+              "completedAt": "2026-11-14T01:00:00Z",
+              "startedAt": "2026-11-14T01:00:00Z",
+              "checkSuite": {
+                "workflowRun": {
+                  "databaseId": 1,
+                  "event": "pull_request",
+                  "workflow": {
+                    "name": "Verify"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "batch_heads": [],
+        "index_kinds": []
+      },
+      "out": {
+        "key": "o/app#7",
+        "repo": "o/app",
+        "number": 7,
+        "title": "docs: fix a typo",
+        "author": "bamr87",
+        "bot": false,
+        "draft": false,
+        "private": false,
+        "labels": [],
+        "created_at": "2026-11-10T00:00:00Z",
+        "updated_at": "2026-11-14T00:00:00Z",
+        "age_days": 5,
+        "idle_days": 1,
+        "head": "docs/typo",
+        "base": "main",
+        "head_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "mergeable": "MERGEABLE",
+        "merge_state": "CLEAN",
+        "files": 1,
+        "checks": {
+          "state": "green",
+          "rollup": "SUCCESS",
+          "total": 1,
+          "superseded": 0,
+          "failing": [],
+          "cancelled": [],
+          "pending": [],
+          "action_required": [],
+          "green": 1,
+          "skipped": 0,
+          "false_red": false
+        },
+        "check_runs": [
+          {
+            "name": "verify",
+            "workflow": "Verify",
+            "kind": "check",
+            "status": "COMPLETED",
+            "conclusion": "SUCCESS",
+            "state": "green",
+            "at": "2026-11-14T01:00:00Z",
+            "run_id": 1,
+            "event": "pull_request",
+            "superseded": 0
+          }
+        ],
+        "kinds": [],
+        "gate": {
+          "gated": false,
+          "reason": "no gate label, governing path, release head or repo rule holds it"
+        },
+        "merge_method": "merge",
+        "agent_merge": {
+          "ok": true,
+          "why": "every gate a machine can read has passed (§ 12.1, § 12.3)"
+        },
+        "next": {
+          "who": "agent",
+          "action": "merge it (§ 12.2: merge commit, live recheck)",
+          "why": "every gate a machine can read has passed (§ 12.1, § 12.3)",
+          "act": "merge"
+        },
+        "read": true,
+        "label": {
+          "state": "not-needed"
+        },
+        "comment": {
+          "state": "none"
+        },
+        "flags": [
+          "no-comment"
+        ],
+        "readiness": {
+          "verdict": "ready",
+          "left": 0,
+          "merge": "agent",
+          "items": [
+            {
+              "key": "ci",
+              "state": "done",
+              "text": "1 check(s) pass on the head commit"
+            },
+            {
+              "key": "base",
+              "state": "done",
+              "text": "merges into its base without a conflict"
+            },
+            {
+              "key": "state",
+              "state": "done",
+              "text": "marked ready for review"
+            },
+            {
+              "key": "gate",
+              "state": "done",
+              "text": "no review gate holds it (§ 12.3)"
+            },
+            {
+              "key": "review",
+              "state": "note",
+              "text": "no review is recorded on it"
+            }
+          ]
+        },
+        "group": "agent-merge",
+        "applies": [
+          "comment",
+          "needs-amr",
+          "ask",
+          "close",
+          "merge"
+        ]
+      }
+    },
+    {
+      "name": "a GitHub Actions pull request CI never ran on",
+      "fn": "row",
+      "args": {
+        "rec": {
+          "id": "PR_1",
+          "repo": "o/app",
+          "number": 7,
+          "title": "docs: fix a typo",
+          "author": "app/github-actions",
+          "bot": true,
+          "labels": [],
+          "created_at": "2026-11-10T00:00:00Z",
+          "updated_at": "2026-11-14T00:00:00Z",
+          "draft": false,
+          "head": "docs/typo",
+          "base": "main",
+          "enrich": {
+            "checks": "SUCCESS",
+            "mergeable": "MERGEABLE",
+            "merge_state": "CLEAN"
+          }
+        },
+        "detail": {
+          "read": true,
+          "head_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "mergeable": "MERGEABLE",
+          "merge_state": "CLEAN",
+          "review": null,
+          "repo": {
+            "merge_commit": true,
+            "squash": true,
+            "rebase": false,
+            "private": false,
+            "default_branch": "main"
+          },
+          "files": [
+            {
+              "path": "docs/guide.md",
+              "change": "MODIFIED"
+            }
+          ],
+          "files_total": 1,
+          "contexts": []
+        },
+        "batch_heads": [],
+        "index_kinds": []
+      },
+      "out": {
+        "key": "o/app#7",
+        "repo": "o/app",
+        "number": 7,
+        "title": "docs: fix a typo",
+        "author": "app/github-actions",
+        "bot": true,
+        "draft": false,
+        "private": false,
+        "labels": [],
+        "created_at": "2026-11-10T00:00:00Z",
+        "updated_at": "2026-11-14T00:00:00Z",
+        "age_days": 5,
+        "idle_days": 1,
+        "head": "docs/typo",
+        "base": "main",
+        "head_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "mergeable": "MERGEABLE",
+        "merge_state": "CLEAN",
+        "files": 1,
+        "checks": {
+          "state": "none",
+          "rollup": "SUCCESS",
+          "total": 0,
+          "superseded": 0,
+          "failing": [],
+          "cancelled": [],
+          "pending": [],
+          "action_required": [],
+          "green": 0,
+          "skipped": 0,
+          "false_red": false
+        },
+        "check_runs": [],
+        "kinds": [],
+        "gate": {
+          "gated": false,
+          "reason": "no gate label, governing path, release head or repo rule holds it"
+        },
+        "merge_method": "merge",
+        "agent_merge": {
+          "ok": false,
+          "why": "no check ran on it"
+        },
+        "next": {
+          "who": "amr",
+          "action": "make CI run: push to it with FLEET_TOKEN, or close and reopen it",
+          "why": "opened with GITHUB_TOKEN, which fires no workflow, so nothing ever checked it"
+        },
+        "read": true,
+        "label": {
+          "state": "not-needed"
+        },
+        "comment": {
+          "state": "none"
+        },
+        "flags": [
+          "no-comment"
+        ],
+        "readiness": {
+          "verdict": "not-ready",
+          "left": 1,
+          "merge": "agent",
+          "items": [
+            {
+              "key": "ci",
+              "state": "todo",
+              "text": "no check ran on the head commit",
+              "who": "amr"
+            },
+            {
+              "key": "base",
+              "state": "done",
+              "text": "merges into its base without a conflict"
+            },
+            {
+              "key": "state",
+              "state": "done",
+              "text": "marked ready for review"
+            },
+            {
+              "key": "gate",
+              "state": "done",
+              "text": "no review gate holds it (§ 12.3)"
+            },
+            {
+              "key": "review",
+              "state": "note",
+              "text": "no review is recorded on it"
+            }
+          ]
+        },
+        "group": "other",
+        "applies": [
+          "comment",
+          "needs-amr",
+          "ask",
+          "close"
+        ]
+      }
+    },
+    {
+      "name": "an action-required run",
+      "fn": "row",
+      "args": {
+        "rec": {
+          "id": "PR_1",
+          "repo": "o/app",
+          "number": 7,
+          "title": "docs: fix a typo",
+          "author": "bamr87",
+          "bot": false,
+          "labels": [],
+          "created_at": "2026-11-10T00:00:00Z",
+          "updated_at": "2026-11-14T00:00:00Z",
+          "draft": false,
+          "head": "docs/typo",
+          "base": "main",
+          "enrich": {
+            "checks": "SUCCESS",
+            "mergeable": "MERGEABLE",
+            "merge_state": "CLEAN"
+          }
+        },
+        "detail": {
+          "read": true,
+          "head_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "mergeable": "MERGEABLE",
+          "merge_state": "CLEAN",
+          "review": null,
+          "repo": {
+            "merge_commit": true,
+            "squash": true,
+            "rebase": false,
+            "private": false,
+            "default_branch": "main"
+          },
+          "files": [
+            {
+              "path": "docs/guide.md",
+              "change": "MODIFIED"
+            }
+          ],
+          "files_total": 1,
+          "contexts": [
+            {
+              "__typename": "CheckRun",
+              "name": "v",
+              "status": "COMPLETED",
+              "conclusion": "ACTION_REQUIRED",
+              "completedAt": "2026-11-14T01:00:00Z",
+              "startedAt": "2026-11-14T01:00:00Z",
+              "checkSuite": {
+                "workflowRun": {
+                  "databaseId": 1,
+                  "event": "pull_request",
+                  "workflow": {
+                    "name": "Verify"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "batch_heads": [],
+        "index_kinds": []
+      },
+      "out": {
+        "key": "o/app#7",
+        "repo": "o/app",
+        "number": 7,
+        "title": "docs: fix a typo",
+        "author": "bamr87",
+        "bot": false,
+        "draft": false,
+        "private": false,
+        "labels": [],
+        "created_at": "2026-11-10T00:00:00Z",
+        "updated_at": "2026-11-14T00:00:00Z",
+        "age_days": 5,
+        "idle_days": 1,
+        "head": "docs/typo",
+        "base": "main",
+        "head_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "mergeable": "MERGEABLE",
+        "merge_state": "CLEAN",
+        "files": 1,
+        "checks": {
+          "state": "action_required",
+          "rollup": "SUCCESS",
+          "total": 1,
+          "superseded": 0,
+          "failing": [],
+          "cancelled": [],
+          "pending": [],
+          "action_required": [
+            "Verify / v"
+          ],
+          "green": 0,
+          "skipped": 0,
+          "false_red": false
+        },
+        "check_runs": [
+          {
+            "name": "v",
+            "workflow": "Verify",
+            "kind": "check",
+            "status": "COMPLETED",
+            "conclusion": "ACTION_REQUIRED",
+            "state": "action_required",
+            "at": "2026-11-14T01:00:00Z",
+            "run_id": 1,
+            "event": "pull_request",
+            "superseded": 0
+          }
+        ],
+        "kinds": [],
+        "gate": {
+          "gated": false,
+          "reason": "no gate label, governing path, release head or repo rule holds it"
+        },
+        "merge_method": "merge",
+        "agent_merge": {
+          "ok": false,
+          "why": "v concluded ACTION_REQUIRED"
+        },
+        "next": {
+          "who": "amr",
+          "action": "approve the held workflow run",
+          "why": "a run waits for approval: Verify / v"
+        },
+        "read": true,
+        "label": {
+          "state": "not-needed"
+        },
+        "comment": {
+          "state": "none"
+        },
+        "flags": [
+          "no-comment"
+        ],
+        "readiness": {
+          "verdict": "not-ready",
+          "left": 1,
+          "merge": "agent",
+          "items": [
+            {
+              "key": "ci",
+              "state": "todo",
+              "text": "a run waits for approval: Verify / v",
+              "who": "amr"
+            },
+            {
+              "key": "base",
+              "state": "done",
+              "text": "merges into its base without a conflict"
+            },
+            {
+              "key": "state",
+              "state": "done",
+              "text": "marked ready for review"
+            },
+            {
+              "key": "gate",
+              "state": "done",
+              "text": "no review gate holds it (§ 12.3)"
+            },
+            {
+              "key": "review",
+              "state": "note",
+              "text": "no review is recorded on it"
+            }
+          ]
+        },
+        "group": "other",
+        "applies": [
+          "comment",
+          "needs-amr",
+          "ask",
+          "close"
+        ]
+      }
+    },
+    {
+      "name": "a running check",
+      "fn": "row",
+      "args": {
+        "rec": {
+          "id": "PR_1",
+          "repo": "o/app",
+          "number": 7,
+          "title": "docs: fix a typo",
+          "author": "bamr87",
+          "bot": false,
+          "labels": [],
+          "created_at": "2026-11-10T00:00:00Z",
+          "updated_at": "2026-11-14T00:00:00Z",
+          "draft": false,
+          "head": "docs/typo",
+          "base": "main",
+          "enrich": {
+            "checks": "SUCCESS",
+            "mergeable": "MERGEABLE",
+            "merge_state": "CLEAN"
+          }
+        },
+        "detail": {
+          "read": true,
+          "head_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "mergeable": "MERGEABLE",
+          "merge_state": "CLEAN",
+          "review": null,
+          "repo": {
+            "merge_commit": true,
+            "squash": true,
+            "rebase": false,
+            "private": false,
+            "default_branch": "main"
+          },
+          "files": [
+            {
+              "path": "docs/guide.md",
+              "change": "MODIFIED"
+            }
+          ],
+          "files_total": 1,
+          "contexts": [
+            {
+              "__typename": "CheckRun",
+              "name": "v",
+              "status": "IN_PROGRESS",
+              "conclusion": null,
+              "completedAt": "2026-11-14T01:00:00Z",
+              "startedAt": "2026-11-14T01:00:00Z",
+              "checkSuite": {
+                "workflowRun": {
+                  "databaseId": 1,
+                  "event": "pull_request",
+                  "workflow": {
+                    "name": "Verify"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "batch_heads": [],
+        "index_kinds": []
+      },
+      "out": {
+        "key": "o/app#7",
+        "repo": "o/app",
+        "number": 7,
+        "title": "docs: fix a typo",
+        "author": "bamr87",
+        "bot": false,
+        "draft": false,
+        "private": false,
+        "labels": [],
+        "created_at": "2026-11-10T00:00:00Z",
+        "updated_at": "2026-11-14T00:00:00Z",
+        "age_days": 5,
+        "idle_days": 1,
+        "head": "docs/typo",
+        "base": "main",
+        "head_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "mergeable": "MERGEABLE",
+        "merge_state": "CLEAN",
+        "files": 1,
+        "checks": {
+          "state": "pending",
+          "rollup": "SUCCESS",
+          "total": 1,
+          "superseded": 0,
+          "failing": [],
+          "cancelled": [],
+          "pending": [
+            "Verify / v"
+          ],
+          "action_required": [],
+          "green": 0,
+          "skipped": 0,
+          "false_red": false
+        },
+        "check_runs": [
+          {
+            "name": "v",
+            "workflow": "Verify",
+            "kind": "check",
+            "status": "IN_PROGRESS",
+            "conclusion": "",
+            "state": "pending",
+            "at": "2026-11-14T01:00:00Z",
+            "run_id": 1,
+            "event": "pull_request",
+            "superseded": 0
+          }
+        ],
+        "kinds": [],
+        "gate": {
+          "gated": false,
+          "reason": "no gate label, governing path, release head or repo rule holds it"
+        },
+        "merge_method": "merge",
+        "agent_merge": {
+          "ok": false,
+          "why": "v has not finished"
+        },
+        "next": {
+          "who": "loop",
+          "action": "wait for the checks",
+          "why": "running: Verify / v"
+        },
+        "read": true,
+        "label": {
+          "state": "not-needed"
+        },
+        "comment": {
+          "state": "none"
+        },
+        "flags": [
+          "no-comment"
+        ],
+        "readiness": {
+          "verdict": "waiting",
+          "left": 0,
+          "merge": "agent",
+          "items": [
+            {
+              "key": "ci",
+              "state": "wait",
+              "text": "still running: Verify / v"
+            },
+            {
+              "key": "base",
+              "state": "done",
+              "text": "merges into its base without a conflict"
+            },
+            {
+              "key": "state",
+              "state": "done",
+              "text": "marked ready for review"
+            },
+            {
+              "key": "gate",
+              "state": "done",
+              "text": "no review gate holds it (§ 12.3)"
+            },
+            {
+              "key": "review",
+              "state": "note",
+              "text": "no review is recorded on it"
+            }
+          ]
+        },
+        "group": "waiting",
+        "applies": [
+          "comment",
+          "needs-amr",
+          "ask",
+          "close"
+        ]
+      }
+    },
+    {
+      "name": "blocked by branch protection",
+      "fn": "row",
+      "args": {
+        "rec": {
+          "id": "PR_1",
+          "repo": "o/app",
+          "number": 7,
+          "title": "docs: fix a typo",
+          "author": "bamr87",
+          "bot": false,
+          "labels": [],
+          "created_at": "2026-11-10T00:00:00Z",
+          "updated_at": "2026-11-14T00:00:00Z",
+          "draft": false,
+          "head": "docs/typo",
+          "base": "main",
+          "enrich": {
+            "checks": "SUCCESS",
+            "mergeable": "MERGEABLE",
+            "merge_state": "CLEAN"
+          }
+        },
+        "detail": {
+          "read": true,
+          "head_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "mergeable": "MERGEABLE",
+          "merge_state": "BLOCKED",
+          "review": null,
+          "repo": {
+            "merge_commit": true,
+            "squash": true,
+            "rebase": false,
+            "private": false,
+            "default_branch": "main"
+          },
+          "files": [
+            {
+              "path": "docs/guide.md",
+              "change": "MODIFIED"
+            }
+          ],
+          "files_total": 1,
+          "contexts": [
+            {
+              "__typename": "CheckRun",
+              "name": "verify",
+              "status": "COMPLETED",
+              "conclusion": "SUCCESS",
+              "completedAt": "2026-11-14T01:00:00Z",
+              "startedAt": "2026-11-14T01:00:00Z",
+              "checkSuite": {
+                "workflowRun": {
+                  "databaseId": 1,
+                  "event": "pull_request",
+                  "workflow": {
+                    "name": "Verify"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "batch_heads": [],
+        "index_kinds": []
+      },
+      "out": {
+        "key": "o/app#7",
+        "repo": "o/app",
+        "number": 7,
+        "title": "docs: fix a typo",
+        "author": "bamr87",
+        "bot": false,
+        "draft": false,
+        "private": false,
+        "labels": [],
+        "created_at": "2026-11-10T00:00:00Z",
+        "updated_at": "2026-11-14T00:00:00Z",
+        "age_days": 5,
+        "idle_days": 1,
+        "head": "docs/typo",
+        "base": "main",
+        "head_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "mergeable": "MERGEABLE",
+        "merge_state": "BLOCKED",
+        "files": 1,
+        "checks": {
+          "state": "green",
+          "rollup": "SUCCESS",
+          "total": 1,
+          "superseded": 0,
+          "failing": [],
+          "cancelled": [],
+          "pending": [],
+          "action_required": [],
+          "green": 1,
+          "skipped": 0,
+          "false_red": false
+        },
+        "check_runs": [
+          {
+            "name": "verify",
+            "workflow": "Verify",
+            "kind": "check",
+            "status": "COMPLETED",
+            "conclusion": "SUCCESS",
+            "state": "green",
+            "at": "2026-11-14T01:00:00Z",
+            "run_id": 1,
+            "event": "pull_request",
+            "superseded": 0
+          }
+        ],
+        "kinds": [],
+        "gate": {
+          "gated": false,
+          "reason": "no gate label, governing path, release head or repo rule holds it"
+        },
+        "merge_method": "merge",
+        "agent_merge": {
+          "ok": false,
+          "why": "merge state BLOCKED (MERGEABLE)"
+        },
+        "next": {
+          "who": "amr",
+          "action": "review it: branch protection blocks the merge",
+          "why": "merge state BLOCKED (a required review?)"
+        },
+        "read": true,
+        "label": {
+          "state": "not-needed"
+        },
+        "comment": {
+          "state": "none"
+        },
+        "flags": [
+          "no-comment"
+        ],
+        "readiness": {
+          "verdict": "ready",
+          "left": 0,
+          "merge": "agent",
+          "items": [
+            {
+              "key": "ci",
+              "state": "done",
+              "text": "1 check(s) pass on the head commit"
+            },
+            {
+              "key": "base",
+              "state": "done",
+              "text": "merges into its base without a conflict"
+            },
+            {
+              "key": "state",
+              "state": "done",
+              "text": "marked ready for review"
+            },
+            {
+              "key": "gate",
+              "state": "done",
+              "text": "no review gate holds it (§ 12.3)"
+            },
+            {
+              "key": "review",
+              "state": "note",
+              "text": "no review is recorded on it"
+            }
+          ]
+        },
+        "group": "other",
+        "applies": [
+          "comment",
+          "needs-amr",
+          "ask",
+          "close",
+          "merge"
+        ]
+      }
+    },
+    {
+      "name": "an unknown merge state",
+      "fn": "row",
+      "args": {
+        "rec": {
+          "id": "PR_1",
+          "repo": "o/app",
+          "number": 7,
+          "title": "docs: fix a typo",
+          "author": "bamr87",
+          "bot": false,
+          "labels": [],
+          "created_at": "2026-11-10T00:00:00Z",
+          "updated_at": "2026-11-14T00:00:00Z",
+          "draft": false,
+          "head": "docs/typo",
+          "base": "main",
+          "enrich": {
+            "checks": "SUCCESS",
+            "mergeable": "MERGEABLE",
+            "merge_state": "CLEAN"
+          }
+        },
+        "detail": {
+          "read": true,
+          "head_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "mergeable": "MERGEABLE",
+          "merge_state": "UNKNOWN",
+          "review": null,
+          "repo": {
+            "merge_commit": true,
+            "squash": true,
+            "rebase": false,
+            "private": false,
+            "default_branch": "main"
+          },
+          "files": [
+            {
+              "path": "docs/guide.md",
+              "change": "MODIFIED"
+            }
+          ],
+          "files_total": 1,
+          "contexts": [
+            {
+              "__typename": "CheckRun",
+              "name": "verify",
+              "status": "COMPLETED",
+              "conclusion": "SUCCESS",
+              "completedAt": "2026-11-14T01:00:00Z",
+              "startedAt": "2026-11-14T01:00:00Z",
+              "checkSuite": {
+                "workflowRun": {
+                  "databaseId": 1,
+                  "event": "pull_request",
+                  "workflow": {
+                    "name": "Verify"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "batch_heads": [],
+        "index_kinds": []
+      },
+      "out": {
+        "key": "o/app#7",
+        "repo": "o/app",
+        "number": 7,
+        "title": "docs: fix a typo",
+        "author": "bamr87",
+        "bot": false,
+        "draft": false,
+        "private": false,
+        "labels": [],
+        "created_at": "2026-11-10T00:00:00Z",
+        "updated_at": "2026-11-14T00:00:00Z",
+        "age_days": 5,
+        "idle_days": 1,
+        "head": "docs/typo",
+        "base": "main",
+        "head_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "mergeable": "MERGEABLE",
+        "merge_state": "UNKNOWN",
+        "files": 1,
+        "checks": {
+          "state": "green",
+          "rollup": "SUCCESS",
+          "total": 1,
+          "superseded": 0,
+          "failing": [],
+          "cancelled": [],
+          "pending": [],
+          "action_required": [],
+          "green": 1,
+          "skipped": 0,
+          "false_red": false
+        },
+        "check_runs": [
+          {
+            "name": "verify",
+            "workflow": "Verify",
+            "kind": "check",
+            "status": "COMPLETED",
+            "conclusion": "SUCCESS",
+            "state": "green",
+            "at": "2026-11-14T01:00:00Z",
+            "run_id": 1,
+            "event": "pull_request",
+            "superseded": 0
+          }
+        ],
+        "kinds": [],
+        "gate": {
+          "gated": false,
+          "reason": "no gate label, governing path, release head or repo rule holds it"
+        },
+        "merge_method": "merge",
+        "agent_merge": {
+          "ok": false,
+          "why": "merge state UNKNOWN (MERGEABLE)"
+        },
+        "next": {
+          "who": "loop",
+          "action": "wait for GitHub to compute mergeability",
+          "why": "merge state UNKNOWN"
+        },
+        "read": true,
+        "label": {
+          "state": "not-needed"
+        },
+        "comment": {
+          "state": "none"
+        },
+        "flags": [
+          "no-comment"
+        ],
+        "readiness": {
+          "verdict": "ready",
+          "left": 0,
+          "merge": "agent",
+          "items": [
+            {
+              "key": "ci",
+              "state": "done",
+              "text": "1 check(s) pass on the head commit"
+            },
+            {
+              "key": "base",
+              "state": "done",
+              "text": "merges into its base without a conflict"
+            },
+            {
+              "key": "state",
+              "state": "done",
+              "text": "marked ready for review"
+            },
+            {
+              "key": "gate",
+              "state": "done",
+              "text": "no review gate holds it (§ 12.3)"
+            },
+            {
+              "key": "review",
+              "state": "note",
+              "text": "no review is recorded on it"
+            }
+          ]
+        },
+        "group": "waiting",
+        "applies": [
+          "comment",
+          "needs-amr",
+          "ask",
+          "close",
+          "merge"
+        ]
+      }
+    },
+    {
+      "name": "no check, ungated",
+      "fn": "row",
+      "args": {
+        "rec": {
+          "id": "PR_1",
+          "repo": "o/app",
+          "number": 7,
+          "title": "docs: fix a typo",
+          "author": "bamr87",
+          "bot": false,
+          "labels": [],
+          "created_at": "2026-11-10T00:00:00Z",
+          "updated_at": "2026-11-14T00:00:00Z",
+          "draft": false,
+          "head": "docs/typo",
+          "base": "main",
+          "enrich": {
+            "checks": "SUCCESS",
+            "mergeable": "MERGEABLE",
+            "merge_state": "CLEAN"
+          }
+        },
+        "detail": {
+          "read": true,
+          "head_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "mergeable": "MERGEABLE",
+          "merge_state": "CLEAN",
+          "review": null,
+          "repo": {
+            "merge_commit": true,
+            "squash": true,
+            "rebase": false,
+            "private": false,
+            "default_branch": "main"
+          },
+          "files": [
+            {
+              "path": "docs/guide.md",
+              "change": "MODIFIED"
+            }
+          ],
+          "files_total": 1,
+          "contexts": []
+        },
+        "batch_heads": [],
+        "index_kinds": []
+      },
+      "out": {
+        "key": "o/app#7",
+        "repo": "o/app",
+        "number": 7,
+        "title": "docs: fix a typo",
+        "author": "bamr87",
+        "bot": false,
+        "draft": false,
+        "private": false,
+        "labels": [],
+        "created_at": "2026-11-10T00:00:00Z",
+        "updated_at": "2026-11-14T00:00:00Z",
+        "age_days": 5,
+        "idle_days": 1,
+        "head": "docs/typo",
+        "base": "main",
+        "head_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "mergeable": "MERGEABLE",
+        "merge_state": "CLEAN",
+        "files": 1,
+        "checks": {
+          "state": "none",
+          "rollup": "SUCCESS",
+          "total": 0,
+          "superseded": 0,
+          "failing": [],
+          "cancelled": [],
+          "pending": [],
+          "action_required": [],
+          "green": 0,
+          "skipped": 0,
+          "false_red": false
+        },
+        "check_runs": [],
+        "kinds": [],
+        "gate": {
+          "gated": false,
+          "reason": "no gate label, governing path, release head or repo rule holds it"
+        },
+        "merge_method": "merge",
+        "agent_merge": {
+          "ok": false,
+          "why": "no check ran on it"
+        },
+        "next": {
+          "who": "amr",
+          "action": "decide: nothing proves it green",
+          "why": "no check succeeded on it (§ 12.1)",
+          "act": "merge"
+        },
+        "read": true,
+        "label": {
+          "state": "not-needed"
+        },
+        "comment": {
+          "state": "none"
+        },
+        "flags": [
+          "no-comment"
+        ],
+        "readiness": {
+          "verdict": "not-ready",
+          "left": 1,
+          "merge": "agent",
+          "items": [
+            {
+              "key": "ci",
+              "state": "todo",
+              "text": "no check ran on the head commit",
+              "who": "amr"
+            },
+            {
+              "key": "base",
+              "state": "done",
+              "text": "merges into its base without a conflict"
+            },
+            {
+              "key": "state",
+              "state": "done",
+              "text": "marked ready for review"
+            },
+            {
+              "key": "gate",
+              "state": "done",
+              "text": "no review gate holds it (§ 12.3)"
+            },
+            {
+              "key": "review",
+              "state": "note",
+              "text": "no review is recorded on it"
+            }
+          ]
+        },
+        "group": "decide",
+        "applies": [
+          "comment",
+          "needs-amr",
+          "ask",
+          "close"
+        ]
+      }
+    },
+    {
+      "name": "a draft with a failing check",
+      "fn": "row",
+      "args": {
+        "rec": {
+          "id": "PR_1",
+          "repo": "o/app",
+          "number": 7,
+          "title": "docs: fix a typo",
+          "author": "bamr87",
+          "bot": false,
+          "labels": [],
+          "created_at": "2026-11-10T00:00:00Z",
+          "updated_at": "2026-11-14T00:00:00Z",
+          "draft": true,
+          "head": "docs/typo",
+          "base": "main",
+          "enrich": {
+            "checks": "SUCCESS",
+            "mergeable": "MERGEABLE",
+            "merge_state": "CLEAN"
+          }
+        },
+        "detail": {
+          "read": true,
+          "head_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "mergeable": "MERGEABLE",
+          "merge_state": "CLEAN",
+          "review": null,
+          "repo": {
+            "merge_commit": true,
+            "squash": true,
+            "rebase": false,
+            "private": false,
+            "default_branch": "main"
+          },
+          "files": [
+            {
+              "path": "docs/guide.md",
+              "change": "MODIFIED"
+            }
+          ],
+          "files_total": 1,
+          "contexts": [
+            {
+              "__typename": "CheckRun",
+              "name": "v",
+              "status": "COMPLETED",
+              "conclusion": "FAILURE",
+              "completedAt": "2026-11-14T01:00:00Z",
+              "startedAt": "2026-11-14T01:00:00Z",
+              "checkSuite": {
+                "workflowRun": {
+                  "databaseId": 1,
+                  "event": "pull_request",
+                  "workflow": {
+                    "name": "Verify"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "batch_heads": [],
+        "index_kinds": []
+      },
+      "out": {
+        "key": "o/app#7",
+        "repo": "o/app",
+        "number": 7,
+        "title": "docs: fix a typo",
+        "author": "bamr87",
+        "bot": false,
+        "draft": true,
+        "private": false,
+        "labels": [],
+        "created_at": "2026-11-10T00:00:00Z",
+        "updated_at": "2026-11-14T00:00:00Z",
+        "age_days": 5,
+        "idle_days": 1,
+        "head": "docs/typo",
+        "base": "main",
+        "head_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "mergeable": "MERGEABLE",
+        "merge_state": "CLEAN",
+        "files": 1,
+        "checks": {
+          "state": "failing",
+          "rollup": "SUCCESS",
+          "total": 1,
+          "superseded": 0,
+          "failing": [
+            "Verify / v"
+          ],
+          "cancelled": [],
+          "pending": [],
+          "action_required": [],
+          "green": 0,
+          "skipped": 0,
+          "false_red": false
+        },
+        "check_runs": [
+          {
+            "name": "v",
+            "workflow": "Verify",
+            "kind": "check",
+            "status": "COMPLETED",
+            "conclusion": "FAILURE",
+            "state": "failing",
+            "at": "2026-11-14T01:00:00Z",
+            "run_id": 1,
+            "event": "pull_request",
+            "superseded": 0
+          }
+        ],
+        "kinds": [
+          "draft"
+        ],
+        "gate": {
+          "gated": false,
+          "reason": "no gate label, governing path, release head or repo rule holds it"
+        },
+        "merge_method": "merge",
+        "agent_merge": {
+          "ok": false,
+          "why": "it is a draft"
+        },
+        "next": {
+          "who": "agent",
+          "action": "fix the failing checks",
+          "why": "failing: Verify / v",
+          "act": "agent"
+        },
+        "read": true,
+        "label": {
+          "state": "not-needed"
+        },
+        "comment": {
+          "state": "none"
+        },
+        "flags": [
+          "no-comment"
+        ],
+        "readiness": {
+          "verdict": "not-ready",
+          "left": 2,
+          "merge": "agent",
+          "items": [
+            {
+              "key": "ci",
+              "state": "todo",
+              "text": "failing: Verify / v",
+              "who": "agent",
+              "act": "agent"
+            },
+            {
+              "key": "base",
+              "state": "done",
+              "text": "merges into its base without a conflict"
+            },
+            {
+              "key": "state",
+              "state": "todo",
+              "text": "still a draft: mark it ready when the work is complete",
+              "who": "author",
+              "act": "ready"
+            },
+            {
+              "key": "gate",
+              "state": "done",
+              "text": "no review gate holds it (§ 12.3)"
+            },
+            {
+              "key": "review",
+              "state": "note",
+              "text": "no review is recorded on it"
+            }
+          ]
+        },
+        "group": "fix-checks",
+        "applies": [
+          "ready",
+          "update-branch",
+          "rerun",
+          "comment",
+          "needs-amr",
+          "ask",
+          "agent",
+          "close"
+        ]
+      }
+    },
+    {
+      "name": "a draft in progress",
+      "fn": "row",
+      "args": {
+        "rec": {
+          "id": "PR_1",
+          "repo": "o/app",
+          "number": 7,
+          "title": "docs: fix a typo",
+          "author": "bamr87",
+          "bot": false,
+          "labels": [],
+          "created_at": "2026-11-10T00:00:00Z",
+          "updated_at": "2026-11-14T00:00:00Z",
+          "draft": true,
+          "head": "docs/typo",
+          "base": "main",
+          "enrich": {
+            "checks": "SUCCESS",
+            "mergeable": "MERGEABLE",
+            "merge_state": "CLEAN"
+          }
+        },
+        "detail": {
+          "read": true,
+          "head_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "mergeable": "MERGEABLE",
+          "merge_state": "CLEAN",
+          "review": null,
+          "repo": {
+            "merge_commit": true,
+            "squash": true,
+            "rebase": false,
+            "private": false,
+            "default_branch": "main"
+          },
+          "files": [
+            {
+              "path": "docs/guide.md",
+              "change": "MODIFIED"
+            }
+          ],
+          "files_total": 1,
+          "contexts": [
+            {
+              "__typename": "CheckRun",
+              "name": "v",
+              "status": "IN_PROGRESS",
+              "conclusion": null,
+              "completedAt": "2026-11-14T01:00:00Z",
+              "startedAt": "2026-11-14T01:00:00Z",
+              "checkSuite": {
+                "workflowRun": {
+                  "databaseId": 1,
+                  "event": "pull_request",
+                  "workflow": {
+                    "name": "Verify"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "batch_heads": [],
+        "index_kinds": []
+      },
+      "out": {
+        "key": "o/app#7",
+        "repo": "o/app",
+        "number": 7,
+        "title": "docs: fix a typo",
+        "author": "bamr87",
+        "bot": false,
+        "draft": true,
+        "private": false,
+        "labels": [],
+        "created_at": "2026-11-10T00:00:00Z",
+        "updated_at": "2026-11-14T00:00:00Z",
+        "age_days": 5,
+        "idle_days": 1,
+        "head": "docs/typo",
+        "base": "main",
+        "head_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "mergeable": "MERGEABLE",
+        "merge_state": "CLEAN",
+        "files": 1,
+        "checks": {
+          "state": "pending",
+          "rollup": "SUCCESS",
+          "total": 1,
+          "superseded": 0,
+          "failing": [],
+          "cancelled": [],
+          "pending": [
+            "Verify / v"
+          ],
+          "action_required": [],
+          "green": 0,
+          "skipped": 0,
+          "false_red": false
+        },
+        "check_runs": [
+          {
+            "name": "v",
+            "workflow": "Verify",
+            "kind": "check",
+            "status": "IN_PROGRESS",
+            "conclusion": "",
+            "state": "pending",
+            "at": "2026-11-14T01:00:00Z",
+            "run_id": 1,
+            "event": "pull_request",
+            "superseded": 0
+          }
+        ],
+        "kinds": [
+          "draft"
+        ],
+        "gate": {
+          "gated": false,
+          "reason": "no gate label, governing path, release head or repo rule holds it"
+        },
+        "merge_method": "merge",
+        "agent_merge": {
+          "ok": false,
+          "why": "it is a draft"
+        },
+        "next": {
+          "who": "author",
+          "action": "finish the draft",
+          "why": "a draft in progress"
+        },
+        "read": true,
+        "label": {
+          "state": "not-needed"
+        },
+        "comment": {
+          "state": "none"
+        },
+        "flags": [
+          "no-comment"
+        ],
+        "readiness": {
+          "verdict": "not-ready",
+          "left": 1,
+          "merge": "agent",
+          "items": [
+            {
+              "key": "ci",
+              "state": "wait",
+              "text": "still running: Verify / v"
+            },
+            {
+              "key": "base",
+              "state": "done",
+              "text": "merges into its base without a conflict"
+            },
+            {
+              "key": "state",
+              "state": "todo",
+              "text": "still a draft: mark it ready when the work is complete",
+              "who": "author",
+              "act": "ready"
+            },
+            {
+              "key": "gate",
+              "state": "done",
+              "text": "no review gate holds it (§ 12.3)"
+            },
+            {
+              "key": "review",
+              "state": "note",
+              "text": "no review is recorded on it"
+            }
+          ]
+        },
+        "group": "author",
+        "applies": [
+          "ready",
+          "comment",
+          "needs-amr",
+          "ask",
+          "close"
+        ]
+      }
+    },
+    {
+      "name": "a batch member",
+      "fn": "row",
+      "args": {
+        "rec": {
+          "id": "PR_1",
+          "repo": "o/app",
+          "number": 7,
+          "title": "docs: fix a typo",
+          "author": "bamr87",
+          "bot": false,
+          "labels": [],
+          "created_at": "2026-11-10T00:00:00Z",
+          "updated_at": "2026-11-14T00:00:00Z",
+          "draft": false,
+          "head": "chore/agent-context-kit",
+          "base": "main",
+          "enrich": {
+            "checks": "SUCCESS",
+            "mergeable": "MERGEABLE",
+            "merge_state": "CLEAN"
+          }
+        },
+        "detail": {
+          "read": true,
+          "head_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "mergeable": "MERGEABLE",
+          "merge_state": "CLEAN",
+          "review": null,
+          "repo": {
+            "merge_commit": true,
+            "squash": true,
+            "rebase": false,
+            "private": false,
+            "default_branch": "main"
+          },
+          "files": [
+            {
+              "path": "docs/guide.md",
+              "change": "MODIFIED"
+            }
+          ],
+          "files_total": 1,
+          "contexts": [
+            {
+              "__typename": "CheckRun",
+              "name": "verify",
+              "status": "COMPLETED",
+              "conclusion": "SUCCESS",
+              "completedAt": "2026-11-14T01:00:00Z",
+              "startedAt": "2026-11-14T01:00:00Z",
+              "checkSuite": {
+                "workflowRun": {
+                  "databaseId": 1,
+                  "event": "pull_request",
+                  "workflow": {
+                    "name": "Verify"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "batch_heads": [
+          "chore/agent-context-kit"
+        ],
+        "index_kinds": []
+      },
+      "out": {
+        "key": "o/app#7",
+        "repo": "o/app",
+        "number": 7,
+        "title": "docs: fix a typo",
+        "author": "bamr87",
+        "bot": false,
+        "draft": false,
+        "private": false,
+        "labels": [],
+        "created_at": "2026-11-10T00:00:00Z",
+        "updated_at": "2026-11-14T00:00:00Z",
+        "age_days": 5,
+        "idle_days": 1,
+        "head": "chore/agent-context-kit",
+        "base": "main",
+        "head_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "mergeable": "MERGEABLE",
+        "merge_state": "CLEAN",
+        "files": 1,
+        "checks": {
+          "state": "green",
+          "rollup": "SUCCESS",
+          "total": 1,
+          "superseded": 0,
+          "failing": [],
+          "cancelled": [],
+          "pending": [],
+          "action_required": [],
+          "green": 1,
+          "skipped": 0,
+          "false_red": false
+        },
+        "check_runs": [
+          {
+            "name": "verify",
+            "workflow": "Verify",
+            "kind": "check",
+            "status": "COMPLETED",
+            "conclusion": "SUCCESS",
+            "state": "green",
+            "at": "2026-11-14T01:00:00Z",
+            "run_id": 1,
+            "event": "pull_request",
+            "superseded": 0
+          }
+        ],
+        "kinds": [
+          "batch",
+          "harness"
+        ],
+        "batch": "chore/agent-context-kit",
+        "gate": {
+          "gated": false,
+          "reason": "no gate label, governing path, release head or repo rule holds it"
+        },
+        "merge_method": "merge",
+        "agent_merge": {
+          "ok": true,
+          "why": "every gate a machine can read has passed (§ 12.1, § 12.3)"
+        },
+        "next": {
+          "who": "agent",
+          "action": "merge it (§ 12.2: merge commit, live recheck)",
+          "why": "every gate a machine can read has passed (§ 12.1, § 12.3)",
+          "act": "merge"
+        },
+        "read": true,
+        "label": {
+          "state": "not-needed"
+        },
+        "comment": {
+          "state": "none"
+        },
+        "flags": [
+          "no-comment"
+        ],
+        "readiness": {
+          "verdict": "ready",
+          "left": 0,
+          "merge": "agent",
+          "items": [
+            {
+              "key": "ci",
+              "state": "done",
+              "text": "1 check(s) pass on the head commit"
+            },
+            {
+              "key": "base",
+              "state": "done",
+              "text": "merges into its base without a conflict"
+            },
+            {
+              "key": "state",
+              "state": "done",
+              "text": "marked ready for review"
+            },
+            {
+              "key": "gate",
+              "state": "done",
+              "text": "no review gate holds it (§ 12.3)"
+            },
+            {
+              "key": "review",
+              "state": "note",
+              "text": "no review is recorded on it"
+            }
+          ]
+        },
+        "group": "agent-merge",
+        "applies": [
+          "comment",
+          "needs-amr",
+          "ask",
+          "close",
+          "merge"
+        ]
+      }
+    },
+    {
+      "name": "a ratification",
+      "fn": "row",
+      "args": {
+        "rec": {
+          "id": "PR_1",
+          "repo": "o/app",
+          "number": 7,
+          "title": "docs: fix a typo",
+          "author": "bamr87",
+          "bot": false,
+          "labels": [],
+          "created_at": "2026-11-10T00:00:00Z",
+          "updated_at": "2026-11-14T00:00:00Z",
+          "draft": false,
+          "head": "docs/typo",
+          "base": "main",
+          "enrich": {
+            "checks": "SUCCESS",
+            "mergeable": "MERGEABLE",
+            "merge_state": "CLEAN"
+          }
+        },
+        "detail": {
+          "read": true,
+          "head_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "mergeable": "MERGEABLE",
+          "merge_state": "CLEAN",
+          "review": null,
+          "repo": {
+            "merge_commit": true,
+            "squash": true,
+            "rebase": false,
+            "private": false,
+            "default_branch": "main"
+          },
+          "files": [
+            {
+              "path": "docs/guide.md",
+              "change": "MODIFIED"
+            }
+          ],
+          "files_total": 1,
+          "contexts": [
+            {
+              "__typename": "CheckRun",
+              "name": "verify",
+              "status": "COMPLETED",
+              "conclusion": "SUCCESS",
+              "completedAt": "2026-11-14T01:00:00Z",
+              "startedAt": "2026-11-14T01:00:00Z",
+              "checkSuite": {
+                "workflowRun": {
+                  "databaseId": 1,
+                  "event": "pull_request",
+                  "workflow": {
+                    "name": "Verify"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "batch_heads": [],
+        "index_kinds": [
+          "ratification"
+        ]
+      },
+      "out": {
+        "key": "o/app#7",
+        "repo": "o/app",
+        "number": 7,
+        "title": "docs: fix a typo",
+        "author": "bamr87",
+        "bot": false,
+        "draft": false,
+        "private": false,
+        "labels": [],
+        "created_at": "2026-11-10T00:00:00Z",
+        "updated_at": "2026-11-14T00:00:00Z",
+        "age_days": 5,
+        "idle_days": 1,
+        "head": "docs/typo",
+        "base": "main",
+        "head_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "mergeable": "MERGEABLE",
+        "merge_state": "CLEAN",
+        "files": 1,
+        "checks": {
+          "state": "green",
+          "rollup": "SUCCESS",
+          "total": 1,
+          "superseded": 0,
+          "failing": [],
+          "cancelled": [],
+          "pending": [],
+          "action_required": [],
+          "green": 1,
+          "skipped": 0,
+          "false_red": false
+        },
+        "check_runs": [
+          {
+            "name": "verify",
+            "workflow": "Verify",
+            "kind": "check",
+            "status": "COMPLETED",
+            "conclusion": "SUCCESS",
+            "state": "green",
+            "at": "2026-11-14T01:00:00Z",
+            "run_id": 1,
+            "event": "pull_request",
+            "superseded": 0
+          }
+        ],
+        "kinds": [
+          "ratification"
+        ],
+        "gate": {
+          "gated": true,
+          "reason": "it changes a governing document: only the maintainer merges it (§ 8)"
+        },
+        "merge_method": "merge",
+        "agent_merge": {
+          "ok": true,
+          "why": "every gate a machine can read has passed (§ 12.1, § 12.3)"
+        },
+        "next": {
+          "who": "amr",
+          "action": "review and merge it",
+          "why": "it changes a governing document: only the maintainer merges it (§ 8)",
+          "act": "merge",
+          "command": "gh pr merge 7 --repo o/app --merge"
+        },
+        "read": true,
+        "label": {
+          "state": "missing"
+        },
+        "comment": {
+          "state": "none"
+        },
+        "flags": [
+          "unlabelled",
+          "no-comment"
+        ],
+        "readiness": {
+          "verdict": "not-ready",
+          "left": 1,
+          "merge": "maintainer",
+          "items": [
+            {
+              "key": "ci",
+              "state": "done",
+              "text": "1 check(s) pass on the head commit"
+            },
+            {
+              "key": "base",
+              "state": "done",
+              "text": "merges into its base without a conflict"
+            },
+            {
+              "key": "state",
+              "state": "done",
+              "text": "marked ready for review"
+            },
+            {
+              "key": "gate",
+              "state": "held",
+              "text": "held for the maintainer: it changes a governing document: only the maintainer merges it (§ 8)",
+              "who": "amr"
+            },
+            {
+              "key": "label",
+              "state": "todo",
+              "text": "gated, but it carries no needs-amr label (§ 12.4)",
+              "who": "agent",
+              "act": "needs-amr"
+            },
+            {
+              "key": "review",
+              "state": "note",
+              "text": "no review is recorded on it"
+            }
+          ]
+        },
+        "group": "decide",
+        "applies": [
+          "comment",
+          "needs-amr",
+          "ask",
+          "close",
+          "merge"
+        ]
+      }
+    },
+    {
+      "name": "the triage hint never changes the verdict",
+      "fn": "row",
+      "args": {
+        "rec": {
+          "id": "PR_1",
+          "repo": "o/app",
+          "number": 7,
+          "title": "docs: fix a typo",
+          "author": "bamr87",
+          "bot": false,
+          "labels": [],
+          "created_at": "2026-11-10T00:00:00Z",
+          "updated_at": "2026-11-14T00:00:00Z",
+          "draft": false,
+          "head": "docs/typo",
+          "base": "main",
+          "enrich": {
+            "checks": "SUCCESS",
+            "mergeable": "MERGEABLE",
+            "merge_state": "CLEAN"
+          }
+        },
+        "detail": {
+          "read": true,
+          "head_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "mergeable": "MERGEABLE",
+          "merge_state": "CLEAN",
+          "review": null,
+          "repo": {
+            "merge_commit": true,
+            "squash": true,
+            "rebase": false,
+            "private": false,
+            "default_branch": "main"
+          },
+          "files": [
+            {
+              "path": "docs/guide.md",
+              "change": "MODIFIED"
+            }
+          ],
+          "files_total": 1,
+          "contexts": [
+            {
+              "__typename": "CheckRun",
+              "name": "verify",
+              "status": "COMPLETED",
+              "conclusion": "SUCCESS",
+              "completedAt": "2026-11-14T01:00:00Z",
+              "startedAt": "2026-11-14T01:00:00Z",
+              "checkSuite": {
+                "workflowRun": {
+                  "databaseId": 1,
+                  "event": "pull_request",
+                  "workflow": {
+                    "name": "Verify"
+                  }
+                }
+              }
+            }
+          ],
+          "triage": {
+            "body": "**Next action:** Amr decides the guard policy, then merges.\nGated: it changes `.github/x`.\nQuestion: should it drop out? If yes: `gh pr merge 830 --repo bamr87/bamr87 --merge`.\n\n<sub>Triage by a Claude Code session.</sub>\n<!-- fleet:pr-triage -->",
+            "url": "u"
+          }
+        },
+        "batch_heads": [],
+        "index_kinds": []
+      },
+      "out": {
+        "key": "o/app#7",
+        "repo": "o/app",
+        "number": 7,
+        "title": "docs: fix a typo",
+        "author": "bamr87",
+        "bot": false,
+        "draft": false,
+        "private": false,
+        "labels": [],
+        "created_at": "2026-11-10T00:00:00Z",
+        "updated_at": "2026-11-14T00:00:00Z",
+        "age_days": 5,
+        "idle_days": 1,
+        "head": "docs/typo",
+        "base": "main",
+        "head_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "mergeable": "MERGEABLE",
+        "merge_state": "CLEAN",
+        "files": 1,
+        "checks": {
+          "state": "green",
+          "rollup": "SUCCESS",
+          "total": 1,
+          "superseded": 0,
+          "failing": [],
+          "cancelled": [],
+          "pending": [],
+          "action_required": [],
+          "green": 1,
+          "skipped": 0,
+          "false_red": false
+        },
+        "check_runs": [
+          {
+            "name": "verify",
+            "workflow": "Verify",
+            "kind": "check",
+            "status": "COMPLETED",
+            "conclusion": "SUCCESS",
+            "state": "green",
+            "at": "2026-11-14T01:00:00Z",
+            "run_id": 1,
+            "event": "pull_request",
+            "superseded": 0
+          }
+        ],
+        "kinds": [],
+        "gate": {
+          "gated": false,
+          "reason": "no gate label, governing path, release head or repo rule holds it"
+        },
+        "merge_method": "merge",
+        "agent_merge": {
+          "ok": true,
+          "why": "every gate a machine can read has passed (§ 12.1, § 12.3)"
+        },
+        "next": {
+          "who": "agent",
+          "action": "merge it (§ 12.2: merge commit, live recheck)",
+          "why": "every gate a machine can read has passed (§ 12.1, § 12.3)",
+          "act": "merge"
+        },
+        "triage": {
+          "next_action": "Amr decides the guard policy, then merges.",
+          "question": "should it drop out? If yes: `gh pr merge 830 --repo bamr87/bamr87 --merge`.",
+          "commands": [
+            "gh pr merge 830 --repo bamr87/bamr87 --merge"
+          ],
+          "who_hint": "amr",
+          "url": "u"
+        },
+        "read": true,
+        "label": {
+          "state": "not-needed"
+        },
+        "comment": {
+          "state": "current"
+        },
+        "flags": [],
+        "readiness": {
+          "verdict": "ready",
+          "left": 0,
+          "merge": "agent",
+          "items": [
+            {
+              "key": "ci",
+              "state": "done",
+              "text": "1 check(s) pass on the head commit"
+            },
+            {
+              "key": "base",
+              "state": "done",
+              "text": "merges into its base without a conflict"
+            },
+            {
+              "key": "state",
+              "state": "done",
+              "text": "marked ready for review"
+            },
+            {
+              "key": "gate",
+              "state": "done",
+              "text": "no review gate holds it (§ 12.3)"
+            },
+            {
+              "key": "review",
+              "state": "note",
+              "text": "no review is recorded on it"
+            }
+          ]
+        },
+        "group": "agent-merge",
+        "applies": [
+          "comment",
+          "needs-amr",
+          "ask",
+          "close",
+          "merge"
+        ]
+      }
+    },
+    {
+      "name": "gated, the repo has no gate label",
+      "fn": "row",
+      "args": {
+        "rec": {
+          "id": "PR_1",
+          "repo": "o/app",
+          "number": 7,
+          "title": "docs: fix a typo",
+          "author": "bamr87",
+          "bot": false,
+          "labels": [],
+          "created_at": "2026-11-10T00:00:00Z",
+          "updated_at": "2026-11-14T00:00:00Z",
+          "draft": false,
+          "head": "docs/typo",
+          "base": "main",
+          "enrich": {
+            "checks": "SUCCESS",
+            "mergeable": "MERGEABLE",
+            "merge_state": "CLEAN"
+          }
+        },
+        "detail": {
+          "read": true,
+          "head_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "mergeable": "MERGEABLE",
+          "merge_state": "CLEAN",
+          "review": null,
+          "repo": {
+            "merge_commit": true,
+            "gate_label": false
+          },
+          "files": [
+            {
+              "path": ".github/workflows/ci.yml",
+              "change": "MODIFIED"
+            }
+          ],
+          "files_total": 1,
+          "contexts": [
+            {
+              "__typename": "CheckRun",
+              "name": "verify",
+              "status": "COMPLETED",
+              "conclusion": "SUCCESS",
+              "completedAt": "2026-11-14T01:00:00Z",
+              "startedAt": "2026-11-14T01:00:00Z",
+              "checkSuite": {
+                "workflowRun": {
+                  "databaseId": 1,
+                  "event": "pull_request",
+                  "workflow": {
+                    "name": "Verify"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "batch_heads": [],
+        "index_kinds": []
+      },
+      "out": {
+        "key": "o/app#7",
+        "repo": "o/app",
+        "number": 7,
+        "title": "docs: fix a typo",
+        "author": "bamr87",
+        "bot": false,
+        "draft": false,
+        "private": false,
+        "labels": [],
+        "created_at": "2026-11-10T00:00:00Z",
+        "updated_at": "2026-11-14T00:00:00Z",
+        "age_days": 5,
+        "idle_days": 1,
+        "head": "docs/typo",
+        "base": "main",
+        "head_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "mergeable": "MERGEABLE",
+        "merge_state": "CLEAN",
+        "files": 1,
+        "checks": {
+          "state": "green",
+          "rollup": "SUCCESS",
+          "total": 1,
+          "superseded": 0,
+          "failing": [],
+          "cancelled": [],
+          "pending": [],
+          "action_required": [],
+          "green": 1,
+          "skipped": 0,
+          "false_red": false
+        },
+        "check_runs": [
+          {
+            "name": "verify",
+            "workflow": "Verify",
+            "kind": "check",
+            "status": "COMPLETED",
+            "conclusion": "SUCCESS",
+            "state": "green",
+            "at": "2026-11-14T01:00:00Z",
+            "run_id": 1,
+            "event": "pull_request",
+            "superseded": 0
+          }
+        ],
+        "kinds": [],
+        "gate": {
+          "gated": true,
+          "reason": "it changes .github/workflows/ci.yml, which the review gate holds (§ 12.3)"
+        },
+        "merge_method": "merge",
+        "agent_merge": {
+          "ok": false,
+          "why": "a private repo, or one whose visibility could not be read: the routine never acts on one"
+        },
+        "next": {
+          "who": "amr",
+          "action": "review and merge it",
+          "why": "it changes .github/workflows/ci.yml, which the review gate holds (§ 12.3)",
+          "act": "merge",
+          "command": "gh pr merge 7 --repo o/app --merge"
+        },
+        "read": true,
+        "label": {
+          "state": "missing",
+          "repo_has_label": false
+        },
+        "comment": {
+          "state": "none"
+        },
+        "flags": [
+          "unlabelled",
+          "no-comment"
+        ],
+        "readiness": {
+          "verdict": "not-ready",
+          "left": 1,
+          "merge": "maintainer",
+          "items": [
+            {
+              "key": "ci",
+              "state": "done",
+              "text": "1 check(s) pass on the head commit"
+            },
+            {
+              "key": "base",
+              "state": "done",
+              "text": "merges into its base without a conflict"
+            },
+            {
+              "key": "state",
+              "state": "done",
+              "text": "marked ready for review"
+            },
+            {
+              "key": "gate",
+              "state": "held",
+              "text": "held for the maintainer: it changes .github/workflows/ci.yml, which the review gate holds (§ 12.3)",
+              "who": "amr"
+            },
+            {
+              "key": "label",
+              "state": "todo",
+              "text": "gated, but it carries no needs-amr label (§ 12.4); the repo has no such label yet",
+              "who": "agent",
+              "act": "needs-amr"
+            },
+            {
+              "key": "review",
+              "state": "note",
+              "text": "no review is recorded on it"
+            }
+          ]
+        },
+        "group": "decide",
+        "applies": [
+          "comment",
+          "needs-amr",
+          "ask",
+          "close",
+          "merge"
+        ]
+      }
+    },
+    {
+      "name": "gated and labelled",
+      "fn": "row",
+      "args": {
+        "rec": {
+          "id": "PR_1",
+          "repo": "o/app",
+          "number": 7,
+          "title": "docs: fix a typo",
+          "author": "bamr87",
+          "bot": false,
+          "labels": [
+            "needs-amr"
+          ],
+          "created_at": "2026-11-10T00:00:00Z",
+          "updated_at": "2026-11-14T00:00:00Z",
+          "draft": false,
+          "head": "docs/typo",
+          "base": "main",
+          "enrich": {
+            "checks": "SUCCESS",
+            "mergeable": "MERGEABLE",
+            "merge_state": "CLEAN"
+          }
+        },
+        "detail": {
+          "read": true,
+          "head_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "mergeable": "MERGEABLE",
+          "merge_state": "CLEAN",
+          "review": null,
+          "repo": {
+            "merge_commit": true,
+            "gate_label": false
+          },
+          "files": [
+            {
+              "path": ".github/workflows/ci.yml",
+              "change": "MODIFIED"
+            }
+          ],
+          "files_total": 1,
+          "contexts": [
+            {
+              "__typename": "CheckRun",
+              "name": "verify",
+              "status": "COMPLETED",
+              "conclusion": "SUCCESS",
+              "completedAt": "2026-11-14T01:00:00Z",
+              "startedAt": "2026-11-14T01:00:00Z",
+              "checkSuite": {
+                "workflowRun": {
+                  "databaseId": 1,
+                  "event": "pull_request",
+                  "workflow": {
+                    "name": "Verify"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "batch_heads": [],
+        "index_kinds": []
+      },
+      "out": {
+        "key": "o/app#7",
+        "repo": "o/app",
+        "number": 7,
+        "title": "docs: fix a typo",
+        "author": "bamr87",
+        "bot": false,
+        "draft": false,
+        "private": false,
+        "labels": [
+          "needs-amr"
+        ],
+        "created_at": "2026-11-10T00:00:00Z",
+        "updated_at": "2026-11-14T00:00:00Z",
+        "age_days": 5,
+        "idle_days": 1,
+        "head": "docs/typo",
+        "base": "main",
+        "head_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "mergeable": "MERGEABLE",
+        "merge_state": "CLEAN",
+        "files": 1,
+        "checks": {
+          "state": "green",
+          "rollup": "SUCCESS",
+          "total": 1,
+          "superseded": 0,
+          "failing": [],
+          "cancelled": [],
+          "pending": [],
+          "action_required": [],
+          "green": 1,
+          "skipped": 0,
+          "false_red": false
+        },
+        "check_runs": [
+          {
+            "name": "verify",
+            "workflow": "Verify",
+            "kind": "check",
+            "status": "COMPLETED",
+            "conclusion": "SUCCESS",
+            "state": "green",
+            "at": "2026-11-14T01:00:00Z",
+            "run_id": 1,
+            "event": "pull_request",
+            "superseded": 0
+          }
+        ],
+        "kinds": [],
+        "gate": {
+          "gated": true,
+          "reason": "labelled needs-amr"
+        },
+        "merge_method": "merge",
+        "agent_merge": {
+          "ok": false,
+          "why": "labelled needs-amr"
+        },
+        "next": {
+          "who": "amr",
+          "action": "review and merge it",
+          "why": "labelled needs-amr",
+          "act": "merge",
+          "command": "gh pr merge 7 --repo o/app --merge"
+        },
+        "read": true,
+        "label": {
+          "state": "labelled",
+          "repo_has_label": false
+        },
+        "comment": {
+          "state": "none"
+        },
+        "flags": [
+          "no-comment"
+        ],
+        "readiness": {
+          "verdict": "ready",
+          "left": 0,
+          "merge": "maintainer",
+          "items": [
+            {
+              "key": "ci",
+              "state": "done",
+              "text": "1 check(s) pass on the head commit"
+            },
+            {
+              "key": "base",
+              "state": "done",
+              "text": "merges into its base without a conflict"
+            },
+            {
+              "key": "state",
+              "state": "done",
+              "text": "marked ready for review"
+            },
+            {
+              "key": "gate",
+              "state": "held",
+              "text": "held for the maintainer: labelled needs-amr",
+              "who": "amr"
+            },
+            {
+              "key": "label",
+              "state": "done",
+              "text": "labelled needs-amr"
+            },
+            {
+              "key": "review",
+              "state": "note",
+              "text": "no review is recorded on it"
+            }
+          ]
+        },
+        "group": "decide",
+        "applies": [
+          "comment",
+          "ask",
+          "close",
+          "merge"
+        ]
+      }
+    },
+    {
+      "name": "ungated: no label needed",
+      "fn": "row",
+      "args": {
+        "rec": {
+          "id": "PR_1",
+          "repo": "o/app",
+          "number": 7,
+          "title": "docs: fix a typo",
+          "author": "bamr87",
+          "bot": false,
+          "labels": [],
+          "created_at": "2026-11-10T00:00:00Z",
+          "updated_at": "2026-11-14T00:00:00Z",
+          "draft": false,
+          "head": "docs/typo",
+          "base": "main",
+          "enrich": {
+            "checks": "SUCCESS",
+            "mergeable": "MERGEABLE",
+            "merge_state": "CLEAN"
+          }
+        },
+        "detail": {
+          "read": true,
+          "head_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "mergeable": "MERGEABLE",
+          "merge_state": "CLEAN",
+          "review": null,
+          "repo": {
+            "merge_commit": true,
+            "squash": true,
+            "rebase": false,
+            "private": false,
+            "default_branch": "main"
+          },
+          "files": [
+            {
+              "path": "docs/guide.md",
+              "change": "MODIFIED"
+            }
+          ],
+          "files_total": 1,
+          "contexts": [
+            {
+              "__typename": "CheckRun",
+              "name": "verify",
+              "status": "COMPLETED",
+              "conclusion": "SUCCESS",
+              "completedAt": "2026-11-14T01:00:00Z",
+              "startedAt": "2026-11-14T01:00:00Z",
+              "checkSuite": {
+                "workflowRun": {
+                  "databaseId": 1,
+                  "event": "pull_request",
+                  "workflow": {
+                    "name": "Verify"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "batch_heads": [],
+        "index_kinds": []
+      },
+      "out": {
+        "key": "o/app#7",
+        "repo": "o/app",
+        "number": 7,
+        "title": "docs: fix a typo",
+        "author": "bamr87",
+        "bot": false,
+        "draft": false,
+        "private": false,
+        "labels": [],
+        "created_at": "2026-11-10T00:00:00Z",
+        "updated_at": "2026-11-14T00:00:00Z",
+        "age_days": 5,
+        "idle_days": 1,
+        "head": "docs/typo",
+        "base": "main",
+        "head_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "mergeable": "MERGEABLE",
+        "merge_state": "CLEAN",
+        "files": 1,
+        "checks": {
+          "state": "green",
+          "rollup": "SUCCESS",
+          "total": 1,
+          "superseded": 0,
+          "failing": [],
+          "cancelled": [],
+          "pending": [],
+          "action_required": [],
+          "green": 1,
+          "skipped": 0,
+          "false_red": false
+        },
+        "check_runs": [
+          {
+            "name": "verify",
+            "workflow": "Verify",
+            "kind": "check",
+            "status": "COMPLETED",
+            "conclusion": "SUCCESS",
+            "state": "green",
+            "at": "2026-11-14T01:00:00Z",
+            "run_id": 1,
+            "event": "pull_request",
+            "superseded": 0
+          }
+        ],
+        "kinds": [],
+        "gate": {
+          "gated": false,
+          "reason": "no gate label, governing path, release head or repo rule holds it"
+        },
+        "merge_method": "merge",
+        "agent_merge": {
+          "ok": true,
+          "why": "every gate a machine can read has passed (§ 12.1, § 12.3)"
+        },
+        "next": {
+          "who": "agent",
+          "action": "merge it (§ 12.2: merge commit, live recheck)",
+          "why": "every gate a machine can read has passed (§ 12.1, § 12.3)",
+          "act": "merge"
+        },
+        "read": true,
+        "label": {
+          "state": "not-needed"
+        },
+        "comment": {
+          "state": "none"
+        },
+        "flags": [
+          "no-comment"
+        ],
+        "readiness": {
+          "verdict": "ready",
+          "left": 0,
+          "merge": "agent",
+          "items": [
+            {
+              "key": "ci",
+              "state": "done",
+              "text": "1 check(s) pass on the head commit"
+            },
+            {
+              "key": "base",
+              "state": "done",
+              "text": "merges into its base without a conflict"
+            },
+            {
+              "key": "state",
+              "state": "done",
+              "text": "marked ready for review"
+            },
+            {
+              "key": "gate",
+              "state": "done",
+              "text": "no review gate holds it (§ 12.3)"
+            },
+            {
+              "key": "review",
+              "state": "note",
+              "text": "no review is recorded on it"
+            }
+          ]
+        },
+        "group": "agent-merge",
+        "applies": [
+          "comment",
+          "needs-amr",
+          "ask",
+          "close",
+          "merge"
+        ]
+      }
+    },
+    {
+      "name": "a current comment",
+      "fn": "row",
+      "args": {
+        "rec": {
+          "id": "PR_1",
+          "repo": "o/app",
+          "number": 7,
+          "title": "docs: fix a typo",
+          "author": "bamr87",
+          "bot": false,
+          "labels": [],
+          "created_at": "2026-11-10T00:00:00Z",
+          "updated_at": "2026-11-14T00:00:00Z",
+          "draft": true,
+          "head": "docs/typo",
+          "base": "main",
+          "enrich": {
+            "checks": "SUCCESS",
+            "mergeable": "MERGEABLE",
+            "merge_state": "CLEAN"
+          }
+        },
+        "detail": {
+          "read": true,
+          "head_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "mergeable": "MERGEABLE",
+          "merge_state": "CLEAN",
+          "review": null,
+          "repo": {
+            "merge_commit": true,
+            "squash": true,
+            "rebase": false,
+            "private": false,
+            "default_branch": "main"
+          },
+          "files": [
+            {
+              "path": "docs/guide.md",
+              "change": "MODIFIED"
+            }
+          ],
+          "files_total": 1,
+          "contexts": [
+            {
+              "__typename": "CheckRun",
+              "name": "verify",
+              "status": "COMPLETED",
+              "conclusion": "SUCCESS",
+              "completedAt": "2026-11-14T01:00:00Z",
+              "startedAt": "2026-11-14T01:00:00Z",
+              "checkSuite": {
+                "workflowRun": {
+                  "databaseId": 1,
+                  "event": "pull_request",
+                  "workflow": {
+                    "name": "Verify"
+                  }
+                }
+              }
+            }
+          ],
+          "triage": {
+            "body": "**Next action:** Amr merges it.\n`gh pr ready 7 --repo o/app && gh pr merge 7 --repo o/app --merge`\n<!-- fleet:pr-triage -->",
+            "updated_at": "2026-11-14T02:00:00Z"
+          },
+          "head_at": "2026-11-13T00:00:00Z"
+        },
+        "batch_heads": [],
+        "index_kinds": []
+      },
+      "out": {
+        "key": "o/app#7",
+        "repo": "o/app",
+        "number": 7,
+        "title": "docs: fix a typo",
+        "author": "bamr87",
+        "bot": false,
+        "draft": true,
+        "private": false,
+        "labels": [],
+        "created_at": "2026-11-10T00:00:00Z",
+        "updated_at": "2026-11-14T00:00:00Z",
+        "age_days": 5,
+        "idle_days": 1,
+        "head": "docs/typo",
+        "base": "main",
+        "head_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "mergeable": "MERGEABLE",
+        "merge_state": "CLEAN",
+        "files": 1,
+        "checks": {
+          "state": "green",
+          "rollup": "SUCCESS",
+          "total": 1,
+          "superseded": 0,
+          "failing": [],
+          "cancelled": [],
+          "pending": [],
+          "action_required": [],
+          "green": 1,
+          "skipped": 0,
+          "false_red": false
+        },
+        "check_runs": [
+          {
+            "name": "verify",
+            "workflow": "Verify",
+            "kind": "check",
+            "status": "COMPLETED",
+            "conclusion": "SUCCESS",
+            "state": "green",
+            "at": "2026-11-14T01:00:00Z",
+            "run_id": 1,
+            "event": "pull_request",
+            "superseded": 0
+          }
+        ],
+        "kinds": [
+          "draft"
+        ],
+        "gate": {
+          "gated": false,
+          "reason": "no gate label, governing path, release head or repo rule holds it"
+        },
+        "merge_method": "merge",
+        "agent_merge": {
+          "ok": false,
+          "why": "it is a draft"
+        },
+        "next": {
+          "who": "agent",
+          "action": "mark it ready for review",
+          "why": "a draft whose checks pass and whose description leaves nothing open",
+          "act": "ready",
+          "command": "gh pr ready 7 --repo o/app"
+        },
+        "triage": {
+          "next_action": "Amr merges it.",
+          "commands": [
+            "gh pr ready 7 --repo o/app && gh pr merge 7 --repo o/app --merge"
+          ],
+          "who_hint": "amr",
+          "updated_at": "2026-11-14T02:00:00Z"
+        },
+        "read": true,
+        "label": {
+          "state": "not-needed"
+        },
+        "comment": {
+          "state": "current"
+        },
+        "flags": [],
+        "readiness": {
+          "verdict": "not-ready",
+          "left": 1,
+          "merge": "agent",
+          "items": [
+            {
+              "key": "ci",
+              "state": "done",
+              "text": "1 check(s) pass on the head commit"
+            },
+            {
+              "key": "base",
+              "state": "done",
+              "text": "merges into its base without a conflict"
+            },
+            {
+              "key": "state",
+              "state": "todo",
+              "text": "still a draft: mark it ready when the work is complete",
+              "who": "author",
+              "act": "ready"
+            },
+            {
+              "key": "gate",
+              "state": "done",
+              "text": "no review gate holds it (§ 12.3)"
+            },
+            {
+              "key": "review",
+              "state": "note",
+              "text": "no review is recorded on it"
+            }
+          ]
+        },
+        "group": "mark-ready",
+        "applies": [
+          "ready",
+          "comment",
+          "needs-amr",
+          "ask",
+          "close"
+        ]
+      }
+    },
+    {
+      "name": "a stale comment",
+      "fn": "row",
+      "args": {
+        "rec": {
+          "id": "PR_1",
+          "repo": "o/app",
+          "number": 7,
+          "title": "docs: fix a typo",
+          "author": "bamr87",
+          "bot": false,
+          "labels": [],
+          "created_at": "2026-11-10T00:00:00Z",
+          "updated_at": "2026-11-14T00:00:00Z",
+          "draft": false,
+          "head": "docs/typo",
+          "base": "main",
+          "enrich": {
+            "checks": "SUCCESS",
+            "mergeable": "MERGEABLE",
+            "merge_state": "CLEAN"
+          }
+        },
+        "detail": {
+          "read": true,
+          "head_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "mergeable": "CONFLICTING",
+          "merge_state": "CLEAN",
+          "review": null,
+          "repo": {
+            "merge_commit": true,
+            "squash": true,
+            "rebase": false,
+            "private": false,
+            "default_branch": "main"
+          },
+          "files": [
+            {
+              "path": "docs/guide.md",
+              "change": "MODIFIED"
+            }
+          ],
+          "files_total": 1,
+          "contexts": [
+            {
+              "__typename": "CheckRun",
+              "name": "verify",
+              "status": "COMPLETED",
+              "conclusion": "SUCCESS",
+              "completedAt": "2026-11-14T01:00:00Z",
+              "startedAt": "2026-11-14T01:00:00Z",
+              "checkSuite": {
+                "workflowRun": {
+                  "databaseId": 1,
+                  "event": "pull_request",
+                  "workflow": {
+                    "name": "Verify"
+                  }
+                }
+              }
+            }
+          ],
+          "triage": {
+            "body": "**Next action:** Amr merges it.\n`gh pr ready 7 --repo o/app && gh pr merge 7 --repo o/app --merge`\n<!-- fleet:pr-triage -->",
+            "updated_at": "2026-11-14T02:00:00Z"
+          },
+          "head_at": "2026-11-15T00:00:00Z"
+        },
+        "batch_heads": [],
+        "index_kinds": []
+      },
+      "out": {
+        "key": "o/app#7",
+        "repo": "o/app",
+        "number": 7,
+        "title": "docs: fix a typo",
+        "author": "bamr87",
+        "bot": false,
+        "draft": false,
+        "private": false,
+        "labels": [],
+        "created_at": "2026-11-10T00:00:00Z",
+        "updated_at": "2026-11-14T00:00:00Z",
+        "age_days": 5,
+        "idle_days": 1,
+        "head": "docs/typo",
+        "base": "main",
+        "head_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "mergeable": "CONFLICTING",
+        "merge_state": "CLEAN",
+        "files": 1,
+        "checks": {
+          "state": "green",
+          "rollup": "SUCCESS",
+          "total": 1,
+          "superseded": 0,
+          "failing": [],
+          "cancelled": [],
+          "pending": [],
+          "action_required": [],
+          "green": 1,
+          "skipped": 0,
+          "false_red": false
+        },
+        "check_runs": [
+          {
+            "name": "verify",
+            "workflow": "Verify",
+            "kind": "check",
+            "status": "COMPLETED",
+            "conclusion": "SUCCESS",
+            "state": "green",
+            "at": "2026-11-14T01:00:00Z",
+            "run_id": 1,
+            "event": "pull_request",
+            "superseded": 0
+          }
+        ],
+        "kinds": [],
+        "gate": {
+          "gated": false,
+          "reason": "no gate label, governing path, release head or repo rule holds it"
+        },
+        "merge_method": "merge",
+        "agent_merge": {
+          "ok": false,
+          "why": "conflicts with its base"
+        },
+        "next": {
+          "who": "loop",
+          "action": "resolve the conflict (JEV)",
+          "why": "conflicts with its base (§ 12.7)",
+          "command": "tools/dash conflicts resolve --pr o/app#7"
+        },
+        "triage": {
+          "next_action": "Amr merges it.",
+          "commands": [
+            "gh pr ready 7 --repo o/app && gh pr merge 7 --repo o/app --merge"
+          ],
+          "who_hint": "amr",
+          "updated_at": "2026-11-14T02:00:00Z"
+        },
+        "read": true,
+        "label": {
+          "state": "not-needed"
+        },
+        "comment": {
+          "state": "stale",
+          "why": [
+            "commits were pushed after it was written",
+            "it says mark it ready; it is ready",
+            "it says merge; the pull request conflicts with its base"
+          ]
+        },
+        "flags": [
+          "stale-comment"
+        ],
+        "readiness": {
+          "verdict": "not-ready",
+          "left": 1,
+          "merge": "agent",
+          "items": [
+            {
+              "key": "ci",
+              "state": "done",
+              "text": "1 check(s) pass on the head commit"
+            },
+            {
+              "key": "base",
+              "state": "todo",
+              "text": "conflicts with its base branch",
+              "who": "loop",
+              "act": "update-branch"
+            },
+            {
+              "key": "state",
+              "state": "done",
+              "text": "marked ready for review"
+            },
+            {
+              "key": "gate",
+              "state": "done",
+              "text": "no review gate holds it (§ 12.3)"
+            },
+            {
+              "key": "review",
+              "state": "note",
+              "text": "no review is recorded on it"
+            }
+          ]
+        },
+        "group": "conflicts",
+        "applies": [
+          "comment",
+          "needs-amr",
+          "ask",
+          "close"
+        ]
+      }
+    },
+    {
+      "name": "a comment that says fix what passes",
+      "fn": "row",
+      "args": {
+        "rec": {
+          "id": "PR_1",
+          "repo": "o/app",
+          "number": 7,
+          "title": "docs: fix a typo",
+          "author": "bamr87",
+          "bot": false,
+          "labels": [],
+          "created_at": "2026-11-10T00:00:00Z",
+          "updated_at": "2026-11-14T00:00:00Z",
+          "draft": false,
+          "head": "docs/typo",
+          "base": "main",
+          "enrich": {
+            "checks": "SUCCESS",
+            "mergeable": "MERGEABLE",
+            "merge_state": "CLEAN"
+          }
+        },
+        "detail": {
+          "read": true,
+          "head_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "mergeable": "MERGEABLE",
+          "merge_state": "CLEAN",
+          "review": null,
+          "repo": {
+            "merge_commit": true,
+            "squash": true,
+            "rebase": false,
+            "private": false,
+            "default_branch": "main"
+          },
+          "files": [
+            {
+              "path": "docs/guide.md",
+              "change": "MODIFIED"
+            }
+          ],
+          "files_total": 1,
+          "contexts": [
+            {
+              "__typename": "CheckRun",
+              "name": "verify",
+              "status": "COMPLETED",
+              "conclusion": "SUCCESS",
+              "completedAt": "2026-11-14T01:00:00Z",
+              "startedAt": "2026-11-14T01:00:00Z",
+              "checkSuite": {
+                "workflowRun": {
+                  "databaseId": 1,
+                  "event": "pull_request",
+                  "workflow": {
+                    "name": "Verify"
+                  }
+                }
+              }
+            }
+          ],
+          "triage": {
+            "body": "**Next action:** An agent fixes the failing checks.\n<!-- fleet:pr-triage -->",
+            "updated_at": "2026-11-14T02:00:00Z"
+          }
+        },
+        "batch_heads": [],
+        "index_kinds": []
+      },
+      "out": {
+        "key": "o/app#7",
+        "repo": "o/app",
+        "number": 7,
+        "title": "docs: fix a typo",
+        "author": "bamr87",
+        "bot": false,
+        "draft": false,
+        "private": false,
+        "labels": [],
+        "created_at": "2026-11-10T00:00:00Z",
+        "updated_at": "2026-11-14T00:00:00Z",
+        "age_days": 5,
+        "idle_days": 1,
+        "head": "docs/typo",
+        "base": "main",
+        "head_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "mergeable": "MERGEABLE",
+        "merge_state": "CLEAN",
+        "files": 1,
+        "checks": {
+          "state": "green",
+          "rollup": "SUCCESS",
+          "total": 1,
+          "superseded": 0,
+          "failing": [],
+          "cancelled": [],
+          "pending": [],
+          "action_required": [],
+          "green": 1,
+          "skipped": 0,
+          "false_red": false
+        },
+        "check_runs": [
+          {
+            "name": "verify",
+            "workflow": "Verify",
+            "kind": "check",
+            "status": "COMPLETED",
+            "conclusion": "SUCCESS",
+            "state": "green",
+            "at": "2026-11-14T01:00:00Z",
+            "run_id": 1,
+            "event": "pull_request",
+            "superseded": 0
+          }
+        ],
+        "kinds": [],
+        "gate": {
+          "gated": false,
+          "reason": "no gate label, governing path, release head or repo rule holds it"
+        },
+        "merge_method": "merge",
+        "agent_merge": {
+          "ok": true,
+          "why": "every gate a machine can read has passed (§ 12.1, § 12.3)"
+        },
+        "next": {
+          "who": "agent",
+          "action": "merge it (§ 12.2: merge commit, live recheck)",
+          "why": "every gate a machine can read has passed (§ 12.1, § 12.3)",
+          "act": "merge"
+        },
+        "triage": {
+          "next_action": "An agent fixes the failing checks.",
+          "who_hint": "agent",
+          "updated_at": "2026-11-14T02:00:00Z"
+        },
+        "read": true,
+        "label": {
+          "state": "not-needed"
+        },
+        "comment": {
+          "state": "stale",
+          "why": [
+            "it says fix failing checks; they pass"
+          ]
+        },
+        "flags": [
+          "stale-comment"
+        ],
+        "readiness": {
+          "verdict": "ready",
+          "left": 0,
+          "merge": "agent",
+          "items": [
+            {
+              "key": "ci",
+              "state": "done",
+              "text": "1 check(s) pass on the head commit"
+            },
+            {
+              "key": "base",
+              "state": "done",
+              "text": "merges into its base without a conflict"
+            },
+            {
+              "key": "state",
+              "state": "done",
+              "text": "marked ready for review"
+            },
+            {
+              "key": "gate",
+              "state": "done",
+              "text": "no review gate holds it (§ 12.3)"
+            },
+            {
+              "key": "review",
+              "state": "note",
+              "text": "no review is recorded on it"
+            }
+          ]
+        },
+        "group": "agent-merge",
+        "applies": [
+          "comment",
+          "needs-amr",
+          "ask",
+          "close",
+          "merge"
+        ]
+      }
+    },
+    {
+      "name": "open tasks while green",
+      "fn": "row",
+      "args": {
+        "rec": {
+          "id": "PR_1",
+          "repo": "o/app",
+          "number": 7,
+          "title": "docs: fix a typo",
+          "author": "bamr87",
+          "bot": false,
+          "labels": [],
+          "created_at": "2026-11-10T00:00:00Z",
+          "updated_at": "2026-11-14T00:00:00Z",
+          "draft": false,
+          "head": "docs/typo",
+          "base": "main",
+          "enrich": {
+            "checks": "SUCCESS",
+            "mergeable": "MERGEABLE",
+            "merge_state": "CLEAN"
+          }
+        },
+        "detail": {
+          "read": true,
+          "head_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "mergeable": "MERGEABLE",
+          "merge_state": "CLEAN",
+          "review": null,
+          "repo": {
+            "merge_commit": true,
+            "squash": true,
+            "rebase": false,
+            "private": false,
+            "default_branch": "main"
+          },
+          "files": [
+            {
+              "path": "docs/guide.md",
+              "change": "MODIFIED"
+            }
+          ],
+          "files_total": 1,
+          "contexts": [
+            {
+              "__typename": "CheckRun",
+              "name": "verify",
+              "status": "COMPLETED",
+              "conclusion": "SUCCESS",
+              "completedAt": "2026-11-14T01:00:00Z",
+              "startedAt": "2026-11-14T01:00:00Z",
+              "checkSuite": {
+                "workflowRun": {
+                  "databaseId": 1,
+                  "event": "pull_request",
+                  "workflow": {
+                    "name": "Verify"
+                  }
+                }
+              }
+            }
+          ],
+          "tasks": {
+            "total": 6,
+            "done": 2,
+            "open": 2,
+            "options": 2,
+            "items": [
+              "CI is green: tests, lint and build",
+              "Backlog of record is updated"
+            ],
+            "ci_open": true,
+            "ci_items": 1
+          }
+        },
+        "batch_heads": [],
+        "index_kinds": []
+      },
+      "out": {
+        "key": "o/app#7",
+        "repo": "o/app",
+        "number": 7,
+        "title": "docs: fix a typo",
+        "author": "bamr87",
+        "bot": false,
+        "draft": false,
+        "private": false,
+        "labels": [],
+        "created_at": "2026-11-10T00:00:00Z",
+        "updated_at": "2026-11-14T00:00:00Z",
+        "age_days": 5,
+        "idle_days": 1,
+        "head": "docs/typo",
+        "base": "main",
+        "head_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "mergeable": "MERGEABLE",
+        "merge_state": "CLEAN",
+        "files": 1,
+        "checks": {
+          "state": "green",
+          "rollup": "SUCCESS",
+          "total": 1,
+          "superseded": 0,
+          "failing": [],
+          "cancelled": [],
+          "pending": [],
+          "action_required": [],
+          "green": 1,
+          "skipped": 0,
+          "false_red": false
+        },
+        "check_runs": [
+          {
+            "name": "verify",
+            "workflow": "Verify",
+            "kind": "check",
+            "status": "COMPLETED",
+            "conclusion": "SUCCESS",
+            "state": "green",
+            "at": "2026-11-14T01:00:00Z",
+            "run_id": 1,
+            "event": "pull_request",
+            "superseded": 0
+          }
+        ],
+        "kinds": [],
+        "gate": {
+          "gated": false,
+          "reason": "no gate label, governing path, release head or repo rule holds it"
+        },
+        "merge_method": "merge",
+        "agent_merge": {
+          "ok": true,
+          "why": "every gate a machine can read has passed (§ 12.1, § 12.3)"
+        },
+        "next": {
+          "who": "author",
+          "action": "tick or remove the unticked tasks in the description",
+          "why": "1 unticked task(s) in the description: Backlog of record is updated"
+        },
+        "read": true,
+        "tasks": {
+          "total": 6,
+          "done": 2,
+          "open": 2,
+          "options": 2,
+          "items": [
+            "CI is green: tests, lint and build",
+            "Backlog of record is updated"
+          ],
+          "ci_open": true,
+          "ci_items": 1
+        },
+        "label": {
+          "state": "not-needed"
+        },
+        "comment": {
+          "state": "none"
+        },
+        "flags": [
+          "no-comment",
+          "open-tasks",
+          "tasks-contradict"
+        ],
+        "readiness": {
+          "verdict": "not-ready",
+          "left": 1,
+          "merge": "agent",
+          "items": [
+            {
+              "key": "ci",
+              "state": "done",
+              "text": "1 check(s) pass on the head commit"
+            },
+            {
+              "key": "base",
+              "state": "done",
+              "text": "merges into its base without a conflict"
+            },
+            {
+              "key": "state",
+              "state": "done",
+              "text": "marked ready for review"
+            },
+            {
+              "key": "gate",
+              "state": "done",
+              "text": "no review gate holds it (§ 12.3)"
+            },
+            {
+              "key": "tasks",
+              "state": "todo",
+              "text": "1 unticked task(s) in the description: Backlog of record is updated",
+              "who": "author"
+            },
+            {
+              "key": "review",
+              "state": "note",
+              "text": "no review is recorded on it"
+            }
+          ]
+        },
+        "group": "author",
+        "applies": [
+          "comment",
+          "needs-amr",
+          "ask",
+          "close",
+          "merge"
+        ]
+      }
+    },
+    {
+      "name": "open tasks while red",
+      "fn": "row",
+      "args": {
+        "rec": {
+          "id": "PR_1",
+          "repo": "o/app",
+          "number": 7,
+          "title": "docs: fix a typo",
+          "author": "bamr87",
+          "bot": false,
+          "labels": [],
+          "created_at": "2026-11-10T00:00:00Z",
+          "updated_at": "2026-11-14T00:00:00Z",
+          "draft": false,
+          "head": "docs/typo",
+          "base": "main",
+          "enrich": {
+            "checks": "SUCCESS",
+            "mergeable": "MERGEABLE",
+            "merge_state": "CLEAN"
+          }
+        },
+        "detail": {
+          "read": true,
+          "head_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "mergeable": "MERGEABLE",
+          "merge_state": "CLEAN",
+          "review": null,
+          "repo": {
+            "merge_commit": true,
+            "squash": true,
+            "rebase": false,
+            "private": false,
+            "default_branch": "main"
+          },
+          "files": [
+            {
+              "path": "docs/guide.md",
+              "change": "MODIFIED"
+            }
+          ],
+          "files_total": 1,
+          "contexts": [
+            {
+              "__typename": "CheckRun",
+              "name": "verify",
+              "status": "COMPLETED",
+              "conclusion": "FAILURE",
+              "completedAt": "2026-11-14T01:00:00Z",
+              "startedAt": "2026-11-14T01:00:00Z",
+              "checkSuite": {
+                "workflowRun": {
+                  "databaseId": 1,
+                  "event": "pull_request",
+                  "workflow": {
+                    "name": "Verify"
+                  }
+                }
+              }
+            }
+          ],
+          "tasks": {
+            "total": 6,
+            "done": 2,
+            "open": 2,
+            "options": 2,
+            "items": [
+              "CI is green: tests, lint and build",
+              "Backlog of record is updated"
+            ],
+            "ci_open": true,
+            "ci_items": 1
+          }
+        },
+        "batch_heads": [],
+        "index_kinds": []
+      },
+      "out": {
+        "key": "o/app#7",
+        "repo": "o/app",
+        "number": 7,
+        "title": "docs: fix a typo",
+        "author": "bamr87",
+        "bot": false,
+        "draft": false,
+        "private": false,
+        "labels": [],
+        "created_at": "2026-11-10T00:00:00Z",
+        "updated_at": "2026-11-14T00:00:00Z",
+        "age_days": 5,
+        "idle_days": 1,
+        "head": "docs/typo",
+        "base": "main",
+        "head_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "mergeable": "MERGEABLE",
+        "merge_state": "CLEAN",
+        "files": 1,
+        "checks": {
+          "state": "failing",
+          "rollup": "SUCCESS",
+          "total": 1,
+          "superseded": 0,
+          "failing": [
+            "verify"
+          ],
+          "cancelled": [],
+          "pending": [],
+          "action_required": [],
+          "green": 0,
+          "skipped": 0,
+          "false_red": false
+        },
+        "check_runs": [
+          {
+            "name": "verify",
+            "workflow": "Verify",
+            "kind": "check",
+            "status": "COMPLETED",
+            "conclusion": "FAILURE",
+            "state": "failing",
+            "at": "2026-11-14T01:00:00Z",
+            "run_id": 1,
+            "event": "pull_request",
+            "superseded": 0
+          }
+        ],
+        "kinds": [],
+        "gate": {
+          "gated": false,
+          "reason": "no gate label, governing path, release head or repo rule holds it"
+        },
+        "merge_method": "merge",
+        "agent_merge": {
+          "ok": false,
+          "why": "verify concluded FAILURE"
+        },
+        "next": {
+          "who": "agent",
+          "action": "fix the failing checks",
+          "why": "failing: verify",
+          "act": "agent"
+        },
+        "read": true,
+        "tasks": {
+          "total": 6,
+          "done": 2,
+          "open": 2,
+          "options": 2,
+          "items": [
+            "CI is green: tests, lint and build",
+            "Backlog of record is updated"
+          ],
+          "ci_open": true,
+          "ci_items": 1
+        },
+        "label": {
+          "state": "not-needed"
+        },
+        "comment": {
+          "state": "none"
+        },
+        "flags": [
+          "no-comment",
+          "open-tasks"
+        ],
+        "readiness": {
+          "verdict": "not-ready",
+          "left": 2,
+          "merge": "agent",
+          "items": [
+            {
+              "key": "ci",
+              "state": "todo",
+              "text": "failing: verify",
+              "who": "agent",
+              "act": "agent"
+            },
+            {
+              "key": "base",
+              "state": "done",
+              "text": "merges into its base without a conflict"
+            },
+            {
+              "key": "state",
+              "state": "done",
+              "text": "marked ready for review"
+            },
+            {
+              "key": "gate",
+              "state": "done",
+              "text": "no review gate holds it (§ 12.3)"
+            },
+            {
+              "key": "tasks",
+              "state": "todo",
+              "text": "2 unticked task(s) in the description: CI is green: tests, lint and build; Backlog of record is updated",
+              "who": "author"
+            },
+            {
+              "key": "review",
+              "state": "note",
+              "text": "no review is recorded on it"
+            }
+          ]
+        },
+        "group": "fix-checks",
+        "applies": [
+          "update-branch",
+          "rerun",
+          "comment",
+          "needs-amr",
+          "ask",
+          "agent",
+          "close"
+        ]
+      }
+    },
+    {
+      "name": "an open question waits before anything else",
+      "fn": "row",
+      "args": {
+        "rec": {
+          "id": "PR_1",
+          "repo": "o/app",
+          "number": 7,
+          "title": "docs: fix a typo",
+          "author": "bamr87",
+          "bot": false,
+          "labels": [],
+          "created_at": "2026-11-10T00:00:00Z",
+          "updated_at": "2026-11-14T00:00:00Z",
+          "draft": false,
+          "head": "docs/typo",
+          "base": "main",
+          "enrich": {
+            "checks": "SUCCESS",
+            "mergeable": "MERGEABLE",
+            "merge_state": "CLEAN"
+          }
+        },
+        "detail": {
+          "read": true,
+          "head_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "mergeable": "MERGEABLE",
+          "merge_state": "CLEAN",
+          "review": null,
+          "repo": {
+            "merge_commit": true,
+            "squash": true,
+            "rebase": false,
+            "private": false,
+            "default_branch": "main"
+          },
+          "files": [
+            {
+              "path": "docs/guide.md",
+              "change": "MODIFIED"
+            }
+          ],
+          "files_total": 1,
+          "contexts": [
+            {
+              "__typename": "CheckRun",
+              "name": "verify",
+              "status": "COMPLETED",
+              "conclusion": "FAILURE",
+              "completedAt": "2026-11-14T01:00:00Z",
+              "startedAt": "2026-11-14T01:00:00Z",
+              "checkSuite": {
+                "workflowRun": {
+                  "databaseId": 1,
+                  "event": "pull_request",
+                  "workflow": {
+                    "name": "Verify"
+                  }
+                }
+              }
+            }
+          ],
+          "decisions": [
+            {
+              "id": "ship-the-importer-behind-a-flag",
+              "question": "Ship the importer behind a flag, or on for everyone?",
+              "options": [
+                {
+                  "key": "A",
+                  "text": "Behind a flag",
+                  "chosen": false
+                },
+                {
+                  "key": "B",
+                  "text": "On for everyone",
+                  "chosen": false
+                }
+              ],
+              "suggested": "A",
+              "suggested_why": "the importer has no rollback yet",
+              "context": "Two repos call it today.\nBoth pin v1.",
+              "asked_by": "claude-code",
+              "asked_at": "2026-11-15",
+              "open": true
+            }
+          ]
+        },
+        "batch_heads": [],
+        "index_kinds": []
+      },
+      "out": {
+        "key": "o/app#7",
+        "repo": "o/app",
+        "number": 7,
+        "title": "docs: fix a typo",
+        "author": "bamr87",
+        "bot": false,
+        "draft": false,
+        "private": false,
+        "labels": [],
+        "created_at": "2026-11-10T00:00:00Z",
+        "updated_at": "2026-11-14T00:00:00Z",
+        "age_days": 5,
+        "idle_days": 1,
+        "head": "docs/typo",
+        "base": "main",
+        "head_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "mergeable": "MERGEABLE",
+        "merge_state": "CLEAN",
+        "files": 1,
+        "checks": {
+          "state": "failing",
+          "rollup": "SUCCESS",
+          "total": 1,
+          "superseded": 0,
+          "failing": [
+            "verify"
+          ],
+          "cancelled": [],
+          "pending": [],
+          "action_required": [],
+          "green": 0,
+          "skipped": 0,
+          "false_red": false
+        },
+        "check_runs": [
+          {
+            "name": "verify",
+            "workflow": "Verify",
+            "kind": "check",
+            "status": "COMPLETED",
+            "conclusion": "FAILURE",
+            "state": "failing",
+            "at": "2026-11-14T01:00:00Z",
+            "run_id": 1,
+            "event": "pull_request",
+            "superseded": 0
+          }
+        ],
+        "kinds": [],
+        "gate": {
+          "gated": false,
+          "reason": "no gate label, governing path, release head or repo rule holds it"
+        },
+        "merge_method": "merge",
+        "agent_merge": {
+          "ok": false,
+          "why": "verify concluded FAILURE"
+        },
+        "next": {
+          "who": "amr",
+          "action": "answer: Ship the importer behind a flag, or on for everyone?",
+          "why": "asked by claude-code; the pull request waits on the answer",
+          "act": "decide"
+        },
+        "read": true,
+        "decisions": [
+          {
+            "id": "ship-the-importer-behind-a-flag",
+            "question": "Ship the importer behind a flag, or on for everyone?",
+            "options": [
+              {
+                "key": "A",
+                "text": "Behind a flag",
+                "chosen": false
+              },
+              {
+                "key": "B",
+                "text": "On for everyone",
+                "chosen": false
+              }
+            ],
+            "suggested": "A",
+            "suggested_why": "the importer has no rollback yet",
+            "context": "Two repos call it today.\nBoth pin v1.",
+            "asked_by": "claude-code",
+            "asked_at": "2026-11-15",
+            "open": true
+          }
+        ],
+        "label": {
+          "state": "not-needed"
+        },
+        "comment": {
+          "state": "none"
+        },
+        "flags": [
+          "no-comment"
+        ],
+        "readiness": {
+          "verdict": "not-ready",
+          "left": 2,
+          "merge": "agent",
+          "items": [
+            {
+              "key": "ci",
+              "state": "todo",
+              "text": "failing: verify",
+              "who": "agent",
+              "act": "agent"
+            },
+            {
+              "key": "base",
+              "state": "done",
+              "text": "merges into its base without a conflict"
+            },
+            {
+              "key": "state",
+              "state": "done",
+              "text": "marked ready for review"
+            },
+            {
+              "key": "gate",
+              "state": "done",
+              "text": "no review gate holds it (§ 12.3)"
+            },
+            {
+              "key": "review",
+              "state": "note",
+              "text": "no review is recorded on it"
+            },
+            {
+              "key": "decision",
+              "state": "todo",
+              "text": "a question waits for the maintainer's answer: Ship the importer behind a flag, or on for everyone?",
+              "who": "amr",
+              "act": "decide"
+            }
+          ]
+        },
+        "group": "questions",
+        "applies": [
+          "update-branch",
+          "rerun",
+          "comment",
+          "needs-amr",
+          "ask",
+          "decide",
+          "agent",
+          "close"
+        ]
+      }
+    },
+    {
+      "name": "an answered question stops nothing",
+      "fn": "row",
+      "args": {
+        "rec": {
+          "id": "PR_1",
+          "repo": "o/app",
+          "number": 7,
+          "title": "docs: fix a typo",
+          "author": "bamr87",
+          "bot": false,
+          "labels": [],
+          "created_at": "2026-11-10T00:00:00Z",
+          "updated_at": "2026-11-14T00:00:00Z",
+          "draft": false,
+          "head": "docs/typo",
+          "base": "main",
+          "enrich": {
+            "checks": "SUCCESS",
+            "mergeable": "MERGEABLE",
+            "merge_state": "CLEAN"
+          }
+        },
+        "detail": {
+          "read": true,
+          "head_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "mergeable": "MERGEABLE",
+          "merge_state": "CLEAN",
+          "review": null,
+          "repo": {
+            "merge_commit": true,
+            "squash": true,
+            "rebase": false,
+            "private": false,
+            "default_branch": "main"
+          },
+          "files": [
+            {
+              "path": "docs/guide.md",
+              "change": "MODIFIED"
+            }
+          ],
+          "files_total": 1,
+          "contexts": [
+            {
+              "__typename": "CheckRun",
+              "name": "verify",
+              "status": "COMPLETED",
+              "conclusion": "SUCCESS",
+              "completedAt": "2026-11-14T01:00:00Z",
+              "startedAt": "2026-11-14T01:00:00Z",
+              "checkSuite": {
+                "workflowRun": {
+                  "databaseId": 1,
+                  "event": "pull_request",
+                  "workflow": {
+                    "name": "Verify"
+                  }
+                }
+              }
+            }
+          ],
+          "decisions": [
+            {
+              "id": "ship-the-importer-behind-a-flag",
+              "question": "Ship the importer behind a flag, or on for everyone?",
+              "options": [
+                {
+                  "key": "A",
+                  "text": "Behind a flag",
+                  "chosen": true
+                },
+                {
+                  "key": "B",
+                  "text": "On for everyone",
+                  "chosen": false
+                }
+              ],
+              "suggested": "A",
+              "suggested_why": "the importer has no rollback yet",
+              "context": "Two repos call it today.\nBoth pin v1.",
+              "asked_by": "claude-code",
+              "asked_at": "2026-11-15",
+              "decided": {
+                "choice": "A",
+                "by": "the maintainer",
+                "at": "2026-11-16"
+              },
+              "open": false
+            }
+          ]
+        },
+        "batch_heads": [],
+        "index_kinds": []
+      },
+      "out": {
+        "key": "o/app#7",
+        "repo": "o/app",
+        "number": 7,
+        "title": "docs: fix a typo",
+        "author": "bamr87",
+        "bot": false,
+        "draft": false,
+        "private": false,
+        "labels": [],
+        "created_at": "2026-11-10T00:00:00Z",
+        "updated_at": "2026-11-14T00:00:00Z",
+        "age_days": 5,
+        "idle_days": 1,
+        "head": "docs/typo",
+        "base": "main",
+        "head_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "mergeable": "MERGEABLE",
+        "merge_state": "CLEAN",
+        "files": 1,
+        "checks": {
+          "state": "green",
+          "rollup": "SUCCESS",
+          "total": 1,
+          "superseded": 0,
+          "failing": [],
+          "cancelled": [],
+          "pending": [],
+          "action_required": [],
+          "green": 1,
+          "skipped": 0,
+          "false_red": false
+        },
+        "check_runs": [
+          {
+            "name": "verify",
+            "workflow": "Verify",
+            "kind": "check",
+            "status": "COMPLETED",
+            "conclusion": "SUCCESS",
+            "state": "green",
+            "at": "2026-11-14T01:00:00Z",
+            "run_id": 1,
+            "event": "pull_request",
+            "superseded": 0
+          }
+        ],
+        "kinds": [],
+        "gate": {
+          "gated": false,
+          "reason": "no gate label, governing path, release head or repo rule holds it"
+        },
+        "merge_method": "merge",
+        "agent_merge": {
+          "ok": true,
+          "why": "every gate a machine can read has passed (§ 12.1, § 12.3)"
+        },
+        "next": {
+          "who": "agent",
+          "action": "merge it (§ 12.2: merge commit, live recheck)",
+          "why": "every gate a machine can read has passed (§ 12.1, § 12.3)",
+          "act": "merge"
+        },
+        "read": true,
+        "decisions": [
+          {
+            "id": "ship-the-importer-behind-a-flag",
+            "question": "Ship the importer behind a flag, or on for everyone?",
+            "options": [
+              {
+                "key": "A",
+                "text": "Behind a flag",
+                "chosen": true
+              },
+              {
+                "key": "B",
+                "text": "On for everyone",
+                "chosen": false
+              }
+            ],
+            "suggested": "A",
+            "suggested_why": "the importer has no rollback yet",
+            "context": "Two repos call it today.\nBoth pin v1.",
+            "asked_by": "claude-code",
+            "asked_at": "2026-11-15",
+            "decided": {
+              "choice": "A",
+              "by": "the maintainer",
+              "at": "2026-11-16"
+            },
+            "open": false
+          }
+        ],
+        "label": {
+          "state": "not-needed"
+        },
+        "comment": {
+          "state": "none"
+        },
+        "flags": [
+          "no-comment"
+        ],
+        "readiness": {
+          "verdict": "ready",
+          "left": 0,
+          "merge": "agent",
+          "items": [
+            {
+              "key": "ci",
+              "state": "done",
+              "text": "1 check(s) pass on the head commit"
+            },
+            {
+              "key": "base",
+              "state": "done",
+              "text": "merges into its base without a conflict"
+            },
+            {
+              "key": "state",
+              "state": "done",
+              "text": "marked ready for review"
+            },
+            {
+              "key": "gate",
+              "state": "done",
+              "text": "no review gate holds it (§ 12.3)"
+            },
+            {
+              "key": "review",
+              "state": "note",
+              "text": "no review is recorded on it"
+            },
+            {
+              "key": "decision",
+              "state": "done",
+              "text": "answered A: Ship the importer behind a flag, or on for everyone?"
+            }
+          ]
+        },
+        "group": "agent-merge",
+        "applies": [
+          "comment",
+          "needs-amr",
+          "ask",
+          "close",
+          "merge"
+        ]
+      }
+    },
+    {
+      "name": "two open questions",
+      "fn": "row",
+      "args": {
+        "rec": {
+          "id": "PR_1",
+          "repo": "o/app",
+          "number": 7,
+          "title": "docs: fix a typo",
+          "author": "bamr87",
+          "bot": false,
+          "labels": [],
+          "created_at": "2026-11-10T00:00:00Z",
+          "updated_at": "2026-11-14T00:00:00Z",
+          "draft": false,
+          "head": "docs/typo",
+          "base": "main",
+          "enrich": {
+            "checks": "SUCCESS",
+            "mergeable": "MERGEABLE",
+            "merge_state": "CLEAN"
+          }
+        },
+        "detail": {
+          "read": true,
+          "head_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "mergeable": "MERGEABLE",
+          "merge_state": "CLEAN",
+          "review": null,
+          "repo": {
+            "merge_commit": true,
+            "squash": true,
+            "rebase": false,
+            "private": false,
+            "default_branch": "main"
+          },
+          "files": [
+            {
+              "path": "docs/guide.md",
+              "change": "MODIFIED"
+            }
+          ],
+          "files_total": 1,
+          "contexts": [
+            {
+              "__typename": "CheckRun",
+              "name": "verify",
+              "status": "COMPLETED",
+              "conclusion": "SUCCESS",
+              "completedAt": "2026-11-14T01:00:00Z",
+              "startedAt": "2026-11-14T01:00:00Z",
+              "checkSuite": {
+                "workflowRun": {
+                  "databaseId": 1,
+                  "event": "pull_request",
+                  "workflow": {
+                    "name": "Verify"
+                  }
+                }
+              }
+            }
+          ],
+          "decisions": [
+            {
+              "id": "ship-the-importer-behind-a-flag",
+              "question": "Ship the importer behind a flag, or on for everyone?",
+              "options": [
+                {
+                  "key": "A",
+                  "text": "Behind a flag",
+                  "chosen": false
+                },
+                {
+                  "key": "B",
+                  "text": "On for everyone",
+                  "chosen": false
+                }
+              ],
+              "suggested": "A",
+              "suggested_why": "the importer has no rollback yet",
+              "context": "Two repos call it today.\nBoth pin v1.",
+              "asked_by": "claude-code",
+              "asked_at": "2026-11-15",
+              "open": true
+            },
+            {
+              "id": "second",
+              "question": "Another?",
+              "options": [
+                {
+                  "key": "A",
+                  "text": "Behind a flag",
+                  "chosen": false
+                },
+                {
+                  "key": "B",
+                  "text": "On for everyone",
+                  "chosen": false
+                }
+              ],
+              "suggested": "A",
+              "suggested_why": "the importer has no rollback yet",
+              "context": "Two repos call it today.\nBoth pin v1.",
+              "asked_by": "claude-code",
+              "asked_at": "2026-11-15",
+              "open": true
+            }
+          ]
+        },
+        "batch_heads": [],
+        "index_kinds": []
+      },
+      "out": {
+        "key": "o/app#7",
+        "repo": "o/app",
+        "number": 7,
+        "title": "docs: fix a typo",
+        "author": "bamr87",
+        "bot": false,
+        "draft": false,
+        "private": false,
+        "labels": [],
+        "created_at": "2026-11-10T00:00:00Z",
+        "updated_at": "2026-11-14T00:00:00Z",
+        "age_days": 5,
+        "idle_days": 1,
+        "head": "docs/typo",
+        "base": "main",
+        "head_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "mergeable": "MERGEABLE",
+        "merge_state": "CLEAN",
+        "files": 1,
+        "checks": {
+          "state": "green",
+          "rollup": "SUCCESS",
+          "total": 1,
+          "superseded": 0,
+          "failing": [],
+          "cancelled": [],
+          "pending": [],
+          "action_required": [],
+          "green": 1,
+          "skipped": 0,
+          "false_red": false
+        },
+        "check_runs": [
+          {
+            "name": "verify",
+            "workflow": "Verify",
+            "kind": "check",
+            "status": "COMPLETED",
+            "conclusion": "SUCCESS",
+            "state": "green",
+            "at": "2026-11-14T01:00:00Z",
+            "run_id": 1,
+            "event": "pull_request",
+            "superseded": 0
+          }
+        ],
+        "kinds": [],
+        "gate": {
+          "gated": false,
+          "reason": "no gate label, governing path, release head or repo rule holds it"
+        },
+        "merge_method": "merge",
+        "agent_merge": {
+          "ok": true,
+          "why": "every gate a machine can read has passed (§ 12.1, § 12.3)"
+        },
+        "next": {
+          "who": "amr",
+          "action": "answer: Ship the importer behind a flag, or on for everyone? (and 1 more)",
+          "why": "asked by claude-code; the pull request waits on the answer",
+          "act": "decide"
+        },
+        "read": true,
+        "decisions": [
+          {
+            "id": "ship-the-importer-behind-a-flag",
+            "question": "Ship the importer behind a flag, or on for everyone?",
+            "options": [
+              {
+                "key": "A",
+                "text": "Behind a flag",
+                "chosen": false
+              },
+              {
+                "key": "B",
+                "text": "On for everyone",
+                "chosen": false
+              }
+            ],
+            "suggested": "A",
+            "suggested_why": "the importer has no rollback yet",
+            "context": "Two repos call it today.\nBoth pin v1.",
+            "asked_by": "claude-code",
+            "asked_at": "2026-11-15",
+            "open": true
+          },
+          {
+            "id": "second",
+            "question": "Another?",
+            "options": [
+              {
+                "key": "A",
+                "text": "Behind a flag",
+                "chosen": false
+              },
+              {
+                "key": "B",
+                "text": "On for everyone",
+                "chosen": false
+              }
+            ],
+            "suggested": "A",
+            "suggested_why": "the importer has no rollback yet",
+            "context": "Two repos call it today.\nBoth pin v1.",
+            "asked_by": "claude-code",
+            "asked_at": "2026-11-15",
+            "open": true
+          }
+        ],
+        "label": {
+          "state": "not-needed"
+        },
+        "comment": {
+          "state": "none"
+        },
+        "flags": [
+          "no-comment"
+        ],
+        "readiness": {
+          "verdict": "not-ready",
+          "left": 2,
+          "merge": "agent",
+          "items": [
+            {
+              "key": "ci",
+              "state": "done",
+              "text": "1 check(s) pass on the head commit"
+            },
+            {
+              "key": "base",
+              "state": "done",
+              "text": "merges into its base without a conflict"
+            },
+            {
+              "key": "state",
+              "state": "done",
+              "text": "marked ready for review"
+            },
+            {
+              "key": "gate",
+              "state": "done",
+              "text": "no review gate holds it (§ 12.3)"
+            },
+            {
+              "key": "review",
+              "state": "note",
+              "text": "no review is recorded on it"
+            },
+            {
+              "key": "decision",
+              "state": "todo",
+              "text": "a question waits for the maintainer's answer: Ship the importer behind a flag, or on for everyone?",
+              "who": "amr",
+              "act": "decide"
+            },
+            {
+              "key": "decision",
+              "state": "todo",
+              "text": "a question waits for the maintainer's answer: Another?",
+              "who": "amr",
+              "act": "decide"
+            }
+          ]
+        },
+        "group": "questions",
+        "applies": [
+          "comment",
+          "needs-amr",
+          "ask",
+          "decide",
+          "close",
+          "merge"
+        ]
+      }
+    },
+    {
+      "name": "an unfinished draft: [WIP] fix the fixture tests",
+      "fn": "row",
+      "args": {
+        "rec": {
+          "id": "PR_1",
+          "repo": "o/app",
+          "number": 7,
+          "title": "[WIP] fix the fixture tests",
+          "author": "bamr87",
+          "bot": false,
+          "labels": [],
+          "created_at": "2026-11-10T00:00:00Z",
+          "updated_at": "2026-11-14T00:00:00Z",
+          "draft": true,
+          "head": "docs/typo",
+          "base": "main",
+          "enrich": {
+            "checks": "SUCCESS",
+            "mergeable": "MERGEABLE",
+            "merge_state": "CLEAN"
+          }
+        },
+        "detail": {
+          "read": true,
+          "head_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "mergeable": "MERGEABLE",
+          "merge_state": "CLEAN",
+          "review": null,
+          "repo": {
+            "merge_commit": true,
+            "squash": true,
+            "rebase": false,
+            "private": false,
+            "default_branch": "main"
+          },
+          "files": [
+            {
+              "path": "docs/guide.md",
+              "change": "MODIFIED"
+            }
+          ],
+          "files_total": 1,
+          "contexts": [
+            {
+              "__typename": "CheckRun",
+              "name": "verify",
+              "status": "COMPLETED",
+              "conclusion": "SUCCESS",
+              "completedAt": "2026-11-14T01:00:00Z",
+              "startedAt": "2026-11-14T01:00:00Z",
+              "checkSuite": {
+                "workflowRun": {
+                  "databaseId": 1,
+                  "event": "pull_request",
+                  "workflow": {
+                    "name": "Verify"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "batch_heads": [],
+        "index_kinds": []
+      },
+      "out": {
+        "key": "o/app#7",
+        "repo": "o/app",
+        "number": 7,
+        "title": "[WIP] fix the fixture tests",
+        "author": "bamr87",
+        "bot": false,
+        "draft": true,
+        "private": false,
+        "labels": [],
+        "created_at": "2026-11-10T00:00:00Z",
+        "updated_at": "2026-11-14T00:00:00Z",
+        "age_days": 5,
+        "idle_days": 1,
+        "head": "docs/typo",
+        "base": "main",
+        "head_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "mergeable": "MERGEABLE",
+        "merge_state": "CLEAN",
+        "files": 1,
+        "checks": {
+          "state": "green",
+          "rollup": "SUCCESS",
+          "total": 1,
+          "superseded": 0,
+          "failing": [],
+          "cancelled": [],
+          "pending": [],
+          "action_required": [],
+          "green": 1,
+          "skipped": 0,
+          "false_red": false
+        },
+        "check_runs": [
+          {
+            "name": "verify",
+            "workflow": "Verify",
+            "kind": "check",
+            "status": "COMPLETED",
+            "conclusion": "SUCCESS",
+            "state": "green",
+            "at": "2026-11-14T01:00:00Z",
+            "run_id": 1,
+            "event": "pull_request",
+            "superseded": 0
+          }
+        ],
+        "kinds": [
+          "draft"
+        ],
+        "gate": {
+          "gated": false,
+          "reason": "no gate label, governing path, release head or repo rule holds it"
+        },
+        "merge_method": "merge",
+        "agent_merge": {
+          "ok": false,
+          "why": "it is a draft"
+        },
+        "next": {
+          "who": "author",
+          "action": "finish the draft, then mark it ready",
+          "why": "a green draft that is not finished: its title says so"
+        },
+        "read": true,
+        "label": {
+          "state": "not-needed"
+        },
+        "comment": {
+          "state": "none"
+        },
+        "flags": [
+          "no-comment"
+        ],
+        "readiness": {
+          "verdict": "not-ready",
+          "left": 1,
+          "merge": "agent",
+          "items": [
+            {
+              "key": "ci",
+              "state": "done",
+              "text": "1 check(s) pass on the head commit"
+            },
+            {
+              "key": "base",
+              "state": "done",
+              "text": "merges into its base without a conflict"
+            },
+            {
+              "key": "state",
+              "state": "todo",
+              "text": "still a draft: mark it ready when the work is complete",
+              "who": "author",
+              "act": "ready"
+            },
+            {
+              "key": "gate",
+              "state": "done",
+              "text": "no review gate holds it (§ 12.3)"
+            },
+            {
+              "key": "review",
+              "state": "note",
+              "text": "no review is recorded on it"
+            }
+          ]
+        },
+        "group": "author",
+        "applies": [
+          "ready",
+          "comment",
+          "needs-amr",
+          "ask",
+          "close"
+        ]
+      }
+    },
+    {
+      "name": "an unfinished draft: feat: sandbox check (draft, step 1)",
+      "fn": "row",
+      "args": {
+        "rec": {
+          "id": "PR_1",
+          "repo": "o/app",
+          "number": 7,
+          "title": "feat: sandbox check (draft, step 1)",
+          "author": "bamr87",
+          "bot": false,
+          "labels": [],
+          "created_at": "2026-11-10T00:00:00Z",
+          "updated_at": "2026-11-14T00:00:00Z",
+          "draft": true,
+          "head": "docs/typo",
+          "base": "main",
+          "enrich": {
+            "checks": "SUCCESS",
+            "mergeable": "MERGEABLE",
+            "merge_state": "CLEAN"
+          }
+        },
+        "detail": {
+          "read": true,
+          "head_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "mergeable": "MERGEABLE",
+          "merge_state": "CLEAN",
+          "review": null,
+          "repo": {
+            "merge_commit": true,
+            "squash": true,
+            "rebase": false,
+            "private": false,
+            "default_branch": "main"
+          },
+          "files": [
+            {
+              "path": "docs/guide.md",
+              "change": "MODIFIED"
+            }
+          ],
+          "files_total": 1,
+          "contexts": [
+            {
+              "__typename": "CheckRun",
+              "name": "verify",
+              "status": "COMPLETED",
+              "conclusion": "SUCCESS",
+              "completedAt": "2026-11-14T01:00:00Z",
+              "startedAt": "2026-11-14T01:00:00Z",
+              "checkSuite": {
+                "workflowRun": {
+                  "databaseId": 1,
+                  "event": "pull_request",
+                  "workflow": {
+                    "name": "Verify"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "batch_heads": [],
+        "index_kinds": []
+      },
+      "out": {
+        "key": "o/app#7",
+        "repo": "o/app",
+        "number": 7,
+        "title": "feat: sandbox check (draft, step 1)",
+        "author": "bamr87",
+        "bot": false,
+        "draft": true,
+        "private": false,
+        "labels": [],
+        "created_at": "2026-11-10T00:00:00Z",
+        "updated_at": "2026-11-14T00:00:00Z",
+        "age_days": 5,
+        "idle_days": 1,
+        "head": "docs/typo",
+        "base": "main",
+        "head_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "mergeable": "MERGEABLE",
+        "merge_state": "CLEAN",
+        "files": 1,
+        "checks": {
+          "state": "green",
+          "rollup": "SUCCESS",
+          "total": 1,
+          "superseded": 0,
+          "failing": [],
+          "cancelled": [],
+          "pending": [],
+          "action_required": [],
+          "green": 1,
+          "skipped": 0,
+          "false_red": false
+        },
+        "check_runs": [
+          {
+            "name": "verify",
+            "workflow": "Verify",
+            "kind": "check",
+            "status": "COMPLETED",
+            "conclusion": "SUCCESS",
+            "state": "green",
+            "at": "2026-11-14T01:00:00Z",
+            "run_id": 1,
+            "event": "pull_request",
+            "superseded": 0
+          }
+        ],
+        "kinds": [
+          "draft"
+        ],
+        "gate": {
+          "gated": false,
+          "reason": "no gate label, governing path, release head or repo rule holds it"
+        },
+        "merge_method": "merge",
+        "agent_merge": {
+          "ok": false,
+          "why": "it is a draft"
+        },
+        "next": {
+          "who": "author",
+          "action": "finish the draft, then mark it ready",
+          "why": "a green draft that is not finished: its title says so"
+        },
+        "read": true,
+        "label": {
+          "state": "not-needed"
+        },
+        "comment": {
+          "state": "none"
+        },
+        "flags": [
+          "no-comment"
+        ],
+        "readiness": {
+          "verdict": "not-ready",
+          "left": 1,
+          "merge": "agent",
+          "items": [
+            {
+              "key": "ci",
+              "state": "done",
+              "text": "1 check(s) pass on the head commit"
+            },
+            {
+              "key": "base",
+              "state": "done",
+              "text": "merges into its base without a conflict"
+            },
+            {
+              "key": "state",
+              "state": "todo",
+              "text": "still a draft: mark it ready when the work is complete",
+              "who": "author",
+              "act": "ready"
+            },
+            {
+              "key": "gate",
+              "state": "done",
+              "text": "no review gate holds it (§ 12.3)"
+            },
+            {
+              "key": "review",
+              "state": "note",
+              "text": "no review is recorded on it"
+            }
+          ]
+        },
+        "group": "author",
+        "applies": [
+          "ready",
+          "comment",
+          "needs-amr",
+          "ask",
+          "close"
+        ]
+      }
+    },
+    {
+      "name": "a draft with unticked tasks",
+      "fn": "row",
+      "args": {
+        "rec": {
+          "id": "PR_1",
+          "repo": "o/app",
+          "number": 7,
+          "title": "docs: fix a typo",
+          "author": "bamr87",
+          "bot": false,
+          "labels": [],
+          "created_at": "2026-11-10T00:00:00Z",
+          "updated_at": "2026-11-14T00:00:00Z",
+          "draft": true,
+          "head": "docs/typo",
+          "base": "main",
+          "enrich": {
+            "checks": "SUCCESS",
+            "mergeable": "MERGEABLE",
+            "merge_state": "CLEAN"
+          }
+        },
+        "detail": {
+          "read": true,
+          "head_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "mergeable": "MERGEABLE",
+          "merge_state": "CLEAN",
+          "review": null,
+          "repo": {
+            "merge_commit": true,
+            "squash": true,
+            "rebase": false,
+            "private": false,
+            "default_branch": "main"
+          },
+          "files": [
+            {
+              "path": "docs/guide.md",
+              "change": "MODIFIED"
+            }
+          ],
+          "files_total": 1,
+          "contexts": [
+            {
+              "__typename": "CheckRun",
+              "name": "verify",
+              "status": "COMPLETED",
+              "conclusion": "SUCCESS",
+              "completedAt": "2026-11-14T01:00:00Z",
+              "startedAt": "2026-11-14T01:00:00Z",
+              "checkSuite": {
+                "workflowRun": {
+                  "databaseId": 1,
+                  "event": "pull_request",
+                  "workflow": {
+                    "name": "Verify"
+                  }
+                }
+              }
+            }
+          ],
+          "tasks": {
+            "total": 3,
+            "done": 1,
+            "open": 2,
+            "options": 0,
+            "items": [
+              "a",
+              "b"
+            ]
+          }
+        },
+        "batch_heads": [],
+        "index_kinds": []
+      },
+      "out": {
+        "key": "o/app#7",
+        "repo": "o/app",
+        "number": 7,
+        "title": "docs: fix a typo",
+        "author": "bamr87",
+        "bot": false,
+        "draft": true,
+        "private": false,
+        "labels": [],
+        "created_at": "2026-11-10T00:00:00Z",
+        "updated_at": "2026-11-14T00:00:00Z",
+        "age_days": 5,
+        "idle_days": 1,
+        "head": "docs/typo",
+        "base": "main",
+        "head_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "mergeable": "MERGEABLE",
+        "merge_state": "CLEAN",
+        "files": 1,
+        "checks": {
+          "state": "green",
+          "rollup": "SUCCESS",
+          "total": 1,
+          "superseded": 0,
+          "failing": [],
+          "cancelled": [],
+          "pending": [],
+          "action_required": [],
+          "green": 1,
+          "skipped": 0,
+          "false_red": false
+        },
+        "check_runs": [
+          {
+            "name": "verify",
+            "workflow": "Verify",
+            "kind": "check",
+            "status": "COMPLETED",
+            "conclusion": "SUCCESS",
+            "state": "green",
+            "at": "2026-11-14T01:00:00Z",
+            "run_id": 1,
+            "event": "pull_request",
+            "superseded": 0
+          }
+        ],
+        "kinds": [
+          "draft"
+        ],
+        "gate": {
+          "gated": false,
+          "reason": "no gate label, governing path, release head or repo rule holds it"
+        },
+        "merge_method": "merge",
+        "agent_merge": {
+          "ok": false,
+          "why": "it is a draft"
+        },
+        "next": {
+          "who": "author",
+          "action": "finish the draft, then mark it ready",
+          "why": "a green draft that is not finished: 2 task(s) in its description are unticked"
+        },
+        "read": true,
+        "tasks": {
+          "total": 3,
+          "done": 1,
+          "open": 2,
+          "options": 0,
+          "items": [
+            "a",
+            "b"
+          ]
+        },
+        "label": {
+          "state": "not-needed"
+        },
+        "comment": {
+          "state": "none"
+        },
+        "flags": [
+          "no-comment",
+          "open-tasks"
+        ],
+        "readiness": {
+          "verdict": "not-ready",
+          "left": 2,
+          "merge": "agent",
+          "items": [
+            {
+              "key": "ci",
+              "state": "done",
+              "text": "1 check(s) pass on the head commit"
+            },
+            {
+              "key": "base",
+              "state": "done",
+              "text": "merges into its base without a conflict"
+            },
+            {
+              "key": "state",
+              "state": "todo",
+              "text": "still a draft: mark it ready when the work is complete",
+              "who": "author",
+              "act": "ready"
+            },
+            {
+              "key": "gate",
+              "state": "done",
+              "text": "no review gate holds it (§ 12.3)"
+            },
+            {
+              "key": "tasks",
+              "state": "todo",
+              "text": "2 unticked task(s) in the description: a; b",
+              "who": "author"
+            },
+            {
+              "key": "review",
+              "state": "note",
+              "text": "no review is recorded on it"
+            }
+          ]
+        },
+        "group": "author",
+        "applies": [
+          "ready",
+          "comment",
+          "needs-amr",
+          "ask",
+          "close"
+        ]
+      }
+    }
+  ]
+}

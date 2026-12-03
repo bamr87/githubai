@@ -1,0 +1,1425 @@
+{
+  "nodes": {
+    "PR_kwDEMOacmeweb0041": {
+      "__typename": "PullRequest",
+      "id": "PR_kwDEMOacmeweb0041",
+      "number": 41,
+      "title": "feat(checkout): saved payment methods",
+      "url": "https://github.example/acme/web/pull/41",
+      "state": "OPEN",
+      "createdAt": "2026-11-27T10:00:00Z",
+      "updatedAt": "2026-11-30T15:02:00Z",
+      "isDraft": false,
+      "isCrossRepository": false,
+      "baseRefName": "main",
+      "headRefName": "feat/saved-payments",
+      "headRefOid": "7a186bdcaed78105cb96bfc070ff62ee75afaa0f",
+      "author": {
+        "login": "ada-acme",
+        "__typename": "User"
+      },
+      "labels": {
+        "nodes": [
+          {
+            "name": "enhancement"
+          }
+        ]
+      },
+      "repository": {
+        "nameWithOwner": "acme/web",
+        "isPrivate": false,
+        "isArchived": false,
+        "mergeCommitAllowed": false,
+        "squashMergeAllowed": true,
+        "rebaseMergeAllowed": false,
+        "defaultBranchRef": {
+          "name": "main"
+        },
+        "gateLabel": null
+      },
+      "mergeable": "MERGEABLE",
+      "mergeStateStatus": "CLEAN",
+      "reviewDecision": "APPROVED",
+      "body": "Adds saved payment methods to checkout.\n\n- [x] API client\n- [x] UI and tests\n- [x] Changelog entry",
+      "autoMergeRequest": null,
+      "files": {
+        "totalCount": 4,
+        "nodes": [
+          {
+            "path": "CHANGELOG.md",
+            "changeType": "MODIFIED"
+          },
+          {
+            "path": "src/checkout/SavedMethods.test.tsx",
+            "changeType": "ADDED"
+          },
+          {
+            "path": "src/checkout/SavedMethods.tsx",
+            "changeType": "ADDED"
+          },
+          {
+            "path": "src/checkout/api.ts",
+            "changeType": "MODIFIED"
+          }
+        ]
+      },
+      "reviewThreads": {
+        "totalCount": 2,
+        "nodes": [
+          {
+            "isResolved": true
+          },
+          {
+            "isResolved": true
+          }
+        ]
+      },
+      "comments": {
+        "nodes": [
+          {
+            "databaseId": 7001001,
+            "url": "https://github.example/acme/web/pull/41#issuecomment-7001001",
+            "updatedAt": "2026-11-28T09:12:00Z",
+            "author": {
+              "login": "lin-acme"
+            },
+            "body": "Tried it with a test card: saving, picking and removing a method all work."
+          },
+          {
+            "databaseId": 7001002,
+            "url": "https://github.example/acme/web/pull/41#issuecomment-7001002",
+            "updatedAt": "2026-11-30T15:02:00Z",
+            "author": {
+              "login": "ada-acme"
+            },
+            "body": "The red check is the run the force-push cancelled; the re-run is green."
+          }
+        ]
+      },
+      "commits": {
+        "nodes": [
+          {
+            "commit": {
+              "oid": "7a186bdcaed78105cb96bfc070ff62ee75afaa0f",
+              "committedDate": "2026-11-30T15:00:00Z",
+              "statusCheckRollup": {
+                "state": "FAILURE",
+                "contexts": {
+                  "totalCount": 6,
+                  "pageInfo": {
+                    "hasNextPage": false,
+                    "endCursor": null
+                  },
+                  "nodes": [
+                    {
+                      "__typename": "CheckRun",
+                      "name": "build",
+                      "status": "COMPLETED",
+                      "conclusion": "CANCELLED",
+                      "startedAt": "2026-11-30T14:02:08Z",
+                      "completedAt": "2026-11-30T14:03:37Z",
+                      "detailsUrl": "https://github.example/acme/web/actions/runs/90005/job/900051",
+                      "checkSuite": {
+                        "workflowRun": {
+                          "databaseId": 90005,
+                          "event": "pull_request",
+                          "workflow": {
+                            "name": "CI"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "__typename": "CheckRun",
+                      "name": "test",
+                      "status": "COMPLETED",
+                      "conclusion": "CANCELLED",
+                      "startedAt": "2026-11-30T14:02:11Z",
+                      "completedAt": "2026-11-30T14:03:39Z",
+                      "detailsUrl": "https://github.example/acme/web/actions/runs/90005/job/900052",
+                      "checkSuite": {
+                        "workflowRun": {
+                          "databaseId": 90005,
+                          "event": "pull_request",
+                          "workflow": {
+                            "name": "CI"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "__typename": "CheckRun",
+                      "name": "Analyze (javascript-typescript)",
+                      "status": "COMPLETED",
+                      "conclusion": "SUCCESS",
+                      "startedAt": "2026-11-30T14:02:13Z",
+                      "completedAt": "2026-11-30T14:06:13Z",
+                      "detailsUrl": "https://github.example/acme/web/actions/runs/90006/job/900061",
+                      "checkSuite": {
+                        "workflowRun": {
+                          "databaseId": 90006,
+                          "event": "pull_request",
+                          "workflow": {
+                            "name": "CodeQL"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "__typename": "CheckRun",
+                      "name": "build",
+                      "status": "COMPLETED",
+                      "conclusion": "SUCCESS",
+                      "startedAt": "2026-11-30T14:05:38Z",
+                      "completedAt": "2026-11-30T14:08:33Z",
+                      "detailsUrl": "https://github.example/acme/web/actions/runs/90007/job/900071",
+                      "checkSuite": {
+                        "workflowRun": {
+                          "databaseId": 90007,
+                          "event": "pull_request",
+                          "workflow": {
+                            "name": "CI"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "__typename": "CheckRun",
+                      "name": "test",
+                      "status": "COMPLETED",
+                      "conclusion": "SUCCESS",
+                      "startedAt": "2026-11-30T14:05:41Z",
+                      "completedAt": "2026-11-30T14:10:46Z",
+                      "detailsUrl": "https://github.example/acme/web/actions/runs/90007/job/900072",
+                      "checkSuite": {
+                        "workflowRun": {
+                          "databaseId": 90007,
+                          "event": "pull_request",
+                          "workflow": {
+                            "name": "CI"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "__typename": "CheckRun",
+                      "name": "lint",
+                      "status": "COMPLETED",
+                      "conclusion": "SUCCESS",
+                      "startedAt": "2026-11-30T14:05:44Z",
+                      "completedAt": "2026-11-30T14:06:43Z",
+                      "detailsUrl": "https://github.example/acme/web/actions/runs/90007/job/900073",
+                      "checkSuite": {
+                        "workflowRun": {
+                          "databaseId": 90007,
+                          "event": "pull_request",
+                          "workflow": {
+                            "name": "CI"
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    "PR_kwDEMOacmeweb0043": {
+      "__typename": "PullRequest",
+      "id": "PR_kwDEMOacmeweb0043",
+      "number": 43,
+      "title": "fix(nav): keyboard focus ring on the mobile menu",
+      "url": "https://github.example/acme/web/pull/43",
+      "state": "OPEN",
+      "createdAt": "2026-11-24T09:30:00Z",
+      "updatedAt": "2026-12-01T16:30:00Z",
+      "isDraft": true,
+      "isCrossRepository": false,
+      "baseRefName": "main",
+      "headRefName": "fix/mobile-focus-ring",
+      "headRefOid": "eaa9e2187b0807bf9adbd98640ed61c7cff0b22c",
+      "author": {
+        "login": "lin-acme",
+        "__typename": "User"
+      },
+      "labels": {
+        "nodes": [
+          {
+            "name": "bug"
+          }
+        ]
+      },
+      "repository": {
+        "nameWithOwner": "acme/web",
+        "isPrivate": false,
+        "isArchived": false,
+        "mergeCommitAllowed": false,
+        "squashMergeAllowed": true,
+        "rebaseMergeAllowed": false,
+        "defaultBranchRef": {
+          "name": "main"
+        },
+        "gateLabel": null
+      },
+      "mergeable": "MERGEABLE",
+      "mergeStateStatus": "DRAFT",
+      "reviewDecision": null,
+      "body": "Fixes the focus ring on the mobile menu.\n\n- [x] Focus styles\n- [ ] Screenshots in light and dark",
+      "autoMergeRequest": null,
+      "files": {
+        "totalCount": 1,
+        "nodes": [
+          {
+            "path": "src/nav/MobileMenu.css",
+            "changeType": "MODIFIED"
+          }
+        ]
+      },
+      "reviewThreads": {
+        "totalCount": 0,
+        "nodes": []
+      },
+      "comments": {
+        "nodes": []
+      },
+      "commits": {
+        "nodes": [
+          {
+            "commit": {
+              "oid": "eaa9e2187b0807bf9adbd98640ed61c7cff0b22c",
+              "committedDate": "2026-12-01T16:28:00Z",
+              "statusCheckRollup": {
+                "state": "PENDING",
+                "contexts": {
+                  "totalCount": 3,
+                  "pageInfo": {
+                    "hasNextPage": false,
+                    "endCursor": null
+                  },
+                  "nodes": [
+                    {
+                      "__typename": "CheckRun",
+                      "name": "build",
+                      "status": "IN_PROGRESS",
+                      "conclusion": null,
+                      "startedAt": "2026-12-01T16:30:08Z",
+                      "completedAt": null,
+                      "detailsUrl": "https://github.example/acme/web/actions/runs/90009/job/900091",
+                      "checkSuite": {
+                        "workflowRun": {
+                          "databaseId": 90009,
+                          "event": "pull_request",
+                          "workflow": {
+                            "name": "CI"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "__typename": "CheckRun",
+                      "name": "test",
+                      "status": "QUEUED",
+                      "conclusion": null,
+                      "startedAt": null,
+                      "completedAt": null,
+                      "detailsUrl": "https://github.example/acme/web/actions/runs/90009/job/900092",
+                      "checkSuite": {
+                        "workflowRun": {
+                          "databaseId": 90009,
+                          "event": "pull_request",
+                          "workflow": {
+                            "name": "CI"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "__typename": "CheckRun",
+                      "name": "lint",
+                      "status": "COMPLETED",
+                      "conclusion": "SUCCESS",
+                      "startedAt": "2026-12-01T16:30:14Z",
+                      "completedAt": "2026-12-01T16:31:09Z",
+                      "detailsUrl": "https://github.example/acme/web/actions/runs/90009/job/900093",
+                      "checkSuite": {
+                        "workflowRun": {
+                          "databaseId": 90009,
+                          "event": "pull_request",
+                          "workflow": {
+                            "name": "CI"
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    "PR_kwDEMOacmeweb0044": {
+      "__typename": "PullRequest",
+      "id": "PR_kwDEMOacmeweb0044",
+      "number": 44,
+      "title": "build(deps): bump vite from 8.3.0 to 8.4.1",
+      "url": "https://github.example/acme/web/pull/44",
+      "state": "OPEN",
+      "createdAt": "2026-11-29T06:10:00Z",
+      "updatedAt": "2026-11-29T06:20:00Z",
+      "isDraft": false,
+      "isCrossRepository": false,
+      "baseRefName": "main",
+      "headRefName": "dependabot/npm_and_yarn/vite-8.4.1",
+      "headRefOid": "bfcfc626d34352652444a039b3161d1dee2449da",
+      "author": {
+        "login": "dependabot",
+        "__typename": "Bot"
+      },
+      "labels": {
+        "nodes": [
+          {
+            "name": "dependencies"
+          },
+          {
+            "name": "javascript"
+          }
+        ]
+      },
+      "repository": {
+        "nameWithOwner": "acme/web",
+        "isPrivate": false,
+        "isArchived": false,
+        "mergeCommitAllowed": false,
+        "squashMergeAllowed": true,
+        "rebaseMergeAllowed": false,
+        "defaultBranchRef": {
+          "name": "main"
+        },
+        "gateLabel": null
+      },
+      "mergeable": "MERGEABLE",
+      "mergeStateStatus": "BEHIND",
+      "reviewDecision": null,
+      "body": "Bumps [vite](https://github.example/vitejs/vite) from 8.3.0 to 8.4.1.\n\nDependabot will resolve any conflicts with this PR as long as you don't alter it yourself.",
+      "autoMergeRequest": null,
+      "files": {
+        "totalCount": 2,
+        "nodes": [
+          {
+            "path": "package-lock.json",
+            "changeType": "MODIFIED"
+          },
+          {
+            "path": "package.json",
+            "changeType": "MODIFIED"
+          }
+        ]
+      },
+      "reviewThreads": {
+        "totalCount": 0,
+        "nodes": []
+      },
+      "comments": {
+        "nodes": []
+      },
+      "commits": {
+        "nodes": [
+          {
+            "commit": {
+              "oid": "bfcfc626d34352652444a039b3161d1dee2449da",
+              "committedDate": "2026-11-29T06:18:00Z",
+              "statusCheckRollup": {
+                "state": "SUCCESS",
+                "contexts": {
+                  "totalCount": 3,
+                  "pageInfo": {
+                    "hasNextPage": false,
+                    "endCursor": null
+                  },
+                  "nodes": [
+                    {
+                      "__typename": "CheckRun",
+                      "name": "build",
+                      "status": "COMPLETED",
+                      "conclusion": "SUCCESS",
+                      "startedAt": "2026-11-29T06:12:08Z",
+                      "completedAt": "2026-11-29T06:15:08Z",
+                      "detailsUrl": "https://github.example/acme/web/actions/runs/90004/job/900041",
+                      "checkSuite": {
+                        "workflowRun": {
+                          "databaseId": 90004,
+                          "event": "pull_request",
+                          "workflow": {
+                            "name": "CI"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "__typename": "CheckRun",
+                      "name": "test",
+                      "status": "COMPLETED",
+                      "conclusion": "SUCCESS",
+                      "startedAt": "2026-11-29T06:12:11Z",
+                      "completedAt": "2026-11-29T06:17:31Z",
+                      "detailsUrl": "https://github.example/acme/web/actions/runs/90004/job/900042",
+                      "checkSuite": {
+                        "workflowRun": {
+                          "databaseId": 90004,
+                          "event": "pull_request",
+                          "workflow": {
+                            "name": "CI"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "__typename": "CheckRun",
+                      "name": "lint",
+                      "status": "COMPLETED",
+                      "conclusion": "SUCCESS",
+                      "startedAt": "2026-11-29T06:12:14Z",
+                      "completedAt": "2026-11-29T06:13:15Z",
+                      "detailsUrl": "https://github.example/acme/web/actions/runs/90004/job/900043",
+                      "checkSuite": {
+                        "workflowRun": {
+                          "databaseId": 90004,
+                          "event": "pull_request",
+                          "workflow": {
+                            "name": "CI"
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    "PR_kwDEMOacmeweb0045": {
+      "__typename": "PullRequest",
+      "id": "PR_kwDEMOacmeweb0045",
+      "number": 45,
+      "title": "chore(main): release 2.4.0",
+      "url": "https://github.example/acme/web/pull/45",
+      "state": "OPEN",
+      "createdAt": "2026-11-28T15:30:00Z",
+      "updatedAt": "2026-11-28T15:36:00Z",
+      "isDraft": false,
+      "isCrossRepository": false,
+      "baseRefName": "main",
+      "headRefName": "release-please--branches--main",
+      "headRefOid": "fcf85ec1b0309b8616d58eb77abc64e0a1a508c2",
+      "author": {
+        "login": "github-actions",
+        "__typename": "Bot"
+      },
+      "labels": {
+        "nodes": [
+          {
+            "name": "autorelease: pending"
+          }
+        ]
+      },
+      "repository": {
+        "nameWithOwner": "acme/web",
+        "isPrivate": false,
+        "isArchived": false,
+        "mergeCommitAllowed": false,
+        "squashMergeAllowed": true,
+        "rebaseMergeAllowed": false,
+        "defaultBranchRef": {
+          "name": "main"
+        },
+        "gateLabel": null
+      },
+      "mergeable": "MERGEABLE",
+      "mergeStateStatus": "CLEAN",
+      "reviewDecision": null,
+      "body": ":robot: I have created a release *beep* *boop*\n---\n\n## 2.4.0 (2026-11-28)\n\n### Features\n\n* **cart:** round totals per line\n\n---\nThis PR was generated with Release Please.",
+      "autoMergeRequest": null,
+      "files": {
+        "totalCount": 3,
+        "nodes": [
+          {
+            "path": ".release-please-manifest.json",
+            "changeType": "MODIFIED"
+          },
+          {
+            "path": "CHANGELOG.md",
+            "changeType": "MODIFIED"
+          },
+          {
+            "path": "package.json",
+            "changeType": "MODIFIED"
+          }
+        ]
+      },
+      "reviewThreads": {
+        "totalCount": 0,
+        "nodes": []
+      },
+      "comments": {
+        "nodes": []
+      },
+      "commits": {
+        "nodes": [
+          {
+            "commit": {
+              "oid": "fcf85ec1b0309b8616d58eb77abc64e0a1a508c2",
+              "committedDate": "2026-11-28T15:34:00Z",
+              "statusCheckRollup": {
+                "state": "SUCCESS",
+                "contexts": {
+                  "totalCount": 3,
+                  "pageInfo": {
+                    "hasNextPage": false,
+                    "endCursor": null
+                  },
+                  "nodes": [
+                    {
+                      "__typename": "CheckRun",
+                      "name": "build",
+                      "status": "COMPLETED",
+                      "conclusion": "SUCCESS",
+                      "startedAt": "2026-11-28T15:31:08Z",
+                      "completedAt": "2026-11-28T15:33:53Z",
+                      "detailsUrl": "https://github.example/acme/web/actions/runs/90003/job/900031",
+                      "checkSuite": {
+                        "workflowRun": {
+                          "databaseId": 90003,
+                          "event": "pull_request",
+                          "workflow": {
+                            "name": "CI"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "__typename": "CheckRun",
+                      "name": "test",
+                      "status": "COMPLETED",
+                      "conclusion": "SUCCESS",
+                      "startedAt": "2026-11-28T15:31:11Z",
+                      "completedAt": "2026-11-28T15:36:11Z",
+                      "detailsUrl": "https://github.example/acme/web/actions/runs/90003/job/900032",
+                      "checkSuite": {
+                        "workflowRun": {
+                          "databaseId": 90003,
+                          "event": "pull_request",
+                          "workflow": {
+                            "name": "CI"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "__typename": "CheckRun",
+                      "name": "lint",
+                      "status": "COMPLETED",
+                      "conclusion": "SUCCESS",
+                      "startedAt": "2026-11-28T15:31:14Z",
+                      "completedAt": "2026-11-28T15:32:12Z",
+                      "detailsUrl": "https://github.example/acme/web/actions/runs/90003/job/900033",
+                      "checkSuite": {
+                        "workflowRun": {
+                          "databaseId": 90003,
+                          "event": "pull_request",
+                          "workflow": {
+                            "name": "CI"
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    "PR_kwDEMOacmeweb0046": {
+      "__typename": "PullRequest",
+      "id": "PR_kwDEMOacmeweb0046",
+      "number": 46,
+      "title": "ci: cache Playwright browsers between runs",
+      "url": "https://github.example/acme/web/pull/46",
+      "state": "OPEN",
+      "createdAt": "2026-12-01T09:05:00Z",
+      "updatedAt": "2026-12-01T11:20:00Z",
+      "isDraft": false,
+      "isCrossRepository": false,
+      "baseRefName": "main",
+      "headRefName": "ci/playwright-cache",
+      "headRefOid": "8c192b294209f00466779d3fb1b9e11f65b5913d",
+      "author": {
+        "login": "sam-acme",
+        "__typename": "User"
+      },
+      "labels": {
+        "nodes": [
+          {
+            "name": "ci"
+          }
+        ]
+      },
+      "repository": {
+        "nameWithOwner": "acme/web",
+        "isPrivate": false,
+        "isArchived": false,
+        "mergeCommitAllowed": false,
+        "squashMergeAllowed": true,
+        "rebaseMergeAllowed": false,
+        "defaultBranchRef": {
+          "name": "main"
+        },
+        "gateLabel": null
+      },
+      "mergeable": "MERGEABLE",
+      "mergeStateStatus": "BLOCKED",
+      "reviewDecision": "REVIEW_REQUIRED",
+      "body": "Caches Playwright's browsers between CI runs, keyed by the lockfile.",
+      "autoMergeRequest": null,
+      "files": {
+        "totalCount": 2,
+        "nodes": [
+          {
+            "path": ".github/workflows/ci.yml",
+            "changeType": "MODIFIED"
+          },
+          {
+            "path": "playwright.config.ts",
+            "changeType": "MODIFIED"
+          }
+        ]
+      },
+      "reviewThreads": {
+        "totalCount": 1,
+        "nodes": [
+          {
+            "isResolved": false
+          }
+        ]
+      },
+      "comments": {
+        "nodes": [
+          {
+            "databaseId": 7001003,
+            "url": "https://github.example/acme/web/pull/46#issuecomment-7001003",
+            "updatedAt": "2026-12-01T11:20:00Z",
+            "author": {
+              "login": "sam-acme"
+            },
+            "body": "The cache key includes the lockfile hash, so a dependency bump refreshes the browsers."
+          }
+        ]
+      },
+      "commits": {
+        "nodes": [
+          {
+            "commit": {
+              "oid": "8c192b294209f00466779d3fb1b9e11f65b5913d",
+              "committedDate": "2026-12-01T11:18:00Z",
+              "statusCheckRollup": {
+                "state": "FAILURE",
+                "contexts": {
+                  "totalCount": 3,
+                  "pageInfo": {
+                    "hasNextPage": false,
+                    "endCursor": null
+                  },
+                  "nodes": [
+                    {
+                      "__typename": "CheckRun",
+                      "name": "build",
+                      "status": "COMPLETED",
+                      "conclusion": "SUCCESS",
+                      "startedAt": "2026-12-01T09:10:08Z",
+                      "completedAt": "2026-12-01T09:13:00Z",
+                      "detailsUrl": "https://github.example/acme/web/actions/runs/90008/job/900081",
+                      "checkSuite": {
+                        "workflowRun": {
+                          "databaseId": 90008,
+                          "event": "pull_request",
+                          "workflow": {
+                            "name": "CI"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "__typename": "CheckRun",
+                      "name": "test",
+                      "status": "COMPLETED",
+                      "conclusion": "FAILURE",
+                      "startedAt": "2026-12-01T09:10:11Z",
+                      "completedAt": "2026-12-01T09:13:45Z",
+                      "detailsUrl": "https://github.example/acme/web/actions/runs/90008/job/900082",
+                      "checkSuite": {
+                        "workflowRun": {
+                          "databaseId": 90008,
+                          "event": "pull_request",
+                          "workflow": {
+                            "name": "CI"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "__typename": "CheckRun",
+                      "name": "lint",
+                      "status": "COMPLETED",
+                      "conclusion": "SUCCESS",
+                      "startedAt": "2026-12-01T09:10:14Z",
+                      "completedAt": "2026-12-01T09:11:11Z",
+                      "detailsUrl": "https://github.example/acme/web/actions/runs/90008/job/900083",
+                      "checkSuite": {
+                        "workflowRun": {
+                          "databaseId": 90008,
+                          "event": "pull_request",
+                          "workflow": {
+                            "name": "CI"
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    "PR_kwDEMOacmeapi0112": {
+      "__typename": "PullRequest",
+      "id": "PR_kwDEMOacmeapi0112",
+      "number": 112,
+      "title": "feat(auth): rotate signing keys without downtime",
+      "url": "https://github.example/acme/api/pull/112",
+      "state": "OPEN",
+      "createdAt": "2026-11-25T14:00:00Z",
+      "updatedAt": "2026-11-30T18:05:00Z",
+      "isDraft": false,
+      "isCrossRepository": false,
+      "baseRefName": "main",
+      "headRefName": "feat/key-rotation",
+      "headRefOid": "d1c8ee8162732f74081b6e554dabdb448a9906bc",
+      "author": {
+        "login": "octo-demo",
+        "__typename": "User"
+      },
+      "labels": {
+        "nodes": [
+          {
+            "name": "enhancement"
+          }
+        ]
+      },
+      "repository": {
+        "nameWithOwner": "acme/api",
+        "isPrivate": true,
+        "isArchived": false,
+        "mergeCommitAllowed": true,
+        "squashMergeAllowed": true,
+        "rebaseMergeAllowed": true,
+        "defaultBranchRef": {
+          "name": "main"
+        },
+        "gateLabel": null
+      },
+      "mergeable": "CONFLICTING",
+      "mergeStateStatus": "DIRTY",
+      "reviewDecision": "CHANGES_REQUESTED",
+      "body": "Rotates the JWT signing keys with an overlap window.\n\n- [x] Key store\n- [ ] Migration notes",
+      "autoMergeRequest": null,
+      "files": {
+        "totalCount": 4,
+        "nodes": [
+          {
+            "path": "docs/auth.md",
+            "changeType": "MODIFIED"
+          },
+          {
+            "path": "internal/auth/keys.go",
+            "changeType": "MODIFIED"
+          },
+          {
+            "path": "internal/auth/rotate.go",
+            "changeType": "ADDED"
+          },
+          {
+            "path": "internal/auth/rotate_test.go",
+            "changeType": "ADDED"
+          }
+        ]
+      },
+      "reviewThreads": {
+        "totalCount": 3,
+        "nodes": [
+          {
+            "isResolved": false
+          },
+          {
+            "isResolved": false
+          },
+          {
+            "isResolved": true
+          }
+        ]
+      },
+      "comments": {
+        "nodes": [
+          {
+            "databaseId": 7001004,
+            "url": "https://github.example/acme/api/pull/112#issuecomment-7001004",
+            "updatedAt": "2026-11-30T18:05:00Z",
+            "author": {
+              "login": "ada-acme"
+            },
+            "body": "This needs a rebase on the new config loader before another review."
+          }
+        ]
+      },
+      "commits": {
+        "nodes": [
+          {
+            "commit": {
+              "oid": "d1c8ee8162732f74081b6e554dabdb448a9906bc",
+              "committedDate": "2026-11-30T18:03:00Z",
+              "statusCheckRollup": {
+                "state": "FAILURE",
+                "contexts": {
+                  "totalCount": 2,
+                  "pageInfo": {
+                    "hasNextPage": false,
+                    "endCursor": null
+                  },
+                  "nodes": [
+                    {
+                      "__typename": "CheckRun",
+                      "name": "lint",
+                      "status": "COMPLETED",
+                      "conclusion": "FAILURE",
+                      "startedAt": "2026-11-30T10:15:08Z",
+                      "completedAt": "2026-11-30T10:15:46Z",
+                      "detailsUrl": "https://github.example/acme/api/actions/runs/91003/job/910031",
+                      "checkSuite": {
+                        "workflowRun": {
+                          "databaseId": 91003,
+                          "event": "pull_request",
+                          "workflow": {
+                            "name": "CI"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "__typename": "CheckRun",
+                      "name": "test",
+                      "status": "COMPLETED",
+                      "conclusion": "SUCCESS",
+                      "startedAt": "2026-11-30T10:15:11Z",
+                      "completedAt": "2026-11-30T10:18:32Z",
+                      "detailsUrl": "https://github.example/acme/api/actions/runs/91003/job/910032",
+                      "checkSuite": {
+                        "workflowRun": {
+                          "databaseId": 91003,
+                          "event": "pull_request",
+                          "workflow": {
+                            "name": "CI"
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    "PR_kwDEMOacmeapi0115": {
+      "__typename": "PullRequest",
+      "id": "PR_kwDEMOacmeapi0115",
+      "number": 115,
+      "title": "build(deps): bump golang.org/x/net from 0.38.0 to 0.41.0",
+      "url": "https://github.example/acme/api/pull/115",
+      "state": "OPEN",
+      "createdAt": "2026-11-29T05:38:00Z",
+      "updatedAt": "2026-11-29T05:52:00Z",
+      "isDraft": false,
+      "isCrossRepository": false,
+      "baseRefName": "main",
+      "headRefName": "dependabot/go_modules/golang.org/x/net-0.41.0",
+      "headRefOid": "fc1f760e52bc68f8ea726c7ee48b93271af61f87",
+      "author": {
+        "login": "dependabot",
+        "__typename": "Bot"
+      },
+      "labels": {
+        "nodes": [
+          {
+            "name": "dependencies"
+          },
+          {
+            "name": "go"
+          },
+          {
+            "name": "security"
+          }
+        ]
+      },
+      "repository": {
+        "nameWithOwner": "acme/api",
+        "isPrivate": true,
+        "isArchived": false,
+        "mergeCommitAllowed": true,
+        "squashMergeAllowed": true,
+        "rebaseMergeAllowed": true,
+        "defaultBranchRef": {
+          "name": "main"
+        },
+        "gateLabel": null
+      },
+      "mergeable": "MERGEABLE",
+      "mergeStateStatus": "CLEAN",
+      "reviewDecision": null,
+      "body": "Bumps golang.org/x/net from 0.38.0 to 0.41.0.\n\nDependabot will resolve any conflicts with this PR as long as you don't alter it yourself.",
+      "autoMergeRequest": null,
+      "files": {
+        "totalCount": 2,
+        "nodes": [
+          {
+            "path": "go.mod",
+            "changeType": "MODIFIED"
+          },
+          {
+            "path": "go.sum",
+            "changeType": "MODIFIED"
+          }
+        ]
+      },
+      "reviewThreads": {
+        "totalCount": 0,
+        "nodes": []
+      },
+      "comments": {
+        "nodes": []
+      },
+      "commits": {
+        "nodes": [
+          {
+            "commit": {
+              "oid": "fc1f760e52bc68f8ea726c7ee48b93271af61f87",
+              "committedDate": "2026-11-29T05:50:00Z",
+              "statusCheckRollup": {
+                "state": "SUCCESS",
+                "contexts": {
+                  "totalCount": 2,
+                  "pageInfo": {
+                    "hasNextPage": false,
+                    "endCursor": null
+                  },
+                  "nodes": [
+                    {
+                      "__typename": "CheckRun",
+                      "name": "lint",
+                      "status": "COMPLETED",
+                      "conclusion": "SUCCESS",
+                      "startedAt": "2026-11-29T05:40:08Z",
+                      "completedAt": "2026-11-29T05:40:52Z",
+                      "detailsUrl": "https://github.example/acme/api/actions/runs/91002/job/910021",
+                      "checkSuite": {
+                        "workflowRun": {
+                          "databaseId": 91002,
+                          "event": "pull_request",
+                          "workflow": {
+                            "name": "CI"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "__typename": "CheckRun",
+                      "name": "test",
+                      "status": "COMPLETED",
+                      "conclusion": "SUCCESS",
+                      "startedAt": "2026-11-29T05:40:11Z",
+                      "completedAt": "2026-11-29T05:43:16Z",
+                      "detailsUrl": "https://github.example/acme/api/actions/runs/91002/job/910022",
+                      "checkSuite": {
+                        "workflowRun": {
+                          "databaseId": 91002,
+                          "event": "pull_request",
+                          "workflow": {
+                            "name": "CI"
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    "PR_kwDEMOacmedocs0027": {
+      "__typename": "PullRequest",
+      "id": "PR_kwDEMOacmedocs0027",
+      "number": 27,
+      "title": "docs: a quickstart for the v2 API",
+      "url": "https://github.example/acme/docs/pull/27",
+      "state": "OPEN",
+      "createdAt": "2026-11-30T17:40:00Z",
+      "updatedAt": "2026-12-01T08:30:00Z",
+      "isDraft": false,
+      "isCrossRepository": false,
+      "baseRefName": "main",
+      "headRefName": "docs/v2-quickstart",
+      "headRefOid": "4f8ebb5a32c89605096dd35d32a4cbf3748628ff",
+      "author": {
+        "login": "ada-acme",
+        "__typename": "User"
+      },
+      "labels": {
+        "nodes": [
+          {
+            "name": "documentation"
+          }
+        ]
+      },
+      "repository": {
+        "nameWithOwner": "acme/docs",
+        "isPrivate": false,
+        "isArchived": false,
+        "mergeCommitAllowed": false,
+        "squashMergeAllowed": true,
+        "rebaseMergeAllowed": false,
+        "defaultBranchRef": {
+          "name": "main"
+        },
+        "gateLabel": null
+      },
+      "mergeable": "MERGEABLE",
+      "mergeStateStatus": "CLEAN",
+      "reviewDecision": "APPROVED",
+      "body": "A quickstart for the v2 API, from a token to the first order.",
+      "autoMergeRequest": null,
+      "files": {
+        "totalCount": 2,
+        "nodes": [
+          {
+            "path": "docs/sidebar.json",
+            "changeType": "MODIFIED"
+          },
+          {
+            "path": "docs/v2/quickstart.mdx",
+            "changeType": "ADDED"
+          }
+        ]
+      },
+      "reviewThreads": {
+        "totalCount": 1,
+        "nodes": [
+          {
+            "isResolved": true
+          }
+        ]
+      },
+      "comments": {
+        "nodes": []
+      },
+      "commits": {
+        "nodes": [
+          {
+            "commit": {
+              "oid": "4f8ebb5a32c89605096dd35d32a4cbf3748628ff",
+              "committedDate": "2026-12-01T08:28:00Z",
+              "statusCheckRollup": {
+                "state": "SUCCESS",
+                "contexts": {
+                  "totalCount": 2,
+                  "pageInfo": {
+                    "hasNextPage": false,
+                    "endCursor": null
+                  },
+                  "nodes": [
+                    {
+                      "__typename": "CheckRun",
+                      "name": "build",
+                      "status": "COMPLETED",
+                      "conclusion": "SUCCESS",
+                      "startedAt": "2026-11-30T17:45:08Z",
+                      "completedAt": "2026-11-30T17:46:45Z",
+                      "detailsUrl": "https://github.example/acme/docs/actions/runs/92002/job/920021",
+                      "checkSuite": {
+                        "workflowRun": {
+                          "databaseId": 92002,
+                          "event": "pull_request",
+                          "workflow": {
+                            "name": "Pages"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "__typename": "StatusContext",
+                      "context": "docs/preview",
+                      "state": "SUCCESS",
+                      "createdAt": "2026-11-30T17:49:00Z",
+                      "targetUrl": "https://preview.docs.acme.example/pr-27"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    "PR_kwDEMOacmeinfr0009": {
+      "__typename": "PullRequest",
+      "id": "PR_kwDEMOacmeinfr0009",
+      "number": 9,
+      "title": "feat(network): private endpoints for the database",
+      "url": "https://github.example/acme/infra/pull/9",
+      "state": "OPEN",
+      "createdAt": "2026-12-01T16:45:00Z",
+      "updatedAt": "2026-12-01T16:52:00Z",
+      "isDraft": false,
+      "isCrossRepository": false,
+      "baseRefName": "main",
+      "headRefName": "feat/private-endpoints",
+      "headRefOid": "48968aba6605a170c84339d2174700616c02358c",
+      "author": {
+        "login": "sam-acme",
+        "__typename": "User"
+      },
+      "labels": {
+        "nodes": []
+      },
+      "repository": {
+        "nameWithOwner": "acme/infra",
+        "isPrivate": true,
+        "isArchived": false,
+        "mergeCommitAllowed": true,
+        "squashMergeAllowed": false,
+        "rebaseMergeAllowed": false,
+        "defaultBranchRef": {
+          "name": "main"
+        },
+        "gateLabel": null
+      },
+      "mergeable": "MERGEABLE",
+      "mergeStateStatus": "BLOCKED",
+      "reviewDecision": "REVIEW_REQUIRED",
+      "body": "Adds private endpoints for the database.\n\n- [x] Module\n- [x] Plan output reviewed",
+      "autoMergeRequest": null,
+      "files": {
+        "totalCount": 3,
+        "nodes": [
+          {
+            "path": ".github/workflows/plan.yml",
+            "changeType": "MODIFIED"
+          },
+          {
+            "path": "modules/network/private_endpoints.tf",
+            "changeType": "ADDED"
+          },
+          {
+            "path": "modules/network/variables.tf",
+            "changeType": "MODIFIED"
+          }
+        ]
+      },
+      "reviewThreads": {
+        "totalCount": 0,
+        "nodes": []
+      },
+      "comments": {
+        "nodes": []
+      },
+      "commits": {
+        "nodes": [
+          {
+            "commit": {
+              "oid": "48968aba6605a170c84339d2174700616c02358c",
+              "committedDate": "2026-12-01T16:50:00Z",
+              "statusCheckRollup": {
+                "state": "PENDING",
+                "contexts": {
+                  "totalCount": 1,
+                  "pageInfo": {
+                    "hasNextPage": false,
+                    "endCursor": null
+                  },
+                  "nodes": [
+                    {
+                      "__typename": "CheckRun",
+                      "name": "plan",
+                      "status": "QUEUED",
+                      "conclusion": null,
+                      "startedAt": null,
+                      "completedAt": null,
+                      "detailsUrl": "https://github.example/acme/infra/actions/runs/93002/job/930021",
+                      "checkSuite": {
+                        "workflowRun": {
+                          "databaseId": 93002,
+                          "event": "pull_request",
+                          "workflow": {
+                            "name": "Terraform plan"
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    "PR_kwDEMOacmemobi0058": {
+      "__typename": "PullRequest",
+      "id": "PR_kwDEMOacmemobi0058",
+      "number": 58,
+      "title": "feat(onboarding): a new welcome flow",
+      "url": "https://github.example/acme/mobile/pull/58",
+      "state": "OPEN",
+      "createdAt": "2026-11-29T11:50:00Z",
+      "updatedAt": "2026-11-30T09:40:00Z",
+      "isDraft": false,
+      "isCrossRepository": false,
+      "baseRefName": "main",
+      "headRefName": "feat/welcome-flow",
+      "headRefOid": "3d71751ed14abff8258ae477ac3b2fdfc1495c8a",
+      "author": {
+        "login": "lin-acme",
+        "__typename": "User"
+      },
+      "labels": {
+        "nodes": [
+          {
+            "name": "do-not-merge"
+          },
+          {
+            "name": "enhancement"
+          }
+        ]
+      },
+      "repository": {
+        "nameWithOwner": "acme/mobile",
+        "isPrivate": true,
+        "isArchived": false,
+        "mergeCommitAllowed": true,
+        "squashMergeAllowed": true,
+        "rebaseMergeAllowed": false,
+        "defaultBranchRef": {
+          "name": "main"
+        },
+        "gateLabel": null
+      },
+      "mergeable": "MERGEABLE",
+      "mergeStateStatus": "BLOCKED",
+      "reviewDecision": "CHANGES_REQUESTED",
+      "body": "A new welcome flow behind the `onboarding_v2` flag. Not to be merged until the copy is final.",
+      "autoMergeRequest": null,
+      "files": {
+        "totalCount": 2,
+        "nodes": [
+          {
+            "path": "app/src/main/java/com/acme/onboarding/Welcome.kt",
+            "changeType": "ADDED"
+          },
+          {
+            "path": "app/src/main/res/layout/welcome.xml",
+            "changeType": "ADDED"
+          }
+        ]
+      },
+      "reviewThreads": {
+        "totalCount": 1,
+        "nodes": [
+          {
+            "isResolved": false
+          }
+        ]
+      },
+      "comments": {
+        "nodes": []
+      },
+      "commits": {
+        "nodes": [
+          {
+            "commit": {
+              "oid": "3d71751ed14abff8258ae477ac3b2fdfc1495c8a",
+              "committedDate": "2026-11-30T09:38:00Z",
+              "statusCheckRollup": {
+                "state": "SUCCESS",
+                "contexts": {
+                  "totalCount": 2,
+                  "pageInfo": {
+                    "hasNextPage": false,
+                    "endCursor": null
+                  },
+                  "nodes": [
+                    {
+                      "__typename": "CheckRun",
+                      "name": "build",
+                      "status": "COMPLETED",
+                      "conclusion": "SUCCESS",
+                      "startedAt": "2026-11-29T12:00:08Z",
+                      "completedAt": "2026-11-29T12:06:58Z",
+                      "detailsUrl": "https://github.example/acme/mobile/actions/runs/94001/job/940011",
+                      "checkSuite": {
+                        "workflowRun": {
+                          "databaseId": 94001,
+                          "event": "pull_request",
+                          "workflow": {
+                            "name": "Android CI"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "__typename": "CheckRun",
+                      "name": "test",
+                      "status": "COMPLETED",
+                      "conclusion": "SUCCESS",
+                      "startedAt": "2026-11-29T12:00:11Z",
+                      "completedAt": "2026-11-29T12:06:31Z",
+                      "detailsUrl": "https://github.example/acme/mobile/actions/runs/94001/job/940012",
+                      "checkSuite": {
+                        "workflowRun": {
+                          "databaseId": 94001,
+                          "event": "pull_request",
+                          "workflow": {
+                            "name": "Android CI"
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "schema": "githubai.hub-parity/v1",
+  "hub": {
+    "repo": "bamr87/bamr87",
+    "commit": "597934f9402574a2e31c6b6c5ce6b59c0d27be6e",
+    "dirty": []
+  },
+  "generator": "tools/gen_hub_parity.py",
+  "generator_version": 1,
+  "sources": {
+    "tools/fleetcore/prqueue.py": "3a1f315280fc6ecb8bdc7234438497290a489fa6",
+    "tools/fleetcore/prdecide.py": "4f4f1b216d7fc594b5cc850b306ffcea16e844bc",
+    "tools/check_rollup.py": "3e893101d8c22cd69d60e456583863b7a4116f9e",
+    "tools/weekly/closeout.py": "06eac446247657cdc39f1400711854d8f3b49c42",
+    "tools/test_fleetcore_prqueue.py": "41b976cce3623396ed9fc533eb22a705ed8c0bb8",
+    "tools/test_fleetcore_prdecide.py": "2f84dfdeabb2f93bfa65f5e044a3fdee38b9562b",
+    "tools/test_check_rollup.py": "ed7ac495142a8323d425355fa50c7c3458ed2d44",
+    "tools/test_weekly_dispositions.py": "7fcbf9a5d2592d72a757fa5ce8c6eaa808c17e77"
+  },
+  "inputs": "the cases of the hub's tools/test_fleetcore_prqueue.py, tools/test_fleetcore_prdecide.py (QueueTests, StandingTests), tools/test_check_rollup.py and tools/test_weekly_dispositions.py (Trust, Gate), built with their own helpers, plus a few cases on branches those tests leave implicit",
+  "input_changes": [
+    "detail.trace is removed from every detail: githubai's readiness has no governance-trace item (rebuild plan § 3)",
+    "hub-policy.json states the hub's test configuration (FLEET in tools/test_fleetcore_prqueue.py) as a githubai Policy; gate_verdict.json states the close-out tests' configurations the same way under `policies`"
+  ],
+  "not_ported": [
+    "the merge and close actions and their switches (ActionTests.test_switches_default_off; PRD FR21: not built in 1.0)",
+    "standing approval switched on (StandingTests: on, narrowing, the document's standing groups): pinned off by constitution I3",
+    "plan_id (githubai's plan id covers more: engine/test/plan.test.ts)",
+    "comment_body, prdecide ask/parse/answer and compact (P2 and P1)",
+    "the hub's own fleet.yml block (HubConfigTests)",
+    "dispose_pr, dispose_issue and the close-out report (the weekly routine is the hub's)"
+  ],
+  "files": {
+    "check_rollup/checks_green.json": 15,
+    "check_rollup/corrected_state.json": 16,
+    "check_rollup/current.json": 28,
+    "check_rollup/verdict.json": 14,
+    "prqueue/applies.json": 28,
+    "prqueue/build.json": 9,
+    "prqueue/checks.json": 8,
+    "prqueue/gate.json": 21,
+    "prqueue/gate_verdict.json": 180,
+    "prqueue/readiness.json": 33,
+    "prqueue/rows.json": 35,
+    "prqueue/settle.json": 6,
+    "prqueue/tasks.json": 14,
+    "prqueue/triage.json": 5
+  }
+}

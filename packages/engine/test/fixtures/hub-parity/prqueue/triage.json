@@ -1,0 +1,70 @@
+{
+  "schema": "githubai.hub-parity/v1",
+  "source": "tools/fleetcore/prqueue.py",
+  "now": "2026-11-15T12:00:00Z",
+  "policy": "hub-policy.json",
+  "cases": [
+    {
+      "name": "the triage comment is a hint",
+      "fn": "parse_triage",
+      "args": {
+        "body": "**Next action:** Amr decides the guard policy, then merges.\nGated: it changes `.github/x`.\nQuestion: should it drop out? If yes: `gh pr merge 830 --repo bamr87/bamr87 --merge`.\n\n<sub>Triage by a Claude Code session.</sub>\n<!-- fleet:pr-triage -->"
+      },
+      "out": {
+        "next_action": "Amr decides the guard policy, then merges.",
+        "question": "should it drop out? If yes: `gh pr merge 830 --repo bamr87/bamr87 --merge`.",
+        "commands": [
+          "gh pr merge 830 --repo bamr87/bamr87 --merge"
+        ],
+        "who_hint": "amr"
+      }
+    },
+    {
+      "name": "no marker",
+      "fn": "parse_triage",
+      "args": {
+        "body": "no marker here"
+      },
+      "out": null
+    },
+    {
+      "name": "an agent's next action",
+      "fn": "parse_triage",
+      "args": {
+        "body": "**Next action:** An agent fixes the failing checks.\n<!-- fleet:pr-triage -->"
+      },
+      "out": {
+        "next_action": "An agent fixes the failing checks.",
+        "who_hint": "agent"
+      }
+    },
+    {
+      "name": "a fenced command",
+      "fn": "parse_triage",
+      "args": {
+        "body": "**Next action:** A loop re-runs it.\n```bash\ngh run rerun 1 --repo o/app\n```\n<!-- fleet:pr-triage -->"
+      },
+      "out": {
+        "next_action": "A loop re-runs it.",
+        "commands": [
+          "gh run rerun 1 --repo o/app"
+        ],
+        "who_hint": "loop"
+      }
+    },
+    {
+      "name": "the consistency comment",
+      "fn": "parse_triage",
+      "args": {
+        "body": "**Next action:** Amr merges it.\n`gh pr ready 7 --repo o/app && gh pr merge 7 --repo o/app --merge`\n<!-- fleet:pr-triage -->"
+      },
+      "out": {
+        "next_action": "Amr merges it.",
+        "commands": [
+          "gh pr ready 7 --repo o/app && gh pr merge 7 --repo o/app --merge"
+        ],
+        "who_hint": "amr"
+      }
+    }
+  ]
+}

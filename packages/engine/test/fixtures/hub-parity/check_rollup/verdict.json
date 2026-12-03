@@ -1,0 +1,354 @@
+{
+  "schema": "githubai.hub-parity/v1",
+  "source": "tools/check_rollup.py",
+  "cases": [
+    {
+      "name": "success, skipped and neutral",
+      "fn": "verdict",
+      "args": {
+        "rows": [
+          {
+            "__typename": "CheckRun",
+            "workflowName": "Evidence gate",
+            "name": "Visual evidence gate",
+            "status": "COMPLETED",
+            "conclusion": "SUCCESS",
+            "startedAt": "2026-11-14T05:31:43Z",
+            "completedAt": "2026-11-14T05:31:43Z"
+          },
+          {
+            "__typename": "CheckRun",
+            "workflowName": "Evidence gate",
+            "name": "b",
+            "status": "COMPLETED",
+            "conclusion": "SKIPPED",
+            "startedAt": "2026-11-14T05:31:43Z",
+            "completedAt": "2026-11-14T05:31:43Z"
+          },
+          {
+            "__typename": "CheckRun",
+            "workflowName": "Evidence gate",
+            "name": "c",
+            "status": "COMPLETED",
+            "conclusion": "NEUTRAL",
+            "startedAt": "2026-11-14T05:31:43Z",
+            "completedAt": "2026-11-14T05:31:43Z"
+          }
+        ]
+      },
+      "out": "SUCCESS"
+    },
+    {
+      "name": "a run in progress",
+      "fn": "verdict",
+      "args": {
+        "rows": [
+          {
+            "__typename": "CheckRun",
+            "workflowName": "Evidence gate",
+            "name": "Visual evidence gate",
+            "status": "COMPLETED",
+            "conclusion": "SUCCESS",
+            "startedAt": "2026-11-14T05:31:43Z",
+            "completedAt": "2026-11-14T05:31:43Z"
+          },
+          {
+            "__typename": "CheckRun",
+            "workflowName": "Evidence gate",
+            "name": "b",
+            "status": "IN_PROGRESS",
+            "conclusion": null,
+            "startedAt": "2026-11-14T05:31:43Z",
+            "completedAt": "2026-11-14T05:31:43Z"
+          }
+        ]
+      },
+      "out": "PENDING"
+    },
+    {
+      "name": "an expected status",
+      "fn": "verdict",
+      "args": {
+        "rows": [
+          {
+            "__typename": "CheckRun",
+            "workflowName": "Evidence gate",
+            "name": "Visual evidence gate",
+            "status": "COMPLETED",
+            "conclusion": "SUCCESS",
+            "startedAt": "2026-11-14T05:31:43Z",
+            "completedAt": "2026-11-14T05:31:43Z"
+          },
+          {
+            "__typename": "StatusContext",
+            "context": "s",
+            "state": "EXPECTED"
+          }
+        ]
+      },
+      "out": "PENDING"
+    },
+    {
+      "name": "a check run concluded 'FAILURE'",
+      "fn": "verdict",
+      "args": {
+        "rows": [
+          {
+            "__typename": "CheckRun",
+            "workflowName": "Evidence gate",
+            "name": "Visual evidence gate",
+            "status": "COMPLETED",
+            "conclusion": "SUCCESS",
+            "startedAt": "2026-11-14T05:31:43Z",
+            "completedAt": "2026-11-14T05:31:43Z"
+          },
+          {
+            "__typename": "CheckRun",
+            "workflowName": "Evidence gate",
+            "name": "b",
+            "status": "COMPLETED",
+            "conclusion": "FAILURE",
+            "startedAt": "2026-11-14T05:31:43Z",
+            "completedAt": "2026-11-14T05:31:43Z"
+          }
+        ]
+      },
+      "out": "FAILURE"
+    },
+    {
+      "name": "a check run concluded 'CANCELLED'",
+      "fn": "verdict",
+      "args": {
+        "rows": [
+          {
+            "__typename": "CheckRun",
+            "workflowName": "Evidence gate",
+            "name": "Visual evidence gate",
+            "status": "COMPLETED",
+            "conclusion": "SUCCESS",
+            "startedAt": "2026-11-14T05:31:43Z",
+            "completedAt": "2026-11-14T05:31:43Z"
+          },
+          {
+            "__typename": "CheckRun",
+            "workflowName": "Evidence gate",
+            "name": "b",
+            "status": "COMPLETED",
+            "conclusion": "CANCELLED",
+            "startedAt": "2026-11-14T05:31:43Z",
+            "completedAt": "2026-11-14T05:31:43Z"
+          }
+        ]
+      },
+      "out": "FAILURE"
+    },
+    {
+      "name": "a check run concluded 'TIMED_OUT'",
+      "fn": "verdict",
+      "args": {
+        "rows": [
+          {
+            "__typename": "CheckRun",
+            "workflowName": "Evidence gate",
+            "name": "Visual evidence gate",
+            "status": "COMPLETED",
+            "conclusion": "SUCCESS",
+            "startedAt": "2026-11-14T05:31:43Z",
+            "completedAt": "2026-11-14T05:31:43Z"
+          },
+          {
+            "__typename": "CheckRun",
+            "workflowName": "Evidence gate",
+            "name": "b",
+            "status": "COMPLETED",
+            "conclusion": "TIMED_OUT",
+            "startedAt": "2026-11-14T05:31:43Z",
+            "completedAt": "2026-11-14T05:31:43Z"
+          }
+        ]
+      },
+      "out": "FAILURE"
+    },
+    {
+      "name": "a check run concluded 'STALE'",
+      "fn": "verdict",
+      "args": {
+        "rows": [
+          {
+            "__typename": "CheckRun",
+            "workflowName": "Evidence gate",
+            "name": "Visual evidence gate",
+            "status": "COMPLETED",
+            "conclusion": "SUCCESS",
+            "startedAt": "2026-11-14T05:31:43Z",
+            "completedAt": "2026-11-14T05:31:43Z"
+          },
+          {
+            "__typename": "CheckRun",
+            "workflowName": "Evidence gate",
+            "name": "b",
+            "status": "COMPLETED",
+            "conclusion": "STALE",
+            "startedAt": "2026-11-14T05:31:43Z",
+            "completedAt": "2026-11-14T05:31:43Z"
+          }
+        ]
+      },
+      "out": "FAILURE"
+    },
+    {
+      "name": "a check run concluded ''",
+      "fn": "verdict",
+      "args": {
+        "rows": [
+          {
+            "__typename": "CheckRun",
+            "workflowName": "Evidence gate",
+            "name": "Visual evidence gate",
+            "status": "COMPLETED",
+            "conclusion": "SUCCESS",
+            "startedAt": "2026-11-14T05:31:43Z",
+            "completedAt": "2026-11-14T05:31:43Z"
+          },
+          {
+            "__typename": "CheckRun",
+            "workflowName": "Evidence gate",
+            "name": "b",
+            "status": "COMPLETED",
+            "conclusion": "",
+            "startedAt": "2026-11-14T05:31:43Z",
+            "completedAt": "2026-11-14T05:31:43Z"
+          }
+        ]
+      },
+      "out": "FAILURE"
+    },
+    {
+      "name": "a check run concluded None",
+      "fn": "verdict",
+      "args": {
+        "rows": [
+          {
+            "__typename": "CheckRun",
+            "workflowName": "Evidence gate",
+            "name": "Visual evidence gate",
+            "status": "COMPLETED",
+            "conclusion": "SUCCESS",
+            "startedAt": "2026-11-14T05:31:43Z",
+            "completedAt": "2026-11-14T05:31:43Z"
+          },
+          {
+            "__typename": "CheckRun",
+            "workflowName": "Evidence gate",
+            "name": "b",
+            "status": "COMPLETED",
+            "conclusion": null,
+            "startedAt": "2026-11-14T05:31:43Z",
+            "completedAt": "2026-11-14T05:31:43Z"
+          }
+        ]
+      },
+      "out": "FAILURE"
+    },
+    {
+      "name": "a status in state 'FAILURE'",
+      "fn": "verdict",
+      "args": {
+        "rows": [
+          {
+            "__typename": "CheckRun",
+            "workflowName": "Evidence gate",
+            "name": "Visual evidence gate",
+            "status": "COMPLETED",
+            "conclusion": "SUCCESS",
+            "startedAt": "2026-11-14T05:31:43Z",
+            "completedAt": "2026-11-14T05:31:43Z"
+          },
+          {
+            "__typename": "StatusContext",
+            "context": "s",
+            "state": "FAILURE"
+          }
+        ]
+      },
+      "out": "FAILURE"
+    },
+    {
+      "name": "a status in state 'ERROR'",
+      "fn": "verdict",
+      "args": {
+        "rows": [
+          {
+            "__typename": "CheckRun",
+            "workflowName": "Evidence gate",
+            "name": "Visual evidence gate",
+            "status": "COMPLETED",
+            "conclusion": "SUCCESS",
+            "startedAt": "2026-11-14T05:31:43Z",
+            "completedAt": "2026-11-14T05:31:43Z"
+          },
+          {
+            "__typename": "StatusContext",
+            "context": "s",
+            "state": "ERROR"
+          }
+        ]
+      },
+      "out": "FAILURE"
+    },
+    {
+      "name": "a status in state ''",
+      "fn": "verdict",
+      "args": {
+        "rows": [
+          {
+            "__typename": "CheckRun",
+            "workflowName": "Evidence gate",
+            "name": "Visual evidence gate",
+            "status": "COMPLETED",
+            "conclusion": "SUCCESS",
+            "startedAt": "2026-11-14T05:31:43Z",
+            "completedAt": "2026-11-14T05:31:43Z"
+          },
+          {
+            "__typename": "StatusContext",
+            "context": "s",
+            "state": ""
+          }
+        ]
+      },
+      "out": "FAILURE"
+    },
+    {
+      "name": "a status in state None",
+      "fn": "verdict",
+      "args": {
+        "rows": [
+          {
+            "__typename": "CheckRun",
+            "workflowName": "Evidence gate",
+            "name": "Visual evidence gate",
+            "status": "COMPLETED",
+            "conclusion": "SUCCESS",
+            "startedAt": "2026-11-14T05:31:43Z",
+            "completedAt": "2026-11-14T05:31:43Z"
+          },
+          {
+            "__typename": "StatusContext",
+            "context": "s",
+            "state": null
+          }
+        ]
+      },
+      "out": "FAILURE"
+    },
+    {
+      "name": "no rows",
+      "fn": "verdict",
+      "args": {
+        "rows": []
+      },
+      "out": null
+    }
+  ]
+}

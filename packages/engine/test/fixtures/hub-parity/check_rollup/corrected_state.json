@@ -1,0 +1,564 @@
+{
+  "schema": "githubai.hub-parity/v1",
+  "source": "tools/check_rollup.py",
+  "cases": [
+    {
+      "name": "a superseded cancellation is taken back",
+      "fn": "corrected_state",
+      "args": {
+        "rollup": {
+          "state": "FAILURE",
+          "contexts": {
+            "pageInfo": {
+              "hasNextPage": false
+            },
+            "nodes": [
+              {
+                "__typename": "CheckRun",
+                "name": "Visual evidence gate",
+                "status": "COMPLETED",
+                "conclusion": "CANCELLED",
+                "startedAt": "2026-11-14T05:31:38Z",
+                "completedAt": "2026-11-14T05:31:38Z",
+                "checkSuite": {
+                  "workflowRun": {
+                    "workflow": {
+                      "name": "Evidence gate"
+                    }
+                  }
+                }
+              },
+              {
+                "__typename": "CheckRun",
+                "name": "Visual evidence gate",
+                "status": "COMPLETED",
+                "conclusion": "SUCCESS",
+                "startedAt": "2026-11-14T05:31:43Z",
+                "completedAt": "2026-11-14T05:31:43Z",
+                "checkSuite": {
+                  "workflowRun": {
+                    "workflow": {
+                      "name": "Evidence gate"
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      "out": "SUCCESS"
+    },
+    {
+      "name": "an ERROR that was a superseded cancellation",
+      "fn": "corrected_state",
+      "args": {
+        "rollup": {
+          "state": "ERROR",
+          "contexts": {
+            "pageInfo": {
+              "hasNextPage": false
+            },
+            "nodes": [
+              {
+                "__typename": "CheckRun",
+                "name": "Visual evidence gate",
+                "status": "COMPLETED",
+                "conclusion": "CANCELLED",
+                "startedAt": "2026-11-14T05:31:38Z",
+                "completedAt": "2026-11-14T05:31:38Z",
+                "checkSuite": {
+                  "workflowRun": {
+                    "workflow": {
+                      "name": "Evidence gate"
+                    }
+                  }
+                }
+              },
+              {
+                "__typename": "CheckRun",
+                "name": "Visual evidence gate",
+                "status": "COMPLETED",
+                "conclusion": "SUCCESS",
+                "startedAt": "2026-11-14T05:31:43Z",
+                "completedAt": "2026-11-14T05:31:43Z",
+                "checkSuite": {
+                  "workflowRun": {
+                    "workflow": {
+                      "name": "Evidence gate"
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      "out": "SUCCESS"
+    },
+    {
+      "name": "a superseded cancellation with a run still going",
+      "fn": "corrected_state",
+      "args": {
+        "rollup": {
+          "state": "FAILURE",
+          "contexts": {
+            "pageInfo": {
+              "hasNextPage": false
+            },
+            "nodes": [
+              {
+                "__typename": "CheckRun",
+                "name": "Visual evidence gate",
+                "status": "COMPLETED",
+                "conclusion": "CANCELLED",
+                "startedAt": "2026-11-14T05:31:38Z",
+                "completedAt": "2026-11-14T05:31:38Z",
+                "checkSuite": {
+                  "workflowRun": {
+                    "workflow": {
+                      "name": "Evidence gate"
+                    }
+                  }
+                }
+              },
+              {
+                "__typename": "CheckRun",
+                "name": "Visual evidence gate",
+                "status": "IN_PROGRESS",
+                "conclusion": null,
+                "startedAt": "2026-11-14T05:31:43Z",
+                "completedAt": null,
+                "checkSuite": {
+                  "workflowRun": {
+                    "workflow": {
+                      "name": "Evidence gate"
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      "out": "PENDING"
+    },
+    {
+      "name": "a failure elsewhere stays",
+      "fn": "corrected_state",
+      "args": {
+        "rollup": {
+          "state": "FAILURE",
+          "contexts": {
+            "pageInfo": {
+              "hasNextPage": false
+            },
+            "nodes": [
+              {
+                "__typename": "CheckRun",
+                "name": "Visual evidence gate",
+                "status": "COMPLETED",
+                "conclusion": "CANCELLED",
+                "startedAt": "2026-11-14T05:31:38Z",
+                "completedAt": "2026-11-14T05:31:38Z",
+                "checkSuite": {
+                  "workflowRun": {
+                    "workflow": {
+                      "name": "Evidence gate"
+                    }
+                  }
+                }
+              },
+              {
+                "__typename": "CheckRun",
+                "name": "Visual evidence gate",
+                "status": "COMPLETED",
+                "conclusion": "SUCCESS",
+                "startedAt": "2026-11-14T05:31:43Z",
+                "completedAt": "2026-11-14T05:31:43Z",
+                "checkSuite": {
+                  "workflowRun": {
+                    "workflow": {
+                      "name": "Evidence gate"
+                    }
+                  }
+                }
+              },
+              {
+                "__typename": "CheckRun",
+                "name": "build",
+                "status": "COMPLETED",
+                "conclusion": "FAILURE",
+                "startedAt": "2026-11-14T05:31:43Z",
+                "completedAt": "2026-11-14T05:31:43Z",
+                "checkSuite": {
+                  "workflowRun": {
+                    "workflow": {
+                      "name": "Evidence gate"
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      "out": "FAILURE"
+    },
+    {
+      "name": "an ERROR with a failure elsewhere stays",
+      "fn": "corrected_state",
+      "args": {
+        "rollup": {
+          "state": "ERROR",
+          "contexts": {
+            "pageInfo": {
+              "hasNextPage": false
+            },
+            "nodes": [
+              {
+                "__typename": "CheckRun",
+                "name": "Visual evidence gate",
+                "status": "COMPLETED",
+                "conclusion": "CANCELLED",
+                "startedAt": "2026-11-14T05:31:38Z",
+                "completedAt": "2026-11-14T05:31:38Z",
+                "checkSuite": {
+                  "workflowRun": {
+                    "workflow": {
+                      "name": "Evidence gate"
+                    }
+                  }
+                }
+              },
+              {
+                "__typename": "CheckRun",
+                "name": "Visual evidence gate",
+                "status": "COMPLETED",
+                "conclusion": "SUCCESS",
+                "startedAt": "2026-11-14T05:31:43Z",
+                "completedAt": "2026-11-14T05:31:43Z",
+                "checkSuite": {
+                  "workflowRun": {
+                    "workflow": {
+                      "name": "Evidence gate"
+                    }
+                  }
+                }
+              },
+              {
+                "__typename": "CheckRun",
+                "name": "build",
+                "status": "COMPLETED",
+                "conclusion": "FAILURE",
+                "startedAt": "2026-11-14T05:31:43Z",
+                "completedAt": "2026-11-14T05:31:43Z",
+                "checkSuite": {
+                  "workflowRun": {
+                    "workflow": {
+                      "name": "Evidence gate"
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      "out": "ERROR"
+    },
+    {
+      "name": "a lone cancellation stays",
+      "fn": "corrected_state",
+      "args": {
+        "rollup": {
+          "state": "FAILURE",
+          "contexts": {
+            "pageInfo": {
+              "hasNextPage": false
+            },
+            "nodes": [
+              {
+                "__typename": "CheckRun",
+                "name": "Visual evidence gate",
+                "status": "COMPLETED",
+                "conclusion": "CANCELLED",
+                "startedAt": "2026-11-14T05:31:38Z",
+                "completedAt": "2026-11-14T05:31:38Z",
+                "checkSuite": {
+                  "workflowRun": {
+                    "workflow": {
+                      "name": "Evidence gate"
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      "out": "FAILURE"
+    },
+    {
+      "name": "a second page",
+      "fn": "corrected_state",
+      "args": {
+        "rollup": {
+          "state": "FAILURE",
+          "contexts": {
+            "pageInfo": {
+              "hasNextPage": true
+            },
+            "nodes": [
+              {
+                "__typename": "CheckRun",
+                "name": "Visual evidence gate",
+                "status": "COMPLETED",
+                "conclusion": "CANCELLED",
+                "startedAt": "2026-11-14T05:31:38Z",
+                "completedAt": "2026-11-14T05:31:38Z",
+                "checkSuite": {
+                  "workflowRun": {
+                    "workflow": {
+                      "name": "Evidence gate"
+                    }
+                  }
+                }
+              },
+              {
+                "__typename": "CheckRun",
+                "name": "Visual evidence gate",
+                "status": "COMPLETED",
+                "conclusion": "SUCCESS",
+                "startedAt": "2026-11-14T05:31:43Z",
+                "completedAt": "2026-11-14T05:31:43Z",
+                "checkSuite": {
+                  "workflowRun": {
+                    "workflow": {
+                      "name": "Evidence gate"
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      "out": "FAILURE"
+    },
+    {
+      "name": "no pageInfo",
+      "fn": "corrected_state",
+      "args": {
+        "rollup": {
+          "state": "FAILURE",
+          "contexts": {
+            "nodes": [
+              {
+                "__typename": "CheckRun",
+                "name": "Visual evidence gate",
+                "status": "COMPLETED",
+                "conclusion": "CANCELLED",
+                "startedAt": "2026-11-14T05:31:38Z",
+                "completedAt": "2026-11-14T05:31:38Z",
+                "checkSuite": {
+                  "workflowRun": {
+                    "workflow": {
+                      "name": "Evidence gate"
+                    }
+                  }
+                }
+              },
+              {
+                "__typename": "CheckRun",
+                "name": "Visual evidence gate",
+                "status": "COMPLETED",
+                "conclusion": "SUCCESS",
+                "startedAt": "2026-11-14T05:31:43Z",
+                "completedAt": "2026-11-14T05:31:43Z",
+                "checkSuite": {
+                  "workflowRun": {
+                    "workflow": {
+                      "name": "Evidence gate"
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      "out": "FAILURE"
+    },
+    {
+      "name": "no contexts",
+      "fn": "corrected_state",
+      "args": {
+        "rollup": {
+          "state": "FAILURE"
+        }
+      },
+      "out": "FAILURE"
+    },
+    {
+      "name": "nodes not a list",
+      "fn": "corrected_state",
+      "args": {
+        "rollup": {
+          "state": "FAILURE",
+          "contexts": {
+            "pageInfo": {
+              "hasNextPage": false
+            },
+            "nodes": null
+          }
+        }
+      },
+      "out": "FAILURE"
+    },
+    {
+      "name": "not a dict",
+      "fn": "corrected_state",
+      "args": {
+        "rollup": null
+      },
+      "out": null
+    },
+    {
+      "name": "an empty dict",
+      "fn": "corrected_state",
+      "args": {
+        "rollup": {}
+      },
+      "out": null
+    },
+    {
+      "name": "it never turns 'SUCCESS' red",
+      "fn": "corrected_state",
+      "args": {
+        "rollup": {
+          "state": "SUCCESS",
+          "contexts": {
+            "pageInfo": {
+              "hasNextPage": false
+            },
+            "nodes": [
+              {
+                "__typename": "CheckRun",
+                "name": "Visual evidence gate",
+                "status": "COMPLETED",
+                "conclusion": "CANCELLED",
+                "startedAt": "2026-11-14T05:31:38Z",
+                "completedAt": "2026-11-14T05:31:38Z",
+                "checkSuite": {
+                  "workflowRun": {
+                    "workflow": {
+                      "name": "Evidence gate"
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      "out": "SUCCESS"
+    },
+    {
+      "name": "it never turns 'PENDING' red",
+      "fn": "corrected_state",
+      "args": {
+        "rollup": {
+          "state": "PENDING",
+          "contexts": {
+            "pageInfo": {
+              "hasNextPage": false
+            },
+            "nodes": [
+              {
+                "__typename": "CheckRun",
+                "name": "Visual evidence gate",
+                "status": "COMPLETED",
+                "conclusion": "CANCELLED",
+                "startedAt": "2026-11-14T05:31:38Z",
+                "completedAt": "2026-11-14T05:31:38Z",
+                "checkSuite": {
+                  "workflowRun": {
+                    "workflow": {
+                      "name": "Evidence gate"
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      "out": "PENDING"
+    },
+    {
+      "name": "it never turns 'EXPECTED' red",
+      "fn": "corrected_state",
+      "args": {
+        "rollup": {
+          "state": "EXPECTED",
+          "contexts": {
+            "pageInfo": {
+              "hasNextPage": false
+            },
+            "nodes": [
+              {
+                "__typename": "CheckRun",
+                "name": "Visual evidence gate",
+                "status": "COMPLETED",
+                "conclusion": "CANCELLED",
+                "startedAt": "2026-11-14T05:31:38Z",
+                "completedAt": "2026-11-14T05:31:38Z",
+                "checkSuite": {
+                  "workflowRun": {
+                    "workflow": {
+                      "name": "Evidence gate"
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      "out": "EXPECTED"
+    },
+    {
+      "name": "it never turns None red",
+      "fn": "corrected_state",
+      "args": {
+        "rollup": {
+          "state": null,
+          "contexts": {
+            "pageInfo": {
+              "hasNextPage": false
+            },
+            "nodes": [
+              {
+                "__typename": "CheckRun",
+                "name": "Visual evidence gate",
+                "status": "COMPLETED",
+                "conclusion": "CANCELLED",
+                "startedAt": "2026-11-14T05:31:38Z",
+                "completedAt": "2026-11-14T05:31:38Z",
+                "checkSuite": {
+                  "workflowRun": {
+                    "workflow": {
+                      "name": "Evidence gate"
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      "out": null
+    }
+  ]
+}
