@@ -1,0 +1,384 @@
+{
+  "id": "pr-queue",
+  "title": "The PR queue shows every open pull request in the workspace, grouped, with who moves next",
+  "features": [
+    "GHAI-011"
+  ],
+  "path": "verify/scenarios/pr-queue.yml",
+  "started": "2026-12-03T00:02:26.119Z",
+  "viewports": [
+    {
+      "name": "desktop",
+      "width": 1280,
+      "height": 800,
+      "ok": true,
+      "steps": [
+        {
+          "step": "goto",
+          "arg": "/prs",
+          "ok": true,
+          "ms": 620
+        },
+        {
+          "step": "expect",
+          "arg": {
+            "status": 200
+          },
+          "ok": true,
+          "ms": 0
+        },
+        {
+          "step": "expect",
+          "arg": {
+            "visible": "main, [role=main]"
+          },
+          "ok": true,
+          "ms": 27
+        },
+        {
+          "step": "wait",
+          "arg": {
+            "selector": "[data-pr]"
+          },
+          "ok": true,
+          "ms": 2
+        },
+        {
+          "step": "expect",
+          "arg": {
+            "count": {
+              "selector": "[data-pr]",
+              "min": 2
+            }
+          },
+          "ok": true,
+          "value": 10,
+          "ms": 1
+        },
+        {
+          "step": "expect",
+          "arg": {
+            "text": "Ready for your decision"
+          },
+          "ok": true,
+          "ms": 1
+        },
+        {
+          "step": "expect",
+          "arg": {
+            "text": "web#"
+          },
+          "ok": true,
+          "ms": 1
+        },
+        {
+          "step": "expect",
+          "arg": {
+            "count": {
+              "selector": "role=button[name=/^(merge|close)\\b/i]",
+              "max": 0
+            }
+          },
+          "ok": true,
+          "value": 0,
+          "ms": 4
+        },
+        {
+          "step": "expect",
+          "arg": {
+            "no_horizontal_scroll": true
+          },
+          "ok": true,
+          "value": {
+            "sw": 1280,
+            "cw": 1280
+          },
+          "ms": 1
+        },
+        {
+          "step": "expect",
+          "arg": {
+            "no_console_errors": true
+          },
+          "ok": true,
+          "ms": 0
+        },
+        {
+          "step": "screenshot",
+          "arg": "queue",
+          "ok": true,
+          "file": "test/evidence/pr-queue/desktop-queue.png",
+          "ms": 52
+        },
+        {
+          "step": "goto",
+          "arg": "/prs?view=all",
+          "ok": true,
+          "ms": 538
+        },
+        {
+          "step": "wait",
+          "arg": {
+            "selector": "role=row"
+          },
+          "ok": true,
+          "ms": 23
+        },
+        {
+          "step": "expect",
+          "arg": {
+            "count": {
+              "selector": "role=row",
+              "min": 2
+            }
+          },
+          "ok": true,
+          "value": 11,
+          "ms": 2
+        },
+        {
+          "step": "expect",
+          "arg": {
+            "text": "web#45"
+          },
+          "ok": true,
+          "ms": 2
+        },
+        {
+          "step": "expect",
+          "arg": {
+            "count": {
+              "selector": "role=button[name=/^(merge|close)\\b/i]",
+              "max": 0
+            }
+          },
+          "ok": true,
+          "value": 0,
+          "ms": 3
+        },
+        {
+          "step": "expect",
+          "arg": {
+            "no_horizontal_scroll": true
+          },
+          "ok": true,
+          "value": {
+            "sw": 1280,
+            "cw": 1280
+          },
+          "ms": 1
+        },
+        {
+          "step": "expect",
+          "arg": {
+            "no_console_errors": true
+          },
+          "ok": true,
+          "ms": 0
+        },
+        {
+          "step": "screenshot",
+          "arg": "queue-all",
+          "ok": true,
+          "file": "test/evidence/pr-queue/desktop-queue-all.png",
+          "ms": 37
+        }
+      ],
+      "console_errors": [],
+      "screenshots": [
+        "test/evidence/pr-queue/desktop-queue.png",
+        "test/evidence/pr-queue/desktop-queue-all.png"
+      ],
+      "evals": {},
+      "final_url": "http://127.0.0.1:4731/prs?view=all"
+    },
+    {
+      "name": "narrow",
+      "width": 360,
+      "height": 780,
+      "ok": true,
+      "steps": [
+        {
+          "step": "goto",
+          "arg": "/prs",
+          "ok": true,
+          "ms": 595
+        },
+        {
+          "step": "expect",
+          "arg": {
+            "status": 200
+          },
+          "ok": true,
+          "ms": 0
+        },
+        {
+          "step": "expect",
+          "arg": {
+            "visible": "main, [role=main]"
+          },
+          "ok": true,
+          "ms": 21
+        },
+        {
+          "step": "wait",
+          "arg": {
+            "selector": "[data-pr]"
+          },
+          "ok": true,
+          "ms": 1
+        },
+        {
+          "step": "expect",
+          "arg": {
+            "count": {
+              "selector": "[data-pr]",
+              "min": 2
+            }
+          },
+          "ok": true,
+          "value": 10,
+          "ms": 1
+        },
+        {
+          "step": "expect",
+          "arg": {
+            "text": "Ready for your decision"
+          },
+          "ok": true,
+          "ms": 1
+        },
+        {
+          "step": "expect",
+          "arg": {
+            "text": "web#"
+          },
+          "ok": true,
+          "ms": 1
+        },
+        {
+          "step": "expect",
+          "arg": {
+            "count": {
+              "selector": "role=button[name=/^(merge|close)\\b/i]",
+              "max": 0
+            }
+          },
+          "ok": true,
+          "value": 0,
+          "ms": 3
+        },
+        {
+          "step": "expect",
+          "arg": {
+            "no_horizontal_scroll": true
+          },
+          "ok": true,
+          "value": {
+            "sw": 360,
+            "cw": 360
+          },
+          "ms": 0
+        },
+        {
+          "step": "expect",
+          "arg": {
+            "no_console_errors": true
+          },
+          "ok": true,
+          "ms": 0
+        },
+        {
+          "step": "screenshot",
+          "arg": "queue",
+          "ok": true,
+          "file": "test/evidence/pr-queue/narrow-queue.png",
+          "ms": 15
+        },
+        {
+          "step": "goto",
+          "arg": "/prs?view=all",
+          "ok": true,
+          "ms": 535
+        },
+        {
+          "step": "wait",
+          "arg": {
+            "selector": "role=row"
+          },
+          "ok": true,
+          "ms": 24
+        },
+        {
+          "step": "expect",
+          "arg": {
+            "count": {
+              "selector": "role=row",
+              "min": 2
+            }
+          },
+          "ok": true,
+          "value": 11,
+          "ms": 2
+        },
+        {
+          "step": "expect",
+          "arg": {
+            "text": "web#45"
+          },
+          "ok": true,
+          "ms": 3
+        },
+        {
+          "step": "expect",
+          "arg": {
+            "count": {
+              "selector": "role=button[name=/^(merge|close)\\b/i]",
+              "max": 0
+            }
+          },
+          "ok": true,
+          "value": 0,
+          "ms": 4
+        },
+        {
+          "step": "expect",
+          "arg": {
+            "no_horizontal_scroll": true
+          },
+          "ok": true,
+          "value": {
+            "sw": 360,
+            "cw": 360
+          },
+          "ms": 0
+        },
+        {
+          "step": "expect",
+          "arg": {
+            "no_console_errors": true
+          },
+          "ok": true,
+          "ms": 0
+        },
+        {
+          "step": "screenshot",
+          "arg": "queue-all",
+          "ok": true,
+          "file": "test/evidence/pr-queue/narrow-queue-all.png",
+          "ms": 16
+        }
+      ],
+      "console_errors": [],
+      "screenshots": [
+        "test/evidence/pr-queue/narrow-queue.png",
+        "test/evidence/pr-queue/narrow-queue-all.png"
+      ],
+      "evals": {},
+      "final_url": "http://127.0.0.1:4731/prs?view=all"
+    }
+  ],
+  "ok": true,
+  "finished": "2026-12-03T00:02:28.726Z",
+  "base": "http://127.0.0.1:4731"
+}
