@@ -1,0 +1,623 @@
+{
+  "schema": "githubai.hub-parity/v1",
+  "source": "tools/fleetcore/prqueue.py",
+  "now": "2026-11-15T12:00:00Z",
+  "policy": "hub-policy.json",
+  "cases": [
+    {
+      "name": "cancelled then success is green",
+      "fn": "checks",
+      "args": {
+        "contexts": [
+          {
+            "__typename": "CheckRun",
+            "name": "verify",
+            "status": "COMPLETED",
+            "conclusion": "CANCELLED",
+            "completedAt": "2026-11-14T01:00:00Z",
+            "startedAt": "2026-11-14T01:00:00Z",
+            "checkSuite": {
+              "workflowRun": {
+                "databaseId": 1,
+                "event": "pull_request",
+                "workflow": {
+                  "name": "Verify"
+                }
+              }
+            }
+          },
+          {
+            "__typename": "CheckRun",
+            "name": "verify",
+            "status": "COMPLETED",
+            "conclusion": "CANCELLED",
+            "completedAt": "2026-11-14T01:01:00Z",
+            "startedAt": "2026-11-14T01:01:00Z",
+            "checkSuite": {
+              "workflowRun": {
+                "databaseId": 2,
+                "event": "pull_request",
+                "workflow": {
+                  "name": "Verify"
+                }
+              }
+            }
+          },
+          {
+            "__typename": "CheckRun",
+            "name": "verify",
+            "status": "COMPLETED",
+            "conclusion": "SUCCESS",
+            "completedAt": "2026-11-14T01:05:00Z",
+            "startedAt": "2026-11-14T01:05:00Z",
+            "checkSuite": {
+              "workflowRun": {
+                "databaseId": 3,
+                "event": "pull_request",
+                "workflow": {
+                  "name": "Verify"
+                }
+              }
+            }
+          }
+        ],
+        "rollup": "FAILURE"
+      },
+      "out": {
+        "collapsed": [
+          {
+            "name": "verify",
+            "workflow": "Verify",
+            "kind": "check",
+            "status": "COMPLETED",
+            "conclusion": "SUCCESS",
+            "state": "green",
+            "at": "2026-11-14T01:05:00Z",
+            "run_id": 3,
+            "event": "pull_request",
+            "superseded": 2
+          }
+        ],
+        "summary": {
+          "state": "green",
+          "rollup": "FAILURE",
+          "total": 1,
+          "superseded": 2,
+          "failing": [],
+          "cancelled": [],
+          "pending": [],
+          "action_required": [],
+          "green": 1,
+          "skipped": 0,
+          "false_red": true
+        },
+        "rollup_for_gate": [
+          {
+            "__typename": "CheckRun",
+            "name": "verify",
+            "status": "COMPLETED",
+            "conclusion": "SUCCESS"
+          }
+        ]
+      }
+    },
+    {
+      "name": "an earlier failure still counts",
+      "fn": "checks",
+      "args": {
+        "contexts": [
+          {
+            "__typename": "CheckRun",
+            "name": "verify",
+            "status": "COMPLETED",
+            "conclusion": "FAILURE",
+            "completedAt": "2026-11-14T01:00:00Z",
+            "startedAt": "2026-11-14T01:00:00Z",
+            "checkSuite": {
+              "workflowRun": {
+                "databaseId": 1,
+                "event": "pull_request",
+                "workflow": {
+                  "name": "Verify"
+                }
+              }
+            }
+          },
+          {
+            "__typename": "CheckRun",
+            "name": "verify",
+            "status": "COMPLETED",
+            "conclusion": "SUCCESS",
+            "completedAt": "2026-11-14T02:00:00Z",
+            "startedAt": "2026-11-14T02:00:00Z",
+            "checkSuite": {
+              "workflowRun": {
+                "databaseId": 2,
+                "event": "pull_request",
+                "workflow": {
+                  "name": "Verify"
+                }
+              }
+            }
+          }
+        ],
+        "rollup": "FAILURE"
+      },
+      "out": {
+        "collapsed": [
+          {
+            "name": "verify",
+            "workflow": "Verify",
+            "kind": "check",
+            "status": "COMPLETED",
+            "conclusion": "FAILURE",
+            "state": "failing",
+            "at": "2026-11-14T01:00:00Z",
+            "run_id": 1,
+            "event": "pull_request",
+            "earlier": true
+          },
+          {
+            "name": "verify",
+            "workflow": "Verify",
+            "kind": "check",
+            "status": "COMPLETED",
+            "conclusion": "SUCCESS",
+            "state": "green",
+            "at": "2026-11-14T02:00:00Z",
+            "run_id": 2,
+            "event": "pull_request",
+            "superseded": 0
+          }
+        ],
+        "summary": {
+          "state": "failing",
+          "rollup": "FAILURE",
+          "total": 2,
+          "superseded": 0,
+          "failing": [
+            "verify (an earlier run)"
+          ],
+          "cancelled": [],
+          "pending": [],
+          "action_required": [],
+          "green": 1,
+          "skipped": 0,
+          "false_red": false
+        },
+        "rollup_for_gate": [
+          {
+            "__typename": "CheckRun",
+            "name": "verify",
+            "status": "COMPLETED",
+            "conclusion": "FAILURE"
+          },
+          {
+            "__typename": "CheckRun",
+            "name": "verify",
+            "status": "COMPLETED",
+            "conclusion": "SUCCESS"
+          }
+        ]
+      }
+    },
+    {
+      "name": "success then cancelled stays cancelled",
+      "fn": "checks",
+      "args": {
+        "contexts": [
+          {
+            "__typename": "CheckRun",
+            "name": "verify",
+            "status": "COMPLETED",
+            "conclusion": "SUCCESS",
+            "completedAt": "2026-11-14T01:00:00Z",
+            "startedAt": "2026-11-14T01:00:00Z",
+            "checkSuite": {
+              "workflowRun": {
+                "databaseId": 1,
+                "event": "pull_request",
+                "workflow": {
+                  "name": "Verify"
+                }
+              }
+            }
+          },
+          {
+            "__typename": "CheckRun",
+            "name": "verify",
+            "status": "COMPLETED",
+            "conclusion": "CANCELLED",
+            "completedAt": "2026-11-14T02:00:00Z",
+            "startedAt": "2026-11-14T02:00:00Z",
+            "checkSuite": {
+              "workflowRun": {
+                "databaseId": 1,
+                "event": "pull_request",
+                "workflow": {
+                  "name": "Verify"
+                }
+              }
+            }
+          }
+        ],
+        "rollup": null
+      },
+      "out": {
+        "collapsed": [
+          {
+            "name": "verify",
+            "workflow": "Verify",
+            "kind": "check",
+            "status": "COMPLETED",
+            "conclusion": "CANCELLED",
+            "state": "cancelled",
+            "at": "2026-11-14T02:00:00Z",
+            "run_id": 1,
+            "event": "pull_request",
+            "superseded": 1
+          }
+        ],
+        "summary": {
+          "state": "cancelled",
+          "rollup": null,
+          "total": 1,
+          "superseded": 1,
+          "failing": [],
+          "cancelled": [
+            "verify"
+          ],
+          "pending": [],
+          "action_required": [],
+          "green": 0,
+          "skipped": 0,
+          "false_red": false
+        },
+        "rollup_for_gate": [
+          {
+            "__typename": "CheckRun",
+            "name": "verify",
+            "status": "COMPLETED",
+            "conclusion": "CANCELLED"
+          }
+        ]
+      }
+    },
+    {
+      "name": "the same job name in two workflows is two checks",
+      "fn": "checks",
+      "args": {
+        "contexts": [
+          {
+            "__typename": "CheckRun",
+            "name": "build",
+            "status": "COMPLETED",
+            "conclusion": "FAILURE",
+            "completedAt": "2026-11-14T01:00:00Z",
+            "startedAt": "2026-11-14T01:00:00Z",
+            "checkSuite": {
+              "workflowRun": {
+                "databaseId": 1,
+                "event": "pull_request",
+                "workflow": {
+                  "name": "CI"
+                }
+              }
+            }
+          },
+          {
+            "__typename": "CheckRun",
+            "name": "build",
+            "status": "COMPLETED",
+            "conclusion": "SUCCESS",
+            "completedAt": "2026-11-14T02:00:00Z",
+            "startedAt": "2026-11-14T02:00:00Z",
+            "checkSuite": {
+              "workflowRun": {
+                "databaseId": 1,
+                "event": "pull_request",
+                "workflow": {
+                  "name": "Docs"
+                }
+              }
+            }
+          }
+        ],
+        "rollup": null
+      },
+      "out": {
+        "collapsed": [
+          {
+            "name": "build",
+            "workflow": "CI",
+            "kind": "check",
+            "status": "COMPLETED",
+            "conclusion": "FAILURE",
+            "state": "failing",
+            "at": "2026-11-14T01:00:00Z",
+            "run_id": 1,
+            "event": "pull_request",
+            "superseded": 0
+          },
+          {
+            "name": "build",
+            "workflow": "Docs",
+            "kind": "check",
+            "status": "COMPLETED",
+            "conclusion": "SUCCESS",
+            "state": "green",
+            "at": "2026-11-14T02:00:00Z",
+            "run_id": 1,
+            "event": "pull_request",
+            "superseded": 0
+          }
+        ],
+        "summary": {
+          "state": "failing",
+          "rollup": null,
+          "total": 2,
+          "superseded": 0,
+          "failing": [
+            "CI / build"
+          ],
+          "cancelled": [],
+          "pending": [],
+          "action_required": [],
+          "green": 1,
+          "skipped": 0,
+          "false_red": false
+        },
+        "rollup_for_gate": [
+          {
+            "__typename": "CheckRun",
+            "name": "build",
+            "status": "COMPLETED",
+            "conclusion": "FAILURE"
+          },
+          {
+            "__typename": "CheckRun",
+            "name": "build",
+            "status": "COMPLETED",
+            "conclusion": "SUCCESS"
+          }
+        ]
+      }
+    },
+    {
+      "name": "status contexts and the gh shape",
+      "fn": "checks",
+      "args": {
+        "contexts": [
+          {
+            "__typename": "StatusContext",
+            "context": "ci/legacy",
+            "state": "PENDING",
+            "createdAt": "2026-11-14T01:00:00Z"
+          },
+          {
+            "name": "lint",
+            "workflowName": "CI",
+            "status": "IN_PROGRESS",
+            "conclusion": "",
+            "startedAt": "2026-11-14T01:00:00Z",
+            "completedAt": "0001-01-01T00:00:00Z",
+            "detailsUrl": "https://github.com/o/app/actions/runs/42/job/9"
+          }
+        ],
+        "rollup": null
+      },
+      "out": {
+        "collapsed": [
+          {
+            "name": "ci/legacy",
+            "workflow": "",
+            "kind": "status",
+            "status": "COMPLETED",
+            "conclusion": "PENDING",
+            "state": "pending",
+            "at": "2026-11-14T01:00:00Z",
+            "superseded": 0
+          },
+          {
+            "name": "lint",
+            "workflow": "CI",
+            "kind": "check",
+            "status": "IN_PROGRESS",
+            "conclusion": "",
+            "state": "pending",
+            "at": "2026-11-14T01:00:00Z",
+            "url": "https://github.com/o/app/actions/runs/42/job/9",
+            "run_id": 42,
+            "superseded": 0
+          }
+        ],
+        "summary": {
+          "state": "pending",
+          "rollup": null,
+          "total": 2,
+          "superseded": 0,
+          "failing": [],
+          "cancelled": [],
+          "pending": [
+            "ci/legacy",
+            "CI / lint"
+          ],
+          "action_required": [],
+          "green": 0,
+          "skipped": 0,
+          "false_red": false
+        },
+        "rollup_for_gate": [
+          {
+            "__typename": "StatusContext",
+            "context": "ci/legacy",
+            "state": "PENDING"
+          },
+          {
+            "__typename": "CheckRun",
+            "name": "lint",
+            "status": "IN_PROGRESS",
+            "conclusion": ""
+          }
+        ]
+      }
+    },
+    {
+      "name": "no checks",
+      "fn": "checks",
+      "args": {
+        "contexts": [],
+        "rollup": null
+      },
+      "out": {
+        "collapsed": [],
+        "summary": {
+          "state": "none",
+          "rollup": null,
+          "total": 0,
+          "superseded": 0,
+          "failing": [],
+          "cancelled": [],
+          "pending": [],
+          "action_required": [],
+          "green": 0,
+          "skipped": 0,
+          "false_red": false
+        },
+        "rollup_for_gate": []
+      }
+    },
+    {
+      "name": "all skipped",
+      "fn": "checks",
+      "args": {
+        "contexts": [
+          {
+            "__typename": "CheckRun",
+            "name": "x",
+            "status": "COMPLETED",
+            "conclusion": "SKIPPED",
+            "completedAt": "2026-11-14T01:00:00Z",
+            "startedAt": "2026-11-14T01:00:00Z",
+            "checkSuite": {
+              "workflowRun": {
+                "databaseId": 1,
+                "event": "pull_request",
+                "workflow": {
+                  "name": "Verify"
+                }
+              }
+            }
+          }
+        ],
+        "rollup": null
+      },
+      "out": {
+        "collapsed": [
+          {
+            "name": "x",
+            "workflow": "Verify",
+            "kind": "check",
+            "status": "COMPLETED",
+            "conclusion": "SKIPPED",
+            "state": "skipped",
+            "at": "2026-11-14T01:00:00Z",
+            "run_id": 1,
+            "event": "pull_request",
+            "superseded": 0
+          }
+        ],
+        "summary": {
+          "state": "skipped",
+          "rollup": null,
+          "total": 1,
+          "superseded": 0,
+          "failing": [],
+          "cancelled": [],
+          "pending": [],
+          "action_required": [],
+          "green": 0,
+          "skipped": 1,
+          "false_red": false
+        },
+        "rollup_for_gate": [
+          {
+            "__typename": "CheckRun",
+            "name": "x",
+            "status": "COMPLETED",
+            "conclusion": "SKIPPED"
+          }
+        ]
+      }
+    },
+    {
+      "name": "the readiness report's own status is never one of the checks",
+      "fn": "checks",
+      "args": {
+        "contexts": [
+          {
+            "__typename": "CheckRun",
+            "name": "verify",
+            "status": "COMPLETED",
+            "conclusion": "SUCCESS",
+            "completedAt": "2026-11-14T01:00:00Z",
+            "startedAt": "2026-11-14T01:00:00Z",
+            "checkSuite": {
+              "workflowRun": {
+                "databaseId": 1,
+                "event": "pull_request",
+                "workflow": {
+                  "name": "Verify"
+                }
+              }
+            }
+          },
+          {
+            "__typename": "StatusContext",
+            "context": "Merge readiness",
+            "state": "PENDING",
+            "createdAt": "2026-11-14T02:00:00Z"
+          }
+        ],
+        "rollup": "PENDING"
+      },
+      "out": {
+        "collapsed": [
+          {
+            "name": "verify",
+            "workflow": "Verify",
+            "kind": "check",
+            "status": "COMPLETED",
+            "conclusion": "SUCCESS",
+            "state": "green",
+            "at": "2026-11-14T01:00:00Z",
+            "run_id": 1,
+            "event": "pull_request",
+            "superseded": 0
+          }
+        ],
+        "summary": {
+          "state": "green",
+          "rollup": "PENDING",
+          "total": 1,
+          "superseded": 0,
+          "failing": [],
+          "cancelled": [],
+          "pending": [],
+          "action_required": [],
+          "green": 1,
+          "skipped": 0,
+          "false_red": false
+        },
+        "rollup_for_gate": [
+          {
+            "__typename": "CheckRun",
+            "name": "verify",
+            "status": "COMPLETED",
+            "conclusion": "SUCCESS"
+          }
+        ]
+      }
+    }
+  ]
+}

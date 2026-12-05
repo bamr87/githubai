@@ -1,149 +1,132 @@
-# GitHubAI — the Claude Code SDLC framework
+# githubai — GitHub and AI across the SDLC
 
-> GitHubAI's direction is to become the ultimate open home for all things AI-assisted software delivery: data, tools, resources and transparency, with an installable Claude Code SDLC loop, reviewable workflows and maintainer-held authorization for everyone ([constitution](docs/constitution.md) §1).
+> githubai integrates GitHub and AI across the software-delivery life cycle wherever you work: one engine behind a web app, a VS Code extension, a hostable core for any OS or container, a CLI and MCP, plus Claude Code lanes that run inside GitHub Actions, with a person in charge of every write ([constitution](docs/constitution.md) § 1).
 
 [![CI](https://github.com/bamr87/githubai/actions/workflows/ci.yml/badge.svg)](https://github.com/bamr87/githubai/actions/workflows/ci.yml) [![License](https://img.shields.io/github/license/bamr87/githubai)](LICENSE)
 
 ## Overview
 
-Wire [Claude Code](https://claude.com/claude-code) into every stage of a repository's lifecycle with one install command. Claude triages every issue, implements approved work, reviews every PR, safely auto-merges minor updates, runs weekly maintenance, and drafts releases — as GitHub Actions, with **Claude Code OAuth as the default auth**, no servers required.
+Working across many repositories and organizations means many tabs, no single view of what waits on whom, and writes that are easy to fire by mistake. githubai gives you one console for core GitHub work, for any account, organization or repository: your repositories, issues, Actions runs and every open pull request in a workspace, with who moves next and why. Every write it makes is a plan you preview, confirm and can audit, made with your own token, so GitHub's permissions decide.
 
-GitHubAI is three things at once:
+AI comes in two places, and githubai itself calls no model. The **Claude lanes** run in each repository's own GitHub Actions on that repository's own `CLAUDE_CODE_OAUTH_TOKEN`: triage, label-gated implementation, review, a guarded auto-merge, weekly maintenance and release drafting. **Your own agent** (Claude Code, VS Code agent mode, Cursor) reads through githubai's MCP tools and proposes plans that a person applies (from 0.9.0).
 
-- **A framework** — reusable, hardened workflows and a composite action you reference at a ref, so every adopting repo upgrades by bumping one tag.
-- **A template** — repo-type profiles (library, webapp, service, cli, github-action, docs, data, template) that set standards based on what your repo *is* and what it's *for*.
-- **A GitHub App** — a [multi-tenant webhook relay](app/) that routes org-wide events into the same workflows, with org-level policy and a read-only activity dashboard, for orgs that would rather install once than add stubs everywhere.
+The console's design comes from the Harness Console, the console its maintainer uses to run his own few dozen repositories (the [bamr87 hub](https://github.com/bamr87/bamr87)), generalized for any repository or organization: the same information architecture, keymap and dense tables, on an open toolkit (Tailwind, shadcn/ui, Radix).
 
-## Features
+## Surfaces
 
-Seven workflows cover the lifecycle, from first issue to release:
+| Surface | What it is | Since |
+| --- | --- | --- |
+| **The command** | `githubai serve` on macOS, Linux or Windows (Node 22.13 or newer): the core and the web UI on 127.0.0.1:4400, with your `gh` login or `GH_TOKEN`; `githubai doctor` | 0.8.0 |
+| **The container** | The repository's `Dockerfile` (published as `ghcr.io/bamr87/githubai`), multi-arch, non-root: bring-your-own-token by default, so each user's browser tab brings its own token and the core keeps none | 0.8.0 |
+| **The web app** | The React UI the core serves: Home, Repos, a repository (issues, pull requests, runs, workflows), the PR queue, Audit; the ⌘K palette and keymap | 0.8.0 |
+| **VS Code** | The extension `bamr87.githubai`: the same core in-process on the editor's GitHub sign-in, the same pages in a panel, native confirms; no port, and the panel never holds your token | 0.8.0 (panel), 0.9.0 (trees, status bar, MCP) |
+| **CLI and MCP** | `githubai <command> --json` and `githubai mcp` for any MCP client; agents propose, people apply | 0.9.0 |
+| **Browser-direct** | The web app with the core running in your tab against api.github.com | 0.9.0 |
+| **GitHub itself** | The reusable `claude-*.yml` lanes, profiles and the one-command installer | kept from v1 |
 
-| Workflow | Trigger | What Claude does |
-|----------|---------|------------------|
-| [`claude.yml`](.github/workflows/claude.yml) | `@claude` mention, issue assignment | Interactive: answers, fixes, implements whatever you ask |
-| [`claude-triage.yml`](.github/workflows/claude-triage.yml) | issue opened/reopened | Labels type/priority/size, finds duplicates, asks clarifying questions |
-| [`claude-implement.yml`](.github/workflows/claude-implement.yml) | `claude:implement` label | Builds the issue on a branch, runs your tests, opens a PR |
-| [`claude-review.yml`](.github/workflows/claude-review.yml) | PR opened/ready, `claude:review` label | Reviews against your repo type's standards, inline comments + verdict |
-| [`claude-auto-merge.yml`](.github/workflows/claude-auto-merge.yml) | `claude:auto-merge` label, trusted bot PRs | Read-only safety verdict; approves and enables auto-merge only for low-risk minor changes |
-| [`claude-maintenance.yml`](.github/workflows/claude-maintenance.yml) | weekly cron, manual | Docs drift, TODO sweep, dependency report, stale nudges, health report |
-| [`claude-release.yml`](.github/workflows/claude-release.yml) | tag push, manual | Categorized release notes; version-bump release PRs |
-
-Each workflow doubles as a reusable workflow (`workflow_call`), which is exactly how installed repos consume them: behavior in [docs/workflows.md](docs/workflows.md), the generated input/permission contract in [docs/reference/workflows.md](docs/reference/workflows.md).
+What ships in each release, and what comes after, is in the [rebuild plan](docs/rebuild-plan.md) and the [PRD](docs/PRD.md).
 
 ## Quick start
 
-Adopt it in any repo in about two minutes:
+What works today is a clone. You need Node.js 22.13 or newer; this builds the command and the web UI, then serves them on recorded fixtures of a fictional organization, with no token and no network:
 
 ```bash
-# from your repo's root
+git clone https://github.com/bamr87/githubai && cd githubai/packages
+npm ci && npm run build
+node cli/dist/githubai.mjs serve --demo --open
+```
+
+On your own github.com data, githubai reads `GH_TOKEN`, then `GITHUB_TOKEN`, then your GitHub CLI login (a GitHub Enterprise Server takes its own token: see [getting started](docs/getting-started.md)):
+
+```bash
+gh auth login
+node cli/dist/githubai.mjs serve --open
+```
+
+In a container built from the repository root, where each browser tab connects with its own token:
+
+```bash
+docker build -t githubai .
+docker run --rm -p 4400:4400 -v githubai-data:/data githubai
+```
+
+Open it at http://127.0.0.1:4400 on the machine that runs it. To reach it by another name (a server, or a TLS proxy in front of it), add `-e GITHUBAI_ALLOWED_HOSTS=githubai.example.com`: the core answers any other `Host` with 421.
+
+After the 0.8.0 release is published, the same runs without a clone as `npx githubai@0.8.0 serve --demo --open` and `docker run --rm -p 4400:4400 -v githubai-data:/data ghcr.io/bamr87/githubai:0.8.0`, and the VS Code extension installs from `githubai-0.8.0.vsix` on the [release](https://github.com/bamr87/githubai/releases) (then run **githubai: Open**). Publishing needs two things from the maintainer: the repository's `NPM_TOKEN` secret, without which the release skips npm, and the `ghcr.io/bamr87/githubai` package made public after its first push, without which anonymous pulls are denied. Run `npx githubai@0.8.0` only once the release page lists the npm package.
+
+The Claude lanes in any repository, in about two minutes:
+
+```bash
 curl -fsSL https://raw.githubusercontent.com/bamr87/githubai/main/setup/install.sh | bash -s -- --labels
-
-# authenticate: Claude Code OAuth token is the default for every workflow
-claude setup-token
-gh secret set CLAUDE_CODE_OAUTH_TOKEN
+claude setup-token && gh secret set CLAUDE_CODE_OAUTH_TOKEN
 ```
 
-Then install the [Claude GitHub App](https://github.com/apps/claude) on the repo, set `repo.purpose` in the generated `.github/githubai.yml`, and open an issue — Claude triages it within minutes. Full walkthrough: [docs/getting-started.md](docs/getting-started.md).
+Every path is explained in [docs/getting-started.md](docs/getting-started.md).
 
-## How it works
+## How a write works
 
-```mermaid
-flowchart LR
-    I[Issue opened] --> T[Claude triages<br/>labels, dedupe, questions]
-    T -->|"claude:implement" label| M[Claude implements<br/>branch + PR]
-    M --> R[Claude reviews<br/>standards + inline findings]
-    H[Human PRs] --> R
-    D[dependabot / renovate] --> A[Claude safety gate<br/>structured verdict]
-    R -->|minor + clean| A
-    A -->|approve + auto-merge<br/>waits for checks| G[Merged]
-    S[Weekly cron] --> W[Claude maintenance<br/>docs drift, TODOs, health]
-    V[Tag push] --> N[Claude release notes]
-```
+1. You choose an action, say "Re-run failed jobs" on a run. githubai reads the run's current state and shows a preview: the target, what it observed, what the action will do, and a plan id that covers all of it.
+2. You confirm in githubai's dialog (a native modal in VS Code).
+3. githubai reads the run again. If anything changed since the preview, it refuses and says what moved; if you no longer have permission, or the plan is older than 15 minutes, or it was made by someone else, it refuses too.
+4. It writes with your own token and records an audit row: who, where, how the request authenticated (`via`: the VS Code panel, the launch or access key, your own bearer token, or demo), what, and the outcome. The core works out `via` itself; a client cannot choose it.
 
-Every box runs `anthropics/claude-code-action@v1` authenticated OAuth-first, and every prompt is grounded in your repo's resolved standards: framework defaults ← repo-type profile ← your `.github/githubai.yml`.
+The confirm is enforced by the surfaces githubai ships: the web dialog, the VS Code modal (which drops any confirm the panel sends) and, from 0.9.0, MCP tools with no apply tool. The HTTP API itself applies a plan for anyone holding a credential that could make the same write on GitHub anyway (the launch key, the access key, or their own token), so a script with your key is not stopped by it. No token is stored at rest and no GitHub text is stored at all. [docs/security.md](docs/security.md) and [docs/DATA-HANDLING.md](docs/DATA-HANDLING.md) give the full model.
 
-## Standards from repo type and purpose
+## The Claude lanes
 
-The [profiles](profiles/) encode what "good" means per repo type — a library gets semver-compatibility review focus, a webapp gets migration-safety and security focus, a GitHub Action repo gets injection and pinning focus. Your `.github/githubai.yml` picks the type, states the purpose, and overrides anything:
+Seven reusable workflows cover the life cycle, from first issue to release:
 
-```yaml
-repo:
-  type: library
-  purpose: "Date-parsing library consumed by our billing services."
-automation:
-  auto_merge:
-    enabled: true            # dependabot patch bumps merge themselves when green
-standards:
-  test_command: npm test
-```
+| Workflow | Trigger | What Claude does |
+| --- | --- | --- |
+| [`claude.yml`](.github/workflows/claude.yml) | `@claude` mention, issue assignment | Interactive: answers, fixes, implements whatever you ask |
+| [`claude-triage.yml`](.github/workflows/claude-triage.yml) | Issue opened or reopened | Labels type, priority and size, finds duplicates, asks clarifying questions |
+| [`claude-implement.yml`](.github/workflows/claude-implement.yml) | `claude:implement` label | Builds the issue on a branch, runs your tests, opens a pull request |
+| [`claude-review.yml`](.github/workflows/claude-review.yml) | Pull request opened or ready, `claude:review` label | Reviews against your repository type's standards, inline comments and a verdict |
+| [`claude-auto-merge.yml`](.github/workflows/claude-auto-merge.yml) | `claude:auto-merge` label, trusted bot pull requests | A read-only safety verdict; approves and enables auto-merge only for low-risk minor changes |
+| [`claude-maintenance.yml`](.github/workflows/claude-maintenance.yml) | Weekly cron, manual | Docs drift, a TODO sweep, a dependency report, stale nudges, a health report |
+| [`claude-release.yml`](.github/workflows/claude-release.yml) | Tag push, manual | Categorized release notes; version-bump release pull requests |
 
-Schema reference: [docs/configuration.md](docs/configuration.md). Labels are the control plane: `claude:implement` authorizes work, `claude:auto-merge` nominates a PR for the merge lane, `claude:skip` opts anything out, `claude:needs-human` is Claude escalating to you.
+Each is a reusable workflow (`workflow_call`) that installed repositories call at a ref: behavior in [docs/workflows.md](docs/workflows.md), the generated contract in [docs/reference/workflows.md](docs/reference/workflows.md). Standards come from repo-type [profiles](profiles/) (library, webapp, service, cli, github-action, docs, data, template) merged with your `.github/githubai.yml` ([docs/configuration.md](docs/configuration.md)). Labels are the control plane: `claude:implement` authorizes work, `claude:auto-merge` nominates a pull request for the merge lane, `claude:skip` opts anything out, `claude:needs-human` is Claude asking for you. The console reaches these lanes only through labels you apply as yourself.
 
-## Auth: Claude Code OAuth by default
-
-Every workflow authenticates with `CLAUDE_CODE_OAUTH_TOKEN` (from `claude setup-token` — included in Claude subscriptions); the `ANTHROPIC_API_KEY` fallback is disabled for now. One org-level secret can power every repo. Threat model, permissions, and the auto-merge safety design: [docs/security.md](docs/security.md).
-
-## The agent's own GitHub identity
-
-Optionally, register your own [agent identity App](app/identity/README.md) in one step (`python3 app/identity/register.py`) and store its two secrets. Every lane then writes as your bot: commits, pull requests, comments and labels. A local or web Claude Code session gets the same identity: it pushes a `claude/` branch and `agent-handoff.yml` opens the pull request as the bot. So the agent's work is authored by the agent, `CODEOWNERS` asks you to review it, and your approval is the one that lets it merge, since GitHub never lets the bot approve its own pull request. Without the App, every lane behaves as before.
-
-## Org-scale: app mode
-
-Installing stubs in fifty repositories is fine; governing fifty repositories from fifty files is not. [App mode](app/README.md) swaps the per-repo event stubs for one GitHub App: events reach a small Cloudflare Worker that verifies them, applies your organization's policy, and fires `repository_dispatch` into each repo's workflows. What it does **not** change is where Claude runs or whose token it uses — execution stays in each repository's own Actions with that repository's own `CLAUDE_CODE_OAUTH_TOKEN`. The relay holds no code, no credentials, and no model traffic ([full inventory](app/DATA-HANDLING.md)).
-
-Org policy lives in your own `.github` repository as `.github/githubai-org.yml` and is subtractive by design — it can keep events from reaching repositories, never grant a repository something its own config disabled:
-
-```yaml
-org:
-  repos:
-    exclude: ["legacy-*"]     # these repos see no automation
-automation:
-  auto_merge:
-    enabled: false            # no repo in this org enters the auto-merge lane
-```
-
-Signing in to the relay shows what it did with every delivery — dispatched, ignored, blocked by policy, or failed — which is the one question a router owes you. Deploy it with [`app/OPERATIONS.md`](app/OPERATIONS.md); it runs on Cloudflare's free tier.
-
-## Migrating from GitHubAI v0.x
-
-The Django/React application that previously lived here (last release v0.5.3) was replaced by this framework; every v0 capability has a lighter successor. See [docs/migration-v0.md](docs/migration-v0.md).
+Every lane authenticates with `CLAUDE_CODE_OAUTH_TOKEN` only (from `claude setup-token`, included in Claude subscriptions). Optionally, your own [agent identity App](app/identity/README.md) makes every lane write as your bot, so the agent's work is authored by the agent and approved by you. Org-wide routing through a GitHub App relay ([app/](app/README.md)) is frozen while the core's webhook router replaces it in 1.0.
 
 ## Documentation
 
-The [docs index](docs/README.md) lists every document with a one-line summary: [getting started](docs/getting-started.md), the [configuration schema](docs/configuration.md), [workflow behavior](docs/workflows.md), the [security model](docs/security.md), [architecture](docs/architecture.md), and the generated [workflow contract](docs/reference/workflows.md) and [label taxonomy](docs/reference/labels.md).
+The [docs index](docs/README.md) lists every document with a one-line summary. Start with [getting started](docs/getting-started.md); then the [architecture](docs/architecture.md), the [security model](docs/security.md), [data handling](docs/DATA-HANDLING.md), the [configuration schema](docs/configuration.md) and [workflow behavior](docs/workflows.md). The rules are the [constitution](docs/constitution.md) and the requirements the [PRD](docs/PRD.md); decisions are in [docs/adr/](docs/adr/README.md). The Django/React application that lived here before v0.6 was replaced long ago; [docs/migration-v0.md](docs/migration-v0.md) maps where each capability went.
 
 ## Project structure
 
 ```text
-.github/workflows/   the framework: reusable claude-*.yml + this repo's CI
-actions/load-config/ composite action resolving profile + repo config
-profiles/            repo-type standards (the "based on type and purpose" part)
+packages/            the product: engine, github, core, cli, web, vscode (npm workspace root)
+.github/workflows/   the reusable claude-*.yml lanes + this repo's CI and release
+actions/             load-config (profile + repo config) and agent-identity
+profiles/            repo-type standards
 template/            what the installer copies into adopting repos
 setup/install.sh     the one-command installer
-app/                 GitHub App: manifest, multi-tenant relay, operations docs
-docs/                getting started, configuration, workflows, security, architecture; reference/ is generated
-tests/               self-tests keeping the framework honest
-tools/               docs generators and the vendored markdown prose gate
-ai-seed/             the imported ai-seed project (see below)
+app/                 the GitHub App relay (frozen until 1.0) and the agent identity App
+docs/                constitution, PRD, architecture, security, data handling, ADRs; reference/ is generated
+features/            the feature catalog
+verify/              how to run the app as a user and the user scenarios
+tests/               pytest for the Actions half and the repository contracts
+tools/               docs generators, the prose gate, the hub parity and drift tools
+Dockerfile           the container image
 ```
 
-This repo runs its own framework — the workflows above are live here, configured by [.github/githubai.yml](.github/githubai.yml) with the `template` profile. If the machinery doesn't work on itself, it doesn't ship.
-
-[`ai-seed/`](ai-seed/) is [bamr87/ai-seed](https://github.com/bamr87/ai-seed) — a plantable kernel that lets a repository germinate from a written concept and grow one draft PR at a time — imported with its full history. It is reference material, not part of the framework: its workflows sit under `ai-seed/.github/workflows/` and never run from a subdirectory, and its tests are outside this repo's `testpaths`. Run it from that directory (`cd ai-seed && python3 tools/seed.py --help`).
+This repository runs its own lanes, configured by [.github/githubai.yml](.github/githubai.yml).
 
 ## Development
 
 ```bash
-pip install -r requirements-dev.txt
-python3 -m pytest -q                       # structure + convention tests (incl. generated docs freshness)
-(cd app/relay && npm test)                 # relay tests: Node 20+, no dependencies, no Cloudflare account
+cd packages && npm ci && npm run check    # biome, typecheck, tests, build
+node cli/dist/githubai.mjs serve --demo --open
+cd .. && pip install -r requirements-dev.txt && python3 -m pytest -q
 ```
 
-The full command list, conventions, sync duties and invariants for humans and AI agents live in [AGENTS.md](AGENTS.md).
+The full command list, conventions, sync duties and invariants for people and AI agents are in [AGENTS.md](AGENTS.md).
 
 ## Contributing
 
-Contributions are welcome via pull request. Use [Conventional Commits](https://www.conventionalcommits.org/) and keep the CI checks green. The fleet-wide workflow is described in the hub's [CONTRIBUTING.md](https://github.com/bamr87/bamr87/blob/main/CONTRIBUTING.md). AI agents start with [AGENTS.md](AGENTS.md); [CLAUDE.md](CLAUDE.md) imports it for Claude Code.
+Contributions are welcome by pull request. Use [Conventional Commits](https://www.conventionalcommits.org/) and keep CI green. The fleet-wide workflow is described in the hub's [CONTRIBUTING.md](https://github.com/bamr87/bamr87/blob/main/CONTRIBUTING.md). AI agents start with [AGENTS.md](AGENTS.md); [CLAUDE.md](CLAUDE.md) imports it for Claude Code.
 
 Found a vulnerability? Report it privately as [SECURITY.md](SECURITY.md) describes, never in a public issue.
 

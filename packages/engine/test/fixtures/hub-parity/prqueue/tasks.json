@@ -1,0 +1,161 @@
+{
+  "schema": "githubai.hub-parity/v1",
+  "source": "tools/fleetcore/prqueue.py",
+  "now": "2026-11-15T12:00:00Z",
+  "policy": "hub-policy.json",
+  "cases": [
+    {
+      "name": "the template's options are set aside",
+      "fn": "tasks_of",
+      "args": {
+        "body": "## Type Of Change\n\n- [ ] Bug fix\n- [x] New feature\n- [ ] Breaking change\n\n## Verification\n\n- [x] Docs updated\n- [ ] **CI is green**: tests, lint and build\n* [ ] `Backlog of record` is updated\n"
+      },
+      "out": {
+        "total": 6,
+        "done": 2,
+        "open": 2,
+        "options": 2,
+        "items": [
+          "CI is green: tests, lint and build",
+          "Backlog of record is updated"
+        ],
+        "ci_open": true,
+        "ci_items": 1
+      }
+    },
+    {
+      "name": "no checkbox",
+      "fn": "tasks_of",
+      "args": {
+        "body": "no checkbox here"
+      },
+      "out": null
+    },
+    {
+      "name": "no body",
+      "fn": "tasks_of",
+      "args": {
+        "body": null
+      },
+      "out": null
+    },
+    {
+      "name": "every box ticked",
+      "fn": "tasks_of",
+      "args": {
+        "body": "- [x] done\n- [X] also done"
+      },
+      "out": {
+        "total": 2,
+        "done": 2,
+        "open": 0,
+        "options": 0,
+        "items": [],
+        "ci_open": false,
+        "ci_items": 0
+      }
+    },
+    {
+      "name": "a CI claim and manual work",
+      "fn": "tasks_of",
+      "args": {
+        "body": "- [x] Docs updated\n- [ ] **CI is green**\n- [ ] Manual check on a phone\n- [ ] Bug fix\n"
+      },
+      "out": {
+        "total": 4,
+        "done": 1,
+        "open": 2,
+        "options": 1,
+        "items": [
+          "CI is green",
+          "Manual check on a phone"
+        ],
+        "ci_open": true,
+        "ci_items": 1
+      }
+    },
+    {
+      "name": "two CI claims",
+      "fn": "tasks_of",
+      "args": {
+        "body": "- [ ] Tests pass: not run; no code changed\n- [ ] CI is green (checks running).\n"
+      },
+      "out": {
+        "total": 2,
+        "done": 0,
+        "open": 2,
+        "options": 0,
+        "items": [
+          "Tests pass: not run; no code changed",
+          "CI is green (checks running)."
+        ],
+        "ci_open": true,
+        "ci_items": 2
+      }
+    },
+    {
+      "name": "is a CI claim: Manual tests pass on a phone",
+      "fn": "is_ci_claim",
+      "args": {
+        "text": "Manual tests pass on a phone"
+      },
+      "out": false
+    },
+    {
+      "name": "is a CI claim: Smoke checks pass on staging",
+      "fn": "is_ci_claim",
+      "args": {
+        "text": "Smoke checks pass on staging"
+      },
+      "out": false
+    },
+    {
+      "name": "is a CI claim: Tests pass locally on my mac",
+      "fn": "is_ci_claim",
+      "args": {
+        "text": "Tests pass locally on my mac"
+      },
+      "out": false
+    },
+    {
+      "name": "is a CI claim: Run the app: checks pass in a browser",
+      "fn": "is_ci_claim",
+      "args": {
+        "text": "Run the app: checks pass in a browser"
+      },
+      "out": false
+    },
+    {
+      "name": "is a CI claim: CI is green",
+      "fn": "is_ci_claim",
+      "args": {
+        "text": "CI is green"
+      },
+      "out": true
+    },
+    {
+      "name": "is a CI claim: All checks pass",
+      "fn": "is_ci_claim",
+      "args": {
+        "text": "All checks pass"
+      },
+      "out": true
+    },
+    {
+      "name": "is a CI claim: Checks are green",
+      "fn": "is_ci_claim",
+      "args": {
+        "text": "Checks are green"
+      },
+      "out": true
+    },
+    {
+      "name": "is a CI claim: Tests pass",
+      "fn": "is_ci_claim",
+      "args": {
+        "text": "Tests pass"
+      },
+      "out": true
+    }
+  ]
+}

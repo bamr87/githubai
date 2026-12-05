@@ -19,73 +19,169 @@ repo: bamr87/githubai
 features:
   - id: GHAI-001
     title: "One-command install of the Claude lanes"
-    description: "Installs issue triage, label-gated implementation, PR review, auto-merge, weekly maintenance and release drafting, authenticated by the repo's CLAUDE_CODE_OAUTH_TOKEN (PRD MVP story 1)."
+    description: "Installs issue triage, label-gated implementation, PR review, auto-merge, weekly maintenance and release drafting, authenticated by the repo's CLAUDE_CODE_OAUTH_TOKEN; kept unchanged by the rebuild (PRD v2 FR30)."
     implemented: true
     status: shipped
-    prd: ["§1"]
+    prd: [ FR30 ]
     surface: cli
     link: "setup"
     docs: "README.md"
   - id: GHAI-002
     title: "Repo-type profiles"
-    description: "`.github/githubai.yml` declares repo type and purpose; behaviour follows the matching profile (PRD MVP story 2)."
+    description: "`.github/githubai.yml` declares repo type and purpose; behaviour follows the matching profile (PRD v2 FR30)."
     implemented: true
     status: shipped
-    prd: ["§1"]
+    prd: [ FR30 ]
     surface: infra
     link: "profiles"
     docs: "README.md"
   - id: GHAI-003
     title: "Issue triage"
-    description: "Classifies, deduplicates and asks clarifying questions on under-specified issues (story 3)."
+    description: "Classifies, deduplicates and asks clarifying questions on under-specified issues (PRD v2 FR30)."
     implemented: true
     status: shipped
-    prd: ["§1"]
+    prd: [ FR30 ]
     surface: infra
     link: ".github/workflows/claude-triage.yml"
     docs: "README.md"
   - id: GHAI-004
     title: "Implement and auto-merge lanes"
-    description: "claude:implement produces a tested PR; claude:auto-merge gives a safety verdict and merges low-risk green PRs (story 4)."
+    description: "claude:implement produces a tested PR; claude:auto-merge gives a safety verdict and merges low-risk green PRs. No githubai surface dispatches these lanes directly; the console reaches them through labels (PRD v2 FR30, constitution I7)."
     implemented: true
     status: shipped
-    prd: ["§1"]
+    prd: [ FR30 ]
     surface: infra
     link: ".github/workflows/claude-implement.yml"
     docs: "README.md"
   - id: GHAI-005
     title: "PR review, maintenance and release lanes"
-    description: "claude-review, claude-maintenance (weekly) and claude-release (release drafting) workflows (story 1)."
+    description: "claude-review, claude-maintenance (weekly) and claude-release (release drafting) workflows (PRD v2 FR30)."
     implemented: true
     status: shipped
-    prd: ["§1"]
+    prd: [ FR30 ]
     surface: infra
     link: ".github/workflows/claude-review.yml"
     docs: "README.md"
   - id: GHAI-006
     title: "GitHub App relay and org policy"
-    description: "Route events through a GitHub App relay instead of per-repo stubs; narrow automation org-wide from one policy file (story 5, P1)."
+    description: "Route events through a GitHub App relay instead of per-repo stubs; narrow automation org-wide from one policy file. Frozen since the rebuild: P4 ports it into the core's webhook router and deletes app/relay/ (PRD v2 FR46, ADR 0007)."
     implemented: true
     status: shipped
-    prd: ["§1"]
+    prd: [ FR46 ]
     surface: api
     link: "app"
     docs: "README.md"
   - id: GHAI-007
     title: "Constitution missions"
-    description: "One direction statement and exactly three numbered missions in constitution §1, with matching README and AGENTS.md taglines linked to that section."
-    implemented: true
-    status: planned
-    prd: [MR1]
+    description: "The v1 constitution's direction statement and three missions (amendment 0002, never ratified). Deprecated by amendment 0003: constitution v2 section 1 states the rebuild's missions, and the v1 requirement MR1 is retired with the v1 PRD."
+    implemented: false
+    status: deprecated
+    prd: [ TBD ]
     surface: docs
-    link: "docs/constitution.md"
-    docs: "docs/PRD.md"
+    link: "docs/history/v1/constitution.md"
+    docs: "docs/amendments/0003-constitution-v2.md"
   - id: GHAI-008
     title: "The agent identity App"
-    description: "An optional private GitHub App the maintainer registers in one step (app/identity/register.py, manifest flow on 127.0.0.1): with AGENT_APP_CLIENT_ID and AGENT_APP_PRIVATE_KEY set, every claude*.yml lane mints its one-hour installation token and writes as its bot (claude-code-action github_token, bot_id, bot_name; gh steps), so the agent's commits, pull requests, comments and labels are authored by a bot the maintainer reviews and approves, and CI runs on its pull requests; without them every lane is unchanged. agent-handoff.yml opens a session's claude/ branch as a draft pull request from the bot and requests the pusher's review; app/identity/agent_token.py runs a local command or Claude Code session as the bot without printing the token (ADR 0006)."
+    description: "An optional private GitHub App the maintainer registers in one step (app/identity/register.py, manifest flow on 127.0.0.1): with AGENT_APP_CLIENT_ID and AGENT_APP_PRIVATE_KEY set, every claude*.yml lane mints its one-hour installation token and writes as its bot (claude-code-action github_token, bot_id, bot_name; gh steps), so the agent's commits, pull requests, comments and labels are authored by a bot the maintainer reviews and approves, and CI runs on its pull requests; without them every lane is unchanged. agent-handoff.yml opens a session's claude/ branch as a draft pull request from the bot and requests the pusher's review; app/identity/agent_token.py runs a local command or Claude Code session as the bot without printing the token (ADR 0006; kept by the rebuild, PRD v2 FR47)."
     implemented: true
     status: shipped
-    prd: ["§1"]
+    prd: [ FR47 ]
     surface: infra
     link: "app/identity"
     docs: "app/identity/README.md"
+  - id: GHAI-009
+    title: "The hostable core and the container"
+    description: "githubai serve runs the core and the web UI on macOS, Linux or Windows (Node 22.13 or newer), bound to 127.0.0.1:4400 with a per-launch token that is never written to disk, on the operator's token from GH_TOKEN or GITHUB_TOKEN (github.com only), GH_ENTERPRISE_TOKEN or GITHUB_ENTERPRISE_TOKEN (a GitHub Enterprise Server), or the GitHub CLI; --demo serves recorded fixtures of a fictional organization with no token and no network; githubai doctor reports the token source and kind, scopes, rate limit, mode and data directory, never the token. The container image (built from the repository's Dockerfile, published as ghcr.io/bamr87/githubai) runs the same bundle as a non-root user in bring-your-own-token mode by default, and answers a server or proxy name named with --allowed-host or GITHUBAI_ALLOWED_HOSTS. A network bind without an auth mode is refused. P0 (0.8.0); partial until its verify scenarios pass."
+    implemented: true
+    status: partial
+    prd: [ FR38, FR44, FR1, FR2 ]
+    surface: cli
+    link: "packages/cli"
+    docs: "docs/getting-started.md"
+    tests:
+      - packages/cli/test/bind.test.ts
+      - packages/cli/test/tokens.test.ts
+      - packages/cli/test/serve.test.ts
+      - packages/cli/test/bundle.test.ts
+      - packages/core/test/guards.test.ts
+      - packages/core/test/custody.test.ts
+    scenarios:
+      - verify/scenarios/smoke-home.yml
+  - id: GHAI-010
+    title: "The web UI shell"
+    description: "The console's frontend for any repository or organization: a sidebar generated from one route registry, a header with the workspace switcher (the user's account and every organization the token can see, or the user's own account and why when GitHub refuses to list organizations), sign-in state and a rate chip, the command palette, keymap v1, light and dark themes and the Improve this page widget; Home shows the identity, token kind, scopes, rate limit and mode, and the Connect form in bring-your-own-token mode; an organization whose SAML single sign-on has not authorized the token shows GitHub's own authorization link, and a list GitHub left incomplete says what was left out. P0 (0.8.0); partial until its verify scenarios pass."
+    implemented: true
+    status: partial
+    prd: [ FR39, FR3 ]
+    surface: ui
+    link: "/"
+    docs: "docs/architecture.md"
+    tests:
+      - packages/web/e2e/smoke.spec.ts
+    scenarios:
+      - verify/scenarios/smoke-home.yml
+    verified:
+      date: 2026-12-03
+      by: agent
+    evidence:
+      - test/evidence/smoke-home/
+      - test/evidence/rebuild-p0/
+  - id: GHAI-011
+    title: "The PR queue"
+    description: "Every open pull request in a workspace in one view: superseded check runs collapsed, a checks summary, readiness with its items, the gate verdict under the workspace policy, who moves next (maintainer, author, agent or CI), groups and filters; parity with the hub console's PR rows is held by fixtures generated from the hub's own tests. A workspace of many hundreds of open pull requests is read inside a time budget over a few requests, the search kept a minute and resumed, the newest detail first, and answered partial with what is not read yet; checks past the first 100 of a head commit take GitHub's rollup as their floor and are never shown green; an unknown workspace answers 404 as the repository list does. A green pull request the policy lets the repository's own auto-merge lane take is listed for the maintainer to hand to that lane by its label; merge and close are not built and nothing merges. P0 (0.8.0); partial until its verify scenario passes."
+    implemented: true
+    status: partial
+    prd: [ FR18 ]
+    surface: ui
+    link: "/prs"
+    docs: "docs/architecture.md"
+    tests:
+      - packages/engine/test/prs.parity.test.ts
+      - packages/engine/test/prs.unit.test.ts
+      - packages/core/test/queue.test.ts
+      - packages/core/test/routes.test.ts
+    scenarios:
+      - verify/scenarios/pr-queue.yml
+    verified:
+      date: 2026-12-03
+      by: agent
+    evidence:
+      - test/evidence/pr-queue/
+      - test/evidence/rebuild-p0/
+  - id: GHAI-012
+    title: "Repositories, issues, runs and run plans"
+    description: "A workspace's repositories with live permission badges; a repository's issues, pull requests, Actions runs with their jobs, and workflows; Re-run failed jobs (offered only for a failed, cancelled or timed-out run within GitHub's 30 days) and Cancel on a run as plans: a preview of the target, its observed state and the effect, a confirm, a live re-check that refuses with 409 when the run moved, 404 for another login's plan, 403 for a user without push permission and 410 after 15 minutes, a run GitHub still refuses reported as that run's own result while the others are tried, and an audit row per operation on the Audit page, recording how the request authenticated. Logins of Enterprise Managed Users (`name_shortcode`) work as workspaces and owners. P0 (0.8.0); partial until its verify scenario passes."
+    implemented: true
+    status: partial
+    prd: [ FR4, FR5, FR8, FR9, FR26, FR28 ]
+    surface: ui
+    link: "/repos"
+    docs: "docs/security.md"
+    tests:
+      - packages/engine/test/plan.test.ts
+      - packages/core/test/plans.test.ts
+      - packages/core/test/routes.test.ts
+      - packages/web/e2e/plan.spec.ts
+    scenarios:
+      - verify/scenarios/repo-runs.yml
+    verified:
+      date: 2026-12-03
+      by: agent
+    evidence:
+      - test/evidence/repo-runs/
+      - test/evidence/rebuild-p0/
+  - id: GHAI-013
+    title: "The VS Code extension"
+    description: "The bamr87.githubai extension: githubai.open shows the same Repos, repository and PR queue pages in a webview panel, with the core in-process on the editor's own GitHub session; no TCP port, no token in any bridge message, a webview CSP with connect-src none, and applies confirmed in a native modal. P0 is the skeleton; the trees, status bar, local and remote cores and MCP registration follow in P1 (0.9.0)."
+    implemented: true
+    status: partial
+    prd: [ FR40 ]
+    surface: ui
+    link: "packages/vscode"
+    docs: "docs/getting-started.md"
+    tests:
+      - packages/vscode/test/bridge.test.ts
+      - packages/vscode/test/webview.test.ts
+      - packages/vscode/test/webview.browser.test.ts
+    evidence:
+      - test/evidence/rebuild-p0/

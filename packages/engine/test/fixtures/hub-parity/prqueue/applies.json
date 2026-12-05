@@ -1,0 +1,1464 @@
+{
+  "schema": "githubai.hub-parity/v1",
+  "source": "tools/fleetcore/prqueue.py",
+  "now": "2026-11-15T12:00:00Z",
+  "policy": "hub-policy.json",
+  "cases": [
+    {
+      "name": "comment: a never-merge repo",
+      "fn": "applies",
+      "args": {
+        "action": "comment",
+        "rec": {
+          "id": "PR_1",
+          "repo": "o/noagents",
+          "number": 7,
+          "title": "docs: fix a typo",
+          "author": "bamr87",
+          "bot": false,
+          "labels": [],
+          "created_at": "2026-11-10T00:00:00Z",
+          "updated_at": "2026-11-14T00:00:00Z",
+          "draft": false,
+          "head": "docs/typo",
+          "base": "main",
+          "enrich": {
+            "checks": "SUCCESS",
+            "mergeable": "MERGEABLE",
+            "merge_state": "CLEAN"
+          }
+        },
+        "detail": {
+          "read": true,
+          "head_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "mergeable": "MERGEABLE",
+          "merge_state": "CLEAN",
+          "review": null,
+          "repo": {
+            "merge_commit": true,
+            "squash": true,
+            "rebase": false,
+            "private": false,
+            "default_branch": "main"
+          },
+          "files": [
+            {
+              "path": "docs/guide.md",
+              "change": "MODIFIED"
+            }
+          ],
+          "files_total": 1,
+          "contexts": [
+            {
+              "__typename": "CheckRun",
+              "name": "verify",
+              "status": "COMPLETED",
+              "conclusion": "SUCCESS",
+              "completedAt": "2026-11-14T01:00:00Z",
+              "startedAt": "2026-11-14T01:00:00Z",
+              "checkSuite": {
+                "workflowRun": {
+                  "databaseId": 1,
+                  "event": "pull_request",
+                  "workflow": {
+                    "name": "Verify"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "out": true
+    },
+    {
+      "name": "ready: a never-merge repo",
+      "fn": "applies",
+      "args": {
+        "action": "ready",
+        "rec": {
+          "id": "PR_1",
+          "repo": "o/noagents",
+          "number": 7,
+          "title": "docs: fix a typo",
+          "author": "bamr87",
+          "bot": false,
+          "labels": [],
+          "created_at": "2026-11-10T00:00:00Z",
+          "updated_at": "2026-11-14T00:00:00Z",
+          "draft": false,
+          "head": "docs/typo",
+          "base": "main",
+          "enrich": {
+            "checks": "SUCCESS",
+            "mergeable": "MERGEABLE",
+            "merge_state": "CLEAN"
+          }
+        },
+        "detail": {
+          "read": true,
+          "head_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "mergeable": "MERGEABLE",
+          "merge_state": "CLEAN",
+          "review": null,
+          "repo": {
+            "merge_commit": true,
+            "squash": true,
+            "rebase": false,
+            "private": false,
+            "default_branch": "main"
+          },
+          "files": [
+            {
+              "path": "docs/guide.md",
+              "change": "MODIFIED"
+            }
+          ],
+          "files_total": 1,
+          "contexts": [
+            {
+              "__typename": "CheckRun",
+              "name": "verify",
+              "status": "COMPLETED",
+              "conclusion": "SUCCESS",
+              "completedAt": "2026-11-14T01:00:00Z",
+              "startedAt": "2026-11-14T01:00:00Z",
+              "checkSuite": {
+                "workflowRun": {
+                  "databaseId": 1,
+                  "event": "pull_request",
+                  "workflow": {
+                    "name": "Verify"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "out": false
+    },
+    {
+      "name": "update-branch: behind its base",
+      "fn": "applies",
+      "args": {
+        "action": "update-branch",
+        "rec": {
+          "id": "PR_1",
+          "repo": "o/app",
+          "number": 7,
+          "title": "docs: fix a typo",
+          "author": "bamr87",
+          "bot": false,
+          "labels": [],
+          "created_at": "2026-11-10T00:00:00Z",
+          "updated_at": "2026-11-14T00:00:00Z",
+          "draft": false,
+          "head": "docs/typo",
+          "base": "main",
+          "enrich": {
+            "checks": "SUCCESS",
+            "mergeable": "MERGEABLE",
+            "merge_state": "CLEAN"
+          }
+        },
+        "detail": {
+          "read": true,
+          "head_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "mergeable": "MERGEABLE",
+          "merge_state": "BEHIND",
+          "review": null,
+          "repo": {
+            "merge_commit": true,
+            "squash": true,
+            "rebase": false,
+            "private": false,
+            "default_branch": "main"
+          },
+          "files": [
+            {
+              "path": "docs/guide.md",
+              "change": "MODIFIED"
+            }
+          ],
+          "files_total": 1,
+          "contexts": [
+            {
+              "__typename": "CheckRun",
+              "name": "verify",
+              "status": "COMPLETED",
+              "conclusion": "SUCCESS",
+              "completedAt": "2026-11-14T01:00:00Z",
+              "startedAt": "2026-11-14T01:00:00Z",
+              "checkSuite": {
+                "workflowRun": {
+                  "databaseId": 1,
+                  "event": "pull_request",
+                  "workflow": {
+                    "name": "Verify"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "out": true
+    },
+    {
+      "name": "update-branch: failing while unstable",
+      "fn": "applies",
+      "args": {
+        "action": "update-branch",
+        "rec": {
+          "id": "PR_1",
+          "repo": "o/app",
+          "number": 7,
+          "title": "docs: fix a typo",
+          "author": "bamr87",
+          "bot": false,
+          "labels": [],
+          "created_at": "2026-11-10T00:00:00Z",
+          "updated_at": "2026-11-14T00:00:00Z",
+          "draft": false,
+          "head": "docs/typo",
+          "base": "main",
+          "enrich": {
+            "checks": "SUCCESS",
+            "mergeable": "MERGEABLE",
+            "merge_state": "CLEAN"
+          }
+        },
+        "detail": {
+          "read": true,
+          "head_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "mergeable": "MERGEABLE",
+          "merge_state": "UNSTABLE",
+          "review": null,
+          "repo": {
+            "merge_commit": true,
+            "squash": true,
+            "rebase": false,
+            "private": false,
+            "default_branch": "main"
+          },
+          "files": [
+            {
+              "path": "docs/guide.md",
+              "change": "MODIFIED"
+            }
+          ],
+          "files_total": 1,
+          "contexts": [
+            {
+              "__typename": "CheckRun",
+              "name": "ci",
+              "status": "COMPLETED",
+              "conclusion": "FAILURE",
+              "completedAt": "2026-11-14T01:00:00Z",
+              "startedAt": "2026-11-14T01:00:00Z",
+              "checkSuite": {
+                "workflowRun": {
+                  "databaseId": 1,
+                  "event": "pull_request",
+                  "workflow": {
+                    "name": "Verify"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "out": true
+    },
+    {
+      "name": "rerun: failing while unstable",
+      "fn": "applies",
+      "args": {
+        "action": "rerun",
+        "rec": {
+          "id": "PR_1",
+          "repo": "o/app",
+          "number": 7,
+          "title": "docs: fix a typo",
+          "author": "bamr87",
+          "bot": false,
+          "labels": [],
+          "created_at": "2026-11-10T00:00:00Z",
+          "updated_at": "2026-11-14T00:00:00Z",
+          "draft": false,
+          "head": "docs/typo",
+          "base": "main",
+          "enrich": {
+            "checks": "SUCCESS",
+            "mergeable": "MERGEABLE",
+            "merge_state": "CLEAN"
+          }
+        },
+        "detail": {
+          "read": true,
+          "head_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "mergeable": "MERGEABLE",
+          "merge_state": "UNSTABLE",
+          "review": null,
+          "repo": {
+            "merge_commit": true,
+            "squash": true,
+            "rebase": false,
+            "private": false,
+            "default_branch": "main"
+          },
+          "files": [
+            {
+              "path": "docs/guide.md",
+              "change": "MODIFIED"
+            }
+          ],
+          "files_total": 1,
+          "contexts": [
+            {
+              "__typename": "CheckRun",
+              "name": "ci",
+              "status": "COMPLETED",
+              "conclusion": "FAILURE",
+              "completedAt": "2026-11-14T01:00:00Z",
+              "startedAt": "2026-11-14T01:00:00Z",
+              "checkSuite": {
+                "workflowRun": {
+                  "databaseId": 1,
+                  "event": "pull_request",
+                  "workflow": {
+                    "name": "Verify"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "out": true
+    },
+    {
+      "name": "agent: failing while unstable",
+      "fn": "applies",
+      "args": {
+        "action": "agent",
+        "rec": {
+          "id": "PR_1",
+          "repo": "o/app",
+          "number": 7,
+          "title": "docs: fix a typo",
+          "author": "bamr87",
+          "bot": false,
+          "labels": [],
+          "created_at": "2026-11-10T00:00:00Z",
+          "updated_at": "2026-11-14T00:00:00Z",
+          "draft": false,
+          "head": "docs/typo",
+          "base": "main",
+          "enrich": {
+            "checks": "SUCCESS",
+            "mergeable": "MERGEABLE",
+            "merge_state": "CLEAN"
+          }
+        },
+        "detail": {
+          "read": true,
+          "head_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "mergeable": "MERGEABLE",
+          "merge_state": "UNSTABLE",
+          "review": null,
+          "repo": {
+            "merge_commit": true,
+            "squash": true,
+            "rebase": false,
+            "private": false,
+            "default_branch": "main"
+          },
+          "files": [
+            {
+              "path": "docs/guide.md",
+              "change": "MODIFIED"
+            }
+          ],
+          "files_total": 1,
+          "contexts": [
+            {
+              "__typename": "CheckRun",
+              "name": "ci",
+              "status": "COMPLETED",
+              "conclusion": "FAILURE",
+              "completedAt": "2026-11-14T01:00:00Z",
+              "startedAt": "2026-11-14T01:00:00Z",
+              "checkSuite": {
+                "workflowRun": {
+                  "databaseId": 1,
+                  "event": "pull_request",
+                  "workflow": {
+                    "name": "Verify"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "out": true
+    },
+    {
+      "name": "ready: plain",
+      "fn": "applies",
+      "args": {
+        "action": "ready",
+        "rec": {
+          "id": "PR_1",
+          "repo": "o/app",
+          "number": 7,
+          "title": "docs: fix a typo",
+          "author": "bamr87",
+          "bot": false,
+          "labels": [],
+          "created_at": "2026-11-10T00:00:00Z",
+          "updated_at": "2026-11-14T00:00:00Z",
+          "draft": false,
+          "head": "docs/typo",
+          "base": "main",
+          "enrich": {
+            "checks": "SUCCESS",
+            "mergeable": "MERGEABLE",
+            "merge_state": "CLEAN"
+          }
+        },
+        "detail": {
+          "read": true,
+          "head_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "mergeable": "MERGEABLE",
+          "merge_state": "CLEAN",
+          "review": null,
+          "repo": {
+            "merge_commit": true,
+            "squash": true,
+            "rebase": false,
+            "private": false,
+            "default_branch": "main"
+          },
+          "files": [
+            {
+              "path": "docs/guide.md",
+              "change": "MODIFIED"
+            }
+          ],
+          "files_total": 1,
+          "contexts": [
+            {
+              "__typename": "CheckRun",
+              "name": "verify",
+              "status": "COMPLETED",
+              "conclusion": "SUCCESS",
+              "completedAt": "2026-11-14T01:00:00Z",
+              "startedAt": "2026-11-14T01:00:00Z",
+              "checkSuite": {
+                "workflowRun": {
+                  "databaseId": 1,
+                  "event": "pull_request",
+                  "workflow": {
+                    "name": "Verify"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "out": false
+    },
+    {
+      "name": "update-branch: plain",
+      "fn": "applies",
+      "args": {
+        "action": "update-branch",
+        "rec": {
+          "id": "PR_1",
+          "repo": "o/app",
+          "number": 7,
+          "title": "docs: fix a typo",
+          "author": "bamr87",
+          "bot": false,
+          "labels": [],
+          "created_at": "2026-11-10T00:00:00Z",
+          "updated_at": "2026-11-14T00:00:00Z",
+          "draft": false,
+          "head": "docs/typo",
+          "base": "main",
+          "enrich": {
+            "checks": "SUCCESS",
+            "mergeable": "MERGEABLE",
+            "merge_state": "CLEAN"
+          }
+        },
+        "detail": {
+          "read": true,
+          "head_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "mergeable": "MERGEABLE",
+          "merge_state": "CLEAN",
+          "review": null,
+          "repo": {
+            "merge_commit": true,
+            "squash": true,
+            "rebase": false,
+            "private": false,
+            "default_branch": "main"
+          },
+          "files": [
+            {
+              "path": "docs/guide.md",
+              "change": "MODIFIED"
+            }
+          ],
+          "files_total": 1,
+          "contexts": [
+            {
+              "__typename": "CheckRun",
+              "name": "verify",
+              "status": "COMPLETED",
+              "conclusion": "SUCCESS",
+              "completedAt": "2026-11-14T01:00:00Z",
+              "startedAt": "2026-11-14T01:00:00Z",
+              "checkSuite": {
+                "workflowRun": {
+                  "databaseId": 1,
+                  "event": "pull_request",
+                  "workflow": {
+                    "name": "Verify"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "out": false
+    },
+    {
+      "name": "rerun: plain",
+      "fn": "applies",
+      "args": {
+        "action": "rerun",
+        "rec": {
+          "id": "PR_1",
+          "repo": "o/app",
+          "number": 7,
+          "title": "docs: fix a typo",
+          "author": "bamr87",
+          "bot": false,
+          "labels": [],
+          "created_at": "2026-11-10T00:00:00Z",
+          "updated_at": "2026-11-14T00:00:00Z",
+          "draft": false,
+          "head": "docs/typo",
+          "base": "main",
+          "enrich": {
+            "checks": "SUCCESS",
+            "mergeable": "MERGEABLE",
+            "merge_state": "CLEAN"
+          }
+        },
+        "detail": {
+          "read": true,
+          "head_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "mergeable": "MERGEABLE",
+          "merge_state": "CLEAN",
+          "review": null,
+          "repo": {
+            "merge_commit": true,
+            "squash": true,
+            "rebase": false,
+            "private": false,
+            "default_branch": "main"
+          },
+          "files": [
+            {
+              "path": "docs/guide.md",
+              "change": "MODIFIED"
+            }
+          ],
+          "files_total": 1,
+          "contexts": [
+            {
+              "__typename": "CheckRun",
+              "name": "verify",
+              "status": "COMPLETED",
+              "conclusion": "SUCCESS",
+              "completedAt": "2026-11-14T01:00:00Z",
+              "startedAt": "2026-11-14T01:00:00Z",
+              "checkSuite": {
+                "workflowRun": {
+                  "databaseId": 1,
+                  "event": "pull_request",
+                  "workflow": {
+                    "name": "Verify"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "out": false
+    },
+    {
+      "name": "comment: plain",
+      "fn": "applies",
+      "args": {
+        "action": "comment",
+        "rec": {
+          "id": "PR_1",
+          "repo": "o/app",
+          "number": 7,
+          "title": "docs: fix a typo",
+          "author": "bamr87",
+          "bot": false,
+          "labels": [],
+          "created_at": "2026-11-10T00:00:00Z",
+          "updated_at": "2026-11-14T00:00:00Z",
+          "draft": false,
+          "head": "docs/typo",
+          "base": "main",
+          "enrich": {
+            "checks": "SUCCESS",
+            "mergeable": "MERGEABLE",
+            "merge_state": "CLEAN"
+          }
+        },
+        "detail": {
+          "read": true,
+          "head_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "mergeable": "MERGEABLE",
+          "merge_state": "CLEAN",
+          "review": null,
+          "repo": {
+            "merge_commit": true,
+            "squash": true,
+            "rebase": false,
+            "private": false,
+            "default_branch": "main"
+          },
+          "files": [
+            {
+              "path": "docs/guide.md",
+              "change": "MODIFIED"
+            }
+          ],
+          "files_total": 1,
+          "contexts": [
+            {
+              "__typename": "CheckRun",
+              "name": "verify",
+              "status": "COMPLETED",
+              "conclusion": "SUCCESS",
+              "completedAt": "2026-11-14T01:00:00Z",
+              "startedAt": "2026-11-14T01:00:00Z",
+              "checkSuite": {
+                "workflowRun": {
+                  "databaseId": 1,
+                  "event": "pull_request",
+                  "workflow": {
+                    "name": "Verify"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "out": true
+    },
+    {
+      "name": "needs-amr: plain",
+      "fn": "applies",
+      "args": {
+        "action": "gate-label",
+        "rec": {
+          "id": "PR_1",
+          "repo": "o/app",
+          "number": 7,
+          "title": "docs: fix a typo",
+          "author": "bamr87",
+          "bot": false,
+          "labels": [],
+          "created_at": "2026-11-10T00:00:00Z",
+          "updated_at": "2026-11-14T00:00:00Z",
+          "draft": false,
+          "head": "docs/typo",
+          "base": "main",
+          "enrich": {
+            "checks": "SUCCESS",
+            "mergeable": "MERGEABLE",
+            "merge_state": "CLEAN"
+          }
+        },
+        "detail": {
+          "read": true,
+          "head_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "mergeable": "MERGEABLE",
+          "merge_state": "CLEAN",
+          "review": null,
+          "repo": {
+            "merge_commit": true,
+            "squash": true,
+            "rebase": false,
+            "private": false,
+            "default_branch": "main"
+          },
+          "files": [
+            {
+              "path": "docs/guide.md",
+              "change": "MODIFIED"
+            }
+          ],
+          "files_total": 1,
+          "contexts": [
+            {
+              "__typename": "CheckRun",
+              "name": "verify",
+              "status": "COMPLETED",
+              "conclusion": "SUCCESS",
+              "completedAt": "2026-11-14T01:00:00Z",
+              "startedAt": "2026-11-14T01:00:00Z",
+              "checkSuite": {
+                "workflowRun": {
+                  "databaseId": 1,
+                  "event": "pull_request",
+                  "workflow": {
+                    "name": "Verify"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "out": true
+    },
+    {
+      "name": "ask: plain",
+      "fn": "applies",
+      "args": {
+        "action": "ask",
+        "rec": {
+          "id": "PR_1",
+          "repo": "o/app",
+          "number": 7,
+          "title": "docs: fix a typo",
+          "author": "bamr87",
+          "bot": false,
+          "labels": [],
+          "created_at": "2026-11-10T00:00:00Z",
+          "updated_at": "2026-11-14T00:00:00Z",
+          "draft": false,
+          "head": "docs/typo",
+          "base": "main",
+          "enrich": {
+            "checks": "SUCCESS",
+            "mergeable": "MERGEABLE",
+            "merge_state": "CLEAN"
+          }
+        },
+        "detail": {
+          "read": true,
+          "head_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "mergeable": "MERGEABLE",
+          "merge_state": "CLEAN",
+          "review": null,
+          "repo": {
+            "merge_commit": true,
+            "squash": true,
+            "rebase": false,
+            "private": false,
+            "default_branch": "main"
+          },
+          "files": [
+            {
+              "path": "docs/guide.md",
+              "change": "MODIFIED"
+            }
+          ],
+          "files_total": 1,
+          "contexts": [
+            {
+              "__typename": "CheckRun",
+              "name": "verify",
+              "status": "COMPLETED",
+              "conclusion": "SUCCESS",
+              "completedAt": "2026-11-14T01:00:00Z",
+              "startedAt": "2026-11-14T01:00:00Z",
+              "checkSuite": {
+                "workflowRun": {
+                  "databaseId": 1,
+                  "event": "pull_request",
+                  "workflow": {
+                    "name": "Verify"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "out": true
+    },
+    {
+      "name": "decide: plain",
+      "fn": "applies",
+      "args": {
+        "action": "decide",
+        "rec": {
+          "id": "PR_1",
+          "repo": "o/app",
+          "number": 7,
+          "title": "docs: fix a typo",
+          "author": "bamr87",
+          "bot": false,
+          "labels": [],
+          "created_at": "2026-11-10T00:00:00Z",
+          "updated_at": "2026-11-14T00:00:00Z",
+          "draft": false,
+          "head": "docs/typo",
+          "base": "main",
+          "enrich": {
+            "checks": "SUCCESS",
+            "mergeable": "MERGEABLE",
+            "merge_state": "CLEAN"
+          }
+        },
+        "detail": {
+          "read": true,
+          "head_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "mergeable": "MERGEABLE",
+          "merge_state": "CLEAN",
+          "review": null,
+          "repo": {
+            "merge_commit": true,
+            "squash": true,
+            "rebase": false,
+            "private": false,
+            "default_branch": "main"
+          },
+          "files": [
+            {
+              "path": "docs/guide.md",
+              "change": "MODIFIED"
+            }
+          ],
+          "files_total": 1,
+          "contexts": [
+            {
+              "__typename": "CheckRun",
+              "name": "verify",
+              "status": "COMPLETED",
+              "conclusion": "SUCCESS",
+              "completedAt": "2026-11-14T01:00:00Z",
+              "startedAt": "2026-11-14T01:00:00Z",
+              "checkSuite": {
+                "workflowRun": {
+                  "databaseId": 1,
+                  "event": "pull_request",
+                  "workflow": {
+                    "name": "Verify"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "out": false
+    },
+    {
+      "name": "agent: plain",
+      "fn": "applies",
+      "args": {
+        "action": "agent",
+        "rec": {
+          "id": "PR_1",
+          "repo": "o/app",
+          "number": 7,
+          "title": "docs: fix a typo",
+          "author": "bamr87",
+          "bot": false,
+          "labels": [],
+          "created_at": "2026-11-10T00:00:00Z",
+          "updated_at": "2026-11-14T00:00:00Z",
+          "draft": false,
+          "head": "docs/typo",
+          "base": "main",
+          "enrich": {
+            "checks": "SUCCESS",
+            "mergeable": "MERGEABLE",
+            "merge_state": "CLEAN"
+          }
+        },
+        "detail": {
+          "read": true,
+          "head_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "mergeable": "MERGEABLE",
+          "merge_state": "CLEAN",
+          "review": null,
+          "repo": {
+            "merge_commit": true,
+            "squash": true,
+            "rebase": false,
+            "private": false,
+            "default_branch": "main"
+          },
+          "files": [
+            {
+              "path": "docs/guide.md",
+              "change": "MODIFIED"
+            }
+          ],
+          "files_total": 1,
+          "contexts": [
+            {
+              "__typename": "CheckRun",
+              "name": "verify",
+              "status": "COMPLETED",
+              "conclusion": "SUCCESS",
+              "completedAt": "2026-11-14T01:00:00Z",
+              "startedAt": "2026-11-14T01:00:00Z",
+              "checkSuite": {
+                "workflowRun": {
+                  "databaseId": 1,
+                  "event": "pull_request",
+                  "workflow": {
+                    "name": "Verify"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "out": false
+    },
+    {
+      "name": "ask: a question on it",
+      "fn": "applies",
+      "args": {
+        "action": "ask",
+        "rec": {
+          "id": "PR_1",
+          "repo": "o/app",
+          "number": 7,
+          "title": "docs: fix a typo",
+          "author": "bamr87",
+          "bot": false,
+          "labels": [],
+          "created_at": "2026-11-10T00:00:00Z",
+          "updated_at": "2026-11-14T00:00:00Z",
+          "draft": false,
+          "head": "docs/typo",
+          "base": "main",
+          "enrich": {
+            "checks": "SUCCESS",
+            "mergeable": "MERGEABLE",
+            "merge_state": "CLEAN"
+          }
+        },
+        "detail": {
+          "read": true,
+          "head_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "mergeable": "MERGEABLE",
+          "merge_state": "CLEAN",
+          "review": null,
+          "repo": {
+            "merge_commit": true,
+            "squash": true,
+            "rebase": false,
+            "private": false,
+            "default_branch": "main"
+          },
+          "files": [
+            {
+              "path": "docs/guide.md",
+              "change": "MODIFIED"
+            }
+          ],
+          "files_total": 1,
+          "contexts": [
+            {
+              "__typename": "CheckRun",
+              "name": "verify",
+              "status": "COMPLETED",
+              "conclusion": "SUCCESS",
+              "completedAt": "2026-11-14T01:00:00Z",
+              "startedAt": "2026-11-14T01:00:00Z",
+              "checkSuite": {
+                "workflowRun": {
+                  "databaseId": 1,
+                  "event": "pull_request",
+                  "workflow": {
+                    "name": "Verify"
+                  }
+                }
+              }
+            }
+          ],
+          "decisions": [
+            {
+              "id": "ship-the-importer-behind-a-flag",
+              "question": "Ship the importer behind a flag, or on for everyone?",
+              "options": [
+                {
+                  "key": "A",
+                  "text": "Behind a flag",
+                  "chosen": false
+                },
+                {
+                  "key": "B",
+                  "text": "On for everyone",
+                  "chosen": false
+                }
+              ],
+              "suggested": "A",
+              "suggested_why": "the importer has no rollback yet",
+              "context": "Two repos call it today.\nBoth pin v1.",
+              "asked_by": "claude-code",
+              "asked_at": "2026-11-15",
+              "open": true
+            }
+          ]
+        }
+      },
+      "out": true
+    },
+    {
+      "name": "decide: a question on it",
+      "fn": "applies",
+      "args": {
+        "action": "decide",
+        "rec": {
+          "id": "PR_1",
+          "repo": "o/app",
+          "number": 7,
+          "title": "docs: fix a typo",
+          "author": "bamr87",
+          "bot": false,
+          "labels": [],
+          "created_at": "2026-11-10T00:00:00Z",
+          "updated_at": "2026-11-14T00:00:00Z",
+          "draft": false,
+          "head": "docs/typo",
+          "base": "main",
+          "enrich": {
+            "checks": "SUCCESS",
+            "mergeable": "MERGEABLE",
+            "merge_state": "CLEAN"
+          }
+        },
+        "detail": {
+          "read": true,
+          "head_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "mergeable": "MERGEABLE",
+          "merge_state": "CLEAN",
+          "review": null,
+          "repo": {
+            "merge_commit": true,
+            "squash": true,
+            "rebase": false,
+            "private": false,
+            "default_branch": "main"
+          },
+          "files": [
+            {
+              "path": "docs/guide.md",
+              "change": "MODIFIED"
+            }
+          ],
+          "files_total": 1,
+          "contexts": [
+            {
+              "__typename": "CheckRun",
+              "name": "verify",
+              "status": "COMPLETED",
+              "conclusion": "SUCCESS",
+              "completedAt": "2026-11-14T01:00:00Z",
+              "startedAt": "2026-11-14T01:00:00Z",
+              "checkSuite": {
+                "workflowRun": {
+                  "databaseId": 1,
+                  "event": "pull_request",
+                  "workflow": {
+                    "name": "Verify"
+                  }
+                }
+              }
+            }
+          ],
+          "decisions": [
+            {
+              "id": "ship-the-importer-behind-a-flag",
+              "question": "Ship the importer behind a flag, or on for everyone?",
+              "options": [
+                {
+                  "key": "A",
+                  "text": "Behind a flag",
+                  "chosen": false
+                },
+                {
+                  "key": "B",
+                  "text": "On for everyone",
+                  "chosen": false
+                }
+              ],
+              "suggested": "A",
+              "suggested_why": "the importer has no rollback yet",
+              "context": "Two repos call it today.\nBoth pin v1.",
+              "asked_by": "claude-code",
+              "asked_at": "2026-11-15",
+              "open": true
+            }
+          ]
+        }
+      },
+      "out": true
+    },
+    {
+      "name": "ready: a private draft",
+      "fn": "applies",
+      "args": {
+        "action": "ready",
+        "rec": {
+          "id": "PR_1",
+          "repo": "o/app",
+          "number": 7,
+          "title": "docs: fix a typo",
+          "author": "bamr87",
+          "bot": false,
+          "labels": [],
+          "created_at": "2026-11-10T00:00:00Z",
+          "updated_at": "2026-11-14T00:00:00Z",
+          "draft": true,
+          "head": "docs/typo",
+          "base": "main",
+          "enrich": {
+            "checks": "SUCCESS",
+            "mergeable": "MERGEABLE",
+            "merge_state": "CLEAN"
+          },
+          "private": true
+        },
+        "detail": {
+          "read": true,
+          "head_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "mergeable": "MERGEABLE",
+          "merge_state": "CLEAN",
+          "review": null,
+          "repo": {
+            "merge_commit": true,
+            "squash": true,
+            "rebase": false,
+            "private": false,
+            "default_branch": "main"
+          },
+          "files": [
+            {
+              "path": "docs/guide.md",
+              "change": "MODIFIED"
+            }
+          ],
+          "files_total": 1,
+          "contexts": [
+            {
+              "__typename": "CheckRun",
+              "name": "ci",
+              "status": "COMPLETED",
+              "conclusion": "FAILURE",
+              "completedAt": "2026-11-14T01:00:00Z",
+              "startedAt": "2026-11-14T01:00:00Z",
+              "checkSuite": {
+                "workflowRun": {
+                  "databaseId": 1,
+                  "event": "pull_request",
+                  "workflow": {
+                    "name": "Verify"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "out": true
+    },
+    {
+      "name": "agent: a private draft",
+      "fn": "applies",
+      "args": {
+        "action": "agent",
+        "rec": {
+          "id": "PR_1",
+          "repo": "o/app",
+          "number": 7,
+          "title": "docs: fix a typo",
+          "author": "bamr87",
+          "bot": false,
+          "labels": [],
+          "created_at": "2026-11-10T00:00:00Z",
+          "updated_at": "2026-11-14T00:00:00Z",
+          "draft": true,
+          "head": "docs/typo",
+          "base": "main",
+          "enrich": {
+            "checks": "SUCCESS",
+            "mergeable": "MERGEABLE",
+            "merge_state": "CLEAN"
+          },
+          "private": true
+        },
+        "detail": {
+          "read": true,
+          "head_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "mergeable": "MERGEABLE",
+          "merge_state": "CLEAN",
+          "review": null,
+          "repo": {
+            "merge_commit": true,
+            "squash": true,
+            "rebase": false,
+            "private": false,
+            "default_branch": "main"
+          },
+          "files": [
+            {
+              "path": "docs/guide.md",
+              "change": "MODIFIED"
+            }
+          ],
+          "files_total": 1,
+          "contexts": [
+            {
+              "__typename": "CheckRun",
+              "name": "ci",
+              "status": "COMPLETED",
+              "conclusion": "FAILURE",
+              "completedAt": "2026-11-14T01:00:00Z",
+              "startedAt": "2026-11-14T01:00:00Z",
+              "checkSuite": {
+                "workflowRun": {
+                  "databaseId": 1,
+                  "event": "pull_request",
+                  "workflow": {
+                    "name": "Verify"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "out": false
+    },
+    {
+      "name": "needs-amr: labelled with the gate label",
+      "fn": "applies",
+      "args": {
+        "action": "gate-label",
+        "rec": {
+          "id": "PR_1",
+          "repo": "o/app",
+          "number": 7,
+          "title": "docs: fix a typo",
+          "author": "bamr87",
+          "bot": false,
+          "labels": [
+            "Needs-AMR"
+          ],
+          "created_at": "2026-11-10T00:00:00Z",
+          "updated_at": "2026-11-14T00:00:00Z",
+          "draft": false,
+          "head": "docs/typo",
+          "base": "main",
+          "enrich": {
+            "checks": "SUCCESS",
+            "mergeable": "MERGEABLE",
+            "merge_state": "CLEAN"
+          }
+        },
+        "detail": {
+          "read": true,
+          "head_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "mergeable": "MERGEABLE",
+          "merge_state": "CLEAN",
+          "review": null,
+          "repo": {
+            "merge_commit": true,
+            "squash": true,
+            "rebase": false,
+            "private": false,
+            "default_branch": "main"
+          },
+          "files": [
+            {
+              "path": "docs/guide.md",
+              "change": "MODIFIED"
+            }
+          ],
+          "files_total": 1,
+          "contexts": [
+            {
+              "__typename": "CheckRun",
+              "name": "verify",
+              "status": "COMPLETED",
+              "conclusion": "SUCCESS",
+              "completedAt": "2026-11-14T01:00:00Z",
+              "startedAt": "2026-11-14T01:00:00Z",
+              "checkSuite": {
+                "workflowRun": {
+                  "databaseId": 1,
+                  "event": "pull_request",
+                  "workflow": {
+                    "name": "Verify"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "out": false
+    },
+    {
+      "name": "update-branch: a conflict",
+      "fn": "applies",
+      "args": {
+        "action": "update-branch",
+        "rec": {
+          "id": "PR_1",
+          "repo": "o/app",
+          "number": 7,
+          "title": "docs: fix a typo",
+          "author": "bamr87",
+          "bot": false,
+          "labels": [],
+          "created_at": "2026-11-10T00:00:00Z",
+          "updated_at": "2026-11-14T00:00:00Z",
+          "draft": false,
+          "head": "docs/typo",
+          "base": "main",
+          "enrich": {
+            "checks": "SUCCESS",
+            "mergeable": "MERGEABLE",
+            "merge_state": "CLEAN"
+          }
+        },
+        "detail": {
+          "read": true,
+          "head_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "mergeable": "CONFLICTING",
+          "merge_state": "DIRTY",
+          "review": null,
+          "repo": {
+            "merge_commit": true,
+            "squash": true,
+            "rebase": false,
+            "private": false,
+            "default_branch": "main"
+          },
+          "files": [
+            {
+              "path": "docs/guide.md",
+              "change": "MODIFIED"
+            }
+          ],
+          "files_total": 1,
+          "contexts": [
+            {
+              "__typename": "CheckRun",
+              "name": "verify",
+              "status": "COMPLETED",
+              "conclusion": "SUCCESS",
+              "completedAt": "2026-11-14T01:00:00Z",
+              "startedAt": "2026-11-14T01:00:00Z",
+              "checkSuite": {
+                "workflowRun": {
+                  "databaseId": 1,
+                  "event": "pull_request",
+                  "workflow": {
+                    "name": "Verify"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "out": false
+    },
+    {
+      "name": "standing approval is off: ready",
+      "fn": "standing_ok",
+      "args": {
+        "action": "ready"
+      },
+      "out": false
+    },
+    {
+      "name": "standing approval is off: update-branch",
+      "fn": "standing_ok",
+      "args": {
+        "action": "update-branch"
+      },
+      "out": false
+    },
+    {
+      "name": "standing approval is off: rerun",
+      "fn": "standing_ok",
+      "args": {
+        "action": "rerun"
+      },
+      "out": false
+    },
+    {
+      "name": "standing approval is off: comment",
+      "fn": "standing_ok",
+      "args": {
+        "action": "comment"
+      },
+      "out": false
+    },
+    {
+      "name": "standing approval is off: needs-amr",
+      "fn": "standing_ok",
+      "args": {
+        "action": "gate-label"
+      },
+      "out": false
+    },
+    {
+      "name": "standing approval is off: ask",
+      "fn": "standing_ok",
+      "args": {
+        "action": "ask"
+      },
+      "out": false
+    },
+    {
+      "name": "standing approval is off: decide",
+      "fn": "standing_ok",
+      "args": {
+        "action": "decide"
+      },
+      "out": false
+    },
+    {
+      "name": "standing approval is off: agent",
+      "fn": "standing_ok",
+      "args": {
+        "action": "agent"
+      },
+      "out": false
+    }
+  ]
+}

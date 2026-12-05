@@ -1,0 +1,7 @@
+# The vsix ships dist/ (the bundled extension, the webview build, the notices), README.md, LICENSE and package.json.
+**
+!dist/**
+!README.md
+!LICENSE
+!package.json
+dist/**/*.map

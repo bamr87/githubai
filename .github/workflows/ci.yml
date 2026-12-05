@@ -1,9 +1,27 @@
 name: CI
 
-# GitHubAI self-tests: validate profiles, config loader, workflow
-# conventions (OAuth-first auth, permissions, pinning), template stubs,
-# the installer, and the GitHub App relay. Markdown prose style is
-# enforced separately by markdown-oneline.yml.
+# githubai's own gate (constitution v2 § 6; docs/rebuild-plan.md § 5). Eight jobs:
+#   tests       pytest: the Actions half (profiles, config loader, workflow conventions such as
+#               OAuth-only auth, permissions and pinning, template stubs, the installer, identity,
+#               generated docs) and tests/test_product_contract.py (the repository-level rules of
+#               the product: no root package.json, one lockfile, no model SDK, no fleet literals,
+#               layering, one version source, the lane denylist, DATA-HANDLING against the store)
+#   action-refs every `uses:` ref names a tag, branch or commit that exists
+#   shell       shellcheck on the installer
+#   relay       the frozen GitHub App relay's node tests (until P4 ports and removes it)
+#   product     the product workspace in packages/: biome, tsc -b, vitest with coverage, the build,
+#               the VS Code extension package, then Playwright + axe against `serve --demo`
+#   product-os  the build and a `serve --demo --check` smoke, in memory and with --data, on Linux,
+#               macOS and Windows, Node 22 and 24, and biome on the Windows checkout
+#   container   the image builds, stays under 200 MB, runs as a non-root user, answers /health in
+#               demo mode and in its default bring-your-own-token mode, for loopback and for a name
+#               allowed with GITHUBAI_ALLOWED_HOSTS (421 for any other); nothing is pushed
+#   standard    the fleet's shared standard-ci gate
+# Every product job installs with `npm ci --ignore-scripts` from the committed
+# packages/package-lock.json (ADR 0007 decision 9), the way release.yml's build job does, so a pull
+# request proves the release's install. Node is pinned per job because the product needs Node 22.13
+# or newer and the fleet toolchain default is 20 (a deviation declared in .github/sdlc.yml). Markdown
+# prose style is enforced separately by markdown-oneline.yml; user scenarios run in verify.yml.
 
 on:
   pull_request:
@@ -32,6 +50,39 @@ jobs:
       - name: Run test suite
         run: python -m pytest -q
 
+  action-refs:
+    # actionlint checks only a ref's shape, and GitHub resolves a ref only when a job starts, so a tag that
+    # does not exist (sigstore/cosign-installer has no floating `v4`) failed release.yml's publish job only
+    # after a release was cut. A few read-only API calls per run.
+    name: Action refs resolve
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Resolve every uses ref (tag, branch or commit)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          refs=$(grep -hoE '^[[:space:]]*(-[[:space:]]+)?uses:[[:space:]]*[^[:space:]#]+' .github/workflows/*.yml actions/*/action.yml \
+            | sed -E "s/.*uses:[[:space:]]*//; s/[\"']//g" | grep -vE '^(\./|docker://)' | sort -u)
+          missing=0
+          for use in $refs; do
+            ref=${use##*@}
+            repo=$(printf '%s' "${use%@*}" | cut -d/ -f1-2)
+            if gh api "repos/$repo/git/ref/tags/$ref" --silent 2>/dev/null \
+              || gh api "repos/$repo/branches/$ref" --silent 2>/dev/null \
+              || { [[ $ref =~ ^[0-9a-f]{40}$ ]] && gh api "repos/$repo/commits/$ref" --silent 2>/dev/null; }; then
+              echo "ok  $use"
+            else
+              echo "::error::$use: $repo has no tag, branch or commit named $ref"
+              missing=1
+            fi
+          done
+          exit "$missing"
+
   shell:
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -46,6 +97,7 @@ jobs:
     # The GitHub App relay (app/relay/) has no dependencies and no build step,
     # so its suite runs on a bare Node - routing parity with Actions mode,
     # org policy, sessions, tenant isolation, and the webhook pipeline.
+    # Frozen since the rebuild; P4 ports it into the core and removes this job.
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -57,9 +109,168 @@ jobs:
         working-directory: app/relay
         run: npm test
 
+  product:
+    name: Product (check, package, e2e)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: packages
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: packages/package-lock.json
+      - name: Install from the committed lockfile (install scripts off)
+        run: npm ci --no-audit --no-fund --ignore-scripts
+      - name: Lint (biome)
+        run: npm run lint
+      - name: Typecheck (tsc -b)
+        run: npm run typecheck
+      - name: Unit and contract tests (vitest, with coverage)
+        run: npm run test:coverage
+      - name: Build the web UI, the CLI bundle and the extension
+        run: npm run build
+      - name: Package the VS Code extension
+        run: npm run package -w vscode
+      - name: Install Chromium for Playwright
+        run: npx playwright install --with-deps chromium
+      - name: End-to-end and accessibility (Playwright + axe against serve --demo; the VS Code panel in Chromium)
+        run: npm run e2e
+      - name: Upload the e2e report and the evidence screenshots
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: e2e-report
+          path: |
+            packages/web/playwright-report/
+            packages/web/test-results/
+            test/evidence/rebuild-p0/
+          if-no-files-found: ignore
+          retention-days: 14
+      - name: Upload the extension
+        uses: actions/upload-artifact@v7
+        with:
+          name: githubai-vsix
+          path: packages/vscode/githubai.vsix
+          if-no-files-found: error
+          retention-days: 14
+
+  product-os:
+    name: Product on ${{ matrix.os }}, Node ${{ matrix.node }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+        node: ["22", "24"]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+          cache-dependency-path: packages/package-lock.json
+      - name: Install from the committed lockfile (install scripts off)
+        working-directory: packages
+        run: npm ci --no-audit --no-fund --ignore-scripts
+      - name: Lint (biome) on the Windows checkout
+        # Git for Windows checks text out as CRLF unless .gitattributes says otherwise, and biome requires LF:
+        # this is the developer gate (`npm run check`) a Windows contributor runs first.
+        if: runner.os == 'Windows'
+        working-directory: packages
+        run: npm run lint
+      - name: Build
+        working-directory: packages
+        run: npm run build
+      - name: Serve the demo and read it back
+        # Starts on a free port, reads /health and /api/v1/repos?workspace=acme, exits 0.
+        run: node packages/cli/dist/githubai.mjs serve --demo --port 0 --check
+      - name: Serve the demo with a data directory
+        # The --data path (the data directory, server.json) on every OS. On Windows the directory's ACL is
+        # printed for the record: file modes do not protect it there (docs/DATA-HANDLING.md).
+        run: |
+          set -euo pipefail
+          node packages/cli/dist/githubai.mjs serve --demo --port 0 --data "$RUNNER_TEMP/githubai-data" --check
+          if [ "$RUNNER_OS" = "Windows" ]; then icacls "$(cygpath -w "$RUNNER_TEMP/githubai-data")"; fi
+
+  container:
+    name: Container image
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: docker/setup-buildx-action@v4
+      - name: Build the image
+        run: docker buildx build --load -t githubai:ci .
+      - name: Under 200 MB
+        # The image's unpacked filesystem, measured inside it, so the number does not depend on the daemon's
+        # image store (with the containerd store, `docker image inspect .Size` adds the compressed blobs too).
+        run: |
+          kib=$(docker run --rm --user 0 --entrypoint du githubai:ci -sxk / | cut -f1)
+          size=$((kib * 1024))
+          echo "image filesystem: $((size / 1000000)) MB (docker image inspect .Size: $(( $(docker image inspect githubai:ci --format '{{.Size}}') / 1000000 )) MB)"
+          if [ "$size" -ge 200000000 ]; then
+            echo "::error::the image is $((size / 1000000)) MB; the limit is 200 MB (NFR7)"
+            exit 1
+          fi
+      - name: Runs as a non-root user
+        run: |
+          user=$(docker image inspect githubai:ci --format '{{.Config.User}}')
+          echo "image user: ${user:-<unset>}"
+          case "$user" in
+            ""|root|0|0:*) echo "::error::the image must run as a non-root user"; exit 1 ;;
+          esac
+      - name: Demo mode answers /health
+        run: |
+          docker run -d --name githubai-demo -p 127.0.0.1:4400:4400 githubai:ci serve --demo --host 0.0.0.0
+          for _ in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:4400/health; then echo; docker rm -f githubai-demo >/dev/null; exit 0; fi
+            sleep 1
+          done
+          docker logs githubai-demo
+          exit 1
+      - name: The default command starts in bring-your-own-token mode and answers /health
+        run: |
+          docker run -d --name githubai-byot -p 127.0.0.1:4400:4400 githubai:ci
+          for _ in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:4400/health; then echo; docker rm -f githubai-byot >/dev/null; exit 0; fi
+            sleep 1
+          done
+          docker logs githubai-byot
+          exit 1
+      - name: A server answers the name GITHUBAI_ALLOWED_HOSTS gives it, and 421 for any other
+        # The documented server and TLS-proxy setup (docs/getting-started.md): a browser or a proxy sends the
+        # server's name as Host, which the DNS-rebinding guard refuses unless the operator allows it.
+        run: |
+          docker run -d --name githubai-named -p 127.0.0.1:4400:4400 -e GITHUBAI_ALLOWED_HOSTS=githubai.example.com githubai:ci
+          ok=0
+          for _ in $(seq 1 30); do
+            if curl -fsS -H 'Host: githubai.example.com' http://127.0.0.1:4400/health; then echo; ok=1; break; fi
+            sleep 1
+          done
+          other=$(curl -s -o /dev/null -w '%{http_code}' -H 'Host: other.example.com' http://127.0.0.1:4400/health || true)
+          echo "Host other.example.com: $other"
+          if [ "$ok" = 1 ] && [ "$other" = 421 ]; then docker rm -f githubai-named >/dev/null; exit 0; fi
+          docker logs githubai-named
+          exit 1
+
   # Shared fleet gate (UPS-QA-20), pinned per UPS-WORK-10. It runs beside the
   # repo-specific jobs above, not instead of them: standard-ci only detects
   # root-level manifests (bamr87/bamr87#329), so it does not cover this repo's
-  # real test suite.
+  # real test suite - and the product's workspace root is packages/, not the
+  # repository root, on purpose (ADR 0007 decision 1).
   standard:
     uses: bamr87/bamr87/.github/workflows/standard-ci.yml@v2

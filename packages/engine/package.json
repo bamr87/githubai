@@ -1,0 +1,19 @@
+{
+  "name": "@bamr87/githubai-engine",
+  "version": "0.7.0",
+  "private": true,
+  "description": "githubai's pure engine: the /api/v1 document schemas, the read models, the plan protocol, the workspace policy and the lane denylist. No fetch, no node: imports.",
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "yaml": "^2.9.1",
+    "zod": "^4.6.7"
+  }
+}

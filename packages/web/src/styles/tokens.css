@@ -1,0 +1,68 @@
+/*
+ * The console's role variables, light and dark: the token roles of the bamr87 hub's
+ * tools/fleetcore/theme.py (TOKENS, CSS_ROLES) at hub commit 597934f9402574a2e31c6b6c5ce6b59c0d27be6e,
+ * in the selector structure its css() emits (the OS preference, then an explicit data-theme).
+ * generated from tools/fleetcore/theme.py; edit the roles there and regenerate, never by hand here.
+ * The Tailwind mapping lives in app.css; webview.css remaps the same roles onto --vscode-* variables.
+ */
+:root {
+  color-scheme: light;
+  --page: #f4f6f8;
+  --surface: #ffffff;
+  --ink: #20262c;
+  --ink-2: #4a545e;
+  --muted: #6b7580;
+  --grid: #d9dee3;
+  --border: rgba(32, 38, 44, 0.12);
+  --accent: #008a94;
+  --good: #1f7a68;
+  --good-text: #1f7a68;
+  --warning: #8a6d1f;
+  --serious: #8a6d1f;
+  --critical: #c23434;
+  --panel: #e8ecf0;
+  --secondary: #1f7a68;
+  --highlight: #8f4d8a;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --page: #101418;
+    --surface: #151a20;
+    --ink: #d4d8de;
+    --ink-2: #a9b1bb;
+    --muted: #7b8591;
+    --grid: #2a323c;
+    --border: rgba(212, 216, 222, 0.12);
+    --accent: #00b7c3;
+    --good: #4ec9b0;
+    --good-text: #4ec9b0;
+    --warning: #d7ba7d;
+    --serious: #d7ba7d;
+    --critical: #f14c4c;
+    --panel: #1d242e;
+    --secondary: #4ec9b0;
+    --highlight: #c586c0;
+  }
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --page: #101418;
+  --surface: #151a20;
+  --ink: #d4d8de;
+  --ink-2: #a9b1bb;
+  --muted: #7b8591;
+  --grid: #2a323c;
+  --border: rgba(212, 216, 222, 0.12);
+  --accent: #00b7c3;
+  --good: #4ec9b0;
+  --good-text: #4ec9b0;
+  --warning: #d7ba7d;
+  --serious: #d7ba7d;
+  --critical: #f14c4c;
+  --panel: #1d242e;
+  --secondary: #4ec9b0;
+  --highlight: #c586c0;
+}

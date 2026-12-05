@@ -1,0 +1,272 @@
+{
+  "id": "smoke-home",
+  "title": "Home renders in demo mode and the shell is usable",
+  "features": [
+    "GHAI-010"
+  ],
+  "path": "verify/scenarios/smoke-home.yml",
+  "started": "2026-12-03T00:02:31.392Z",
+  "viewports": [
+    {
+      "name": "desktop",
+      "width": 1280,
+      "height": 800,
+      "ok": true,
+      "steps": [
+        {
+          "step": "goto",
+          "arg": "/",
+          "ok": true,
+          "ms": 596
+        },
+        {
+          "step": "expect",
+          "arg": {
+            "status": 200
+          },
+          "ok": true,
+          "ms": 0
+        },
+        {
+          "step": "expect",
+          "arg": {
+            "title": "githubai"
+          },
+          "ok": true,
+          "ms": 7
+        },
+        {
+          "step": "expect",
+          "arg": {
+            "visible": "main, [role=main]"
+          },
+          "ok": true,
+          "ms": 19
+        },
+        {
+          "step": "expect",
+          "arg": {
+            "visible": "nav:visible, [role=navigation]:visible, button[aria-controls=githubai-nav]:visible"
+          },
+          "ok": true,
+          "ms": 2
+        },
+        {
+          "step": "expect",
+          "arg": {
+            "text": "demo"
+          },
+          "ok": true,
+          "ms": 2
+        },
+        {
+          "step": "expect",
+          "arg": {
+            "no_horizontal_scroll": true
+          },
+          "ok": true,
+          "value": {
+            "sw": 1280,
+            "cw": 1280
+          },
+          "ms": 1
+        },
+        {
+          "step": "expect",
+          "arg": {
+            "no_console_errors": true
+          },
+          "ok": true,
+          "ms": 0
+        },
+        {
+          "step": "screenshot",
+          "arg": "home",
+          "ok": true,
+          "file": "test/evidence/smoke-home/desktop-home.png",
+          "ms": 62
+        },
+        {
+          "step": "goto",
+          "arg": "/repos",
+          "ok": true,
+          "ms": 536
+        },
+        {
+          "step": "expect",
+          "arg": {
+            "status": 200
+          },
+          "ok": true,
+          "ms": 0
+        },
+        {
+          "step": "expect",
+          "arg": {
+            "text": "acme"
+          },
+          "ok": true,
+          "ms": 5
+        },
+        {
+          "step": "expect",
+          "arg": {
+            "no_horizontal_scroll": true
+          },
+          "ok": true,
+          "value": {
+            "sw": 1280,
+            "cw": 1280
+          },
+          "ms": 2
+        },
+        {
+          "step": "screenshot",
+          "arg": "repos",
+          "ok": true,
+          "file": "test/evidence/smoke-home/desktop-repos.png",
+          "ms": 46
+        }
+      ],
+      "console_errors": [],
+      "screenshots": [
+        "test/evidence/smoke-home/desktop-home.png",
+        "test/evidence/smoke-home/desktop-repos.png"
+      ],
+      "evals": {},
+      "final_url": "http://127.0.0.1:4731/repos"
+    },
+    {
+      "name": "narrow",
+      "width": 360,
+      "height": 780,
+      "ok": true,
+      "steps": [
+        {
+          "step": "goto",
+          "arg": "/",
+          "ok": true,
+          "ms": 594
+        },
+        {
+          "step": "expect",
+          "arg": {
+            "status": 200
+          },
+          "ok": true,
+          "ms": 0
+        },
+        {
+          "step": "expect",
+          "arg": {
+            "title": "githubai"
+          },
+          "ok": true,
+          "ms": 4
+        },
+        {
+          "step": "expect",
+          "arg": {
+            "visible": "main, [role=main]"
+          },
+          "ok": true,
+          "ms": 18
+        },
+        {
+          "step": "expect",
+          "arg": {
+            "visible": "nav:visible, [role=navigation]:visible, button[aria-controls=githubai-nav]:visible"
+          },
+          "ok": true,
+          "ms": 2
+        },
+        {
+          "step": "expect",
+          "arg": {
+            "text": "demo"
+          },
+          "ok": true,
+          "ms": 1
+        },
+        {
+          "step": "expect",
+          "arg": {
+            "no_horizontal_scroll": true
+          },
+          "ok": true,
+          "value": {
+            "sw": 360,
+            "cw": 360
+          },
+          "ms": 1
+        },
+        {
+          "step": "expect",
+          "arg": {
+            "no_console_errors": true
+          },
+          "ok": true,
+          "ms": 0
+        },
+        {
+          "step": "screenshot",
+          "arg": "home",
+          "ok": true,
+          "file": "test/evidence/smoke-home/narrow-home.png",
+          "ms": 20
+        },
+        {
+          "step": "goto",
+          "arg": "/repos",
+          "ok": true,
+          "ms": 538
+        },
+        {
+          "step": "expect",
+          "arg": {
+            "status": 200
+          },
+          "ok": true,
+          "ms": 0
+        },
+        {
+          "step": "expect",
+          "arg": {
+            "text": "acme"
+          },
+          "ok": true,
+          "ms": 5
+        },
+        {
+          "step": "expect",
+          "arg": {
+            "no_horizontal_scroll": true
+          },
+          "ok": true,
+          "value": {
+            "sw": 360,
+            "cw": 360
+          },
+          "ms": 2
+        },
+        {
+          "step": "screenshot",
+          "arg": "repos",
+          "ok": true,
+          "file": "test/evidence/smoke-home/narrow-repos.png",
+          "ms": 26
+        }
+      ],
+      "console_errors": [],
+      "screenshots": [
+        "test/evidence/smoke-home/narrow-home.png",
+        "test/evidence/smoke-home/narrow-repos.png"
+      ],
+      "evals": {},
+      "final_url": "http://127.0.0.1:4731/repos"
+    }
+  ],
+  "ok": true,
+  "finished": "2026-12-03T00:02:33.951Z",
+  "base": "http://127.0.0.1:4731"
+}

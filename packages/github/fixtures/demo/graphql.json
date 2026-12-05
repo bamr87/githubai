@@ -1,0 +1,389 @@
+{
+  "graphql": [
+    {
+      "operation": "PrSearch",
+      "variables": {
+        "q": {
+          "$match": "(^|\\s)org:acme(\\s|$)"
+        }
+      },
+      "note": "every open pull request of the acme workspace",
+      "data": {
+        "search": {
+          "issueCount": 10,
+          "pageInfo": {
+            "hasNextPage": false,
+            "endCursor": "Y3Vyc29yOjEw"
+          },
+          "nodes": [
+            {
+              "__typename": "PullRequest",
+              "id": "PR_kwDEMOacmeinfr0009",
+              "number": 9,
+              "title": "feat(network): private endpoints for the database",
+              "url": "https://github.example/acme/infra/pull/9",
+              "createdAt": "2026-12-01T16:45:00Z",
+              "updatedAt": "2026-12-01T16:52:00Z",
+              "isDraft": false,
+              "baseRefName": "main",
+              "headRefName": "feat/private-endpoints",
+              "author": {
+                "login": "sam-acme",
+                "__typename": "User"
+              },
+              "repository": {
+                "nameWithOwner": "acme/infra",
+                "isPrivate": true,
+                "isArchived": false
+              },
+              "labels": {
+                "nodes": []
+              }
+            },
+            {
+              "__typename": "PullRequest",
+              "id": "PR_kwDEMOacmeweb0043",
+              "number": 43,
+              "title": "fix(nav): keyboard focus ring on the mobile menu",
+              "url": "https://github.example/acme/web/pull/43",
+              "createdAt": "2026-11-24T09:30:00Z",
+              "updatedAt": "2026-12-01T16:30:00Z",
+              "isDraft": true,
+              "baseRefName": "main",
+              "headRefName": "fix/mobile-focus-ring",
+              "author": {
+                "login": "lin-acme",
+                "__typename": "User"
+              },
+              "repository": {
+                "nameWithOwner": "acme/web",
+                "isPrivate": false,
+                "isArchived": false
+              },
+              "labels": {
+                "nodes": [
+                  {
+                    "name": "bug"
+                  }
+                ]
+              }
+            },
+            {
+              "__typename": "PullRequest",
+              "id": "PR_kwDEMOacmeweb0046",
+              "number": 46,
+              "title": "ci: cache Playwright browsers between runs",
+              "url": "https://github.example/acme/web/pull/46",
+              "createdAt": "2026-12-01T09:05:00Z",
+              "updatedAt": "2026-12-01T11:20:00Z",
+              "isDraft": false,
+              "baseRefName": "main",
+              "headRefName": "ci/playwright-cache",
+              "author": {
+                "login": "sam-acme",
+                "__typename": "User"
+              },
+              "repository": {
+                "nameWithOwner": "acme/web",
+                "isPrivate": false,
+                "isArchived": false
+              },
+              "labels": {
+                "nodes": [
+                  {
+                    "name": "ci"
+                  }
+                ]
+              }
+            },
+            {
+              "__typename": "PullRequest",
+              "id": "PR_kwDEMOacmedocs0027",
+              "number": 27,
+              "title": "docs: a quickstart for the v2 API",
+              "url": "https://github.example/acme/docs/pull/27",
+              "createdAt": "2026-11-30T17:40:00Z",
+              "updatedAt": "2026-12-01T08:30:00Z",
+              "isDraft": false,
+              "baseRefName": "main",
+              "headRefName": "docs/v2-quickstart",
+              "author": {
+                "login": "ada-acme",
+                "__typename": "User"
+              },
+              "repository": {
+                "nameWithOwner": "acme/docs",
+                "isPrivate": false,
+                "isArchived": false
+              },
+              "labels": {
+                "nodes": [
+                  {
+                    "name": "documentation"
+                  }
+                ]
+              }
+            },
+            {
+              "__typename": "PullRequest",
+              "id": "PR_kwDEMOacmeapi0112",
+              "number": 112,
+              "title": "feat(auth): rotate signing keys without downtime",
+              "url": "https://github.example/acme/api/pull/112",
+              "createdAt": "2026-11-25T14:00:00Z",
+              "updatedAt": "2026-11-30T18:05:00Z",
+              "isDraft": false,
+              "baseRefName": "main",
+              "headRefName": "feat/key-rotation",
+              "author": {
+                "login": "octo-demo",
+                "__typename": "User"
+              },
+              "repository": {
+                "nameWithOwner": "acme/api",
+                "isPrivate": true,
+                "isArchived": false
+              },
+              "labels": {
+                "nodes": [
+                  {
+                    "name": "enhancement"
+                  }
+                ]
+              }
+            },
+            {
+              "__typename": "PullRequest",
+              "id": "PR_kwDEMOacmeweb0041",
+              "number": 41,
+              "title": "feat(checkout): saved payment methods",
+              "url": "https://github.example/acme/web/pull/41",
+              "createdAt": "2026-11-27T10:00:00Z",
+              "updatedAt": "2026-11-30T15:02:00Z",
+              "isDraft": false,
+              "baseRefName": "main",
+              "headRefName": "feat/saved-payments",
+              "author": {
+                "login": "ada-acme",
+                "__typename": "User"
+              },
+              "repository": {
+                "nameWithOwner": "acme/web",
+                "isPrivate": false,
+                "isArchived": false
+              },
+              "labels": {
+                "nodes": [
+                  {
+                    "name": "enhancement"
+                  }
+                ]
+              }
+            },
+            {
+              "__typename": "PullRequest",
+              "id": "PR_kwDEMOacmemobi0058",
+              "number": 58,
+              "title": "feat(onboarding): a new welcome flow",
+              "url": "https://github.example/acme/mobile/pull/58",
+              "createdAt": "2026-11-29T11:50:00Z",
+              "updatedAt": "2026-11-30T09:40:00Z",
+              "isDraft": false,
+              "baseRefName": "main",
+              "headRefName": "feat/welcome-flow",
+              "author": {
+                "login": "lin-acme",
+                "__typename": "User"
+              },
+              "repository": {
+                "nameWithOwner": "acme/mobile",
+                "isPrivate": true,
+                "isArchived": false
+              },
+              "labels": {
+                "nodes": [
+                  {
+                    "name": "do-not-merge"
+                  },
+                  {
+                    "name": "enhancement"
+                  }
+                ]
+              }
+            },
+            {
+              "__typename": "PullRequest",
+              "id": "PR_kwDEMOacmeweb0044",
+              "number": 44,
+              "title": "build(deps): bump vite from 8.3.0 to 8.4.1",
+              "url": "https://github.example/acme/web/pull/44",
+              "createdAt": "2026-11-29T06:10:00Z",
+              "updatedAt": "2026-11-29T06:20:00Z",
+              "isDraft": false,
+              "baseRefName": "main",
+              "headRefName": "dependabot/npm_and_yarn/vite-8.4.1",
+              "author": {
+                "login": "dependabot",
+                "__typename": "Bot"
+              },
+              "repository": {
+                "nameWithOwner": "acme/web",
+                "isPrivate": false,
+                "isArchived": false
+              },
+              "labels": {
+                "nodes": [
+                  {
+                    "name": "dependencies"
+                  },
+                  {
+                    "name": "javascript"
+                  }
+                ]
+              }
+            },
+            {
+              "__typename": "PullRequest",
+              "id": "PR_kwDEMOacmeapi0115",
+              "number": 115,
+              "title": "build(deps): bump golang.org/x/net from 0.38.0 to 0.41.0",
+              "url": "https://github.example/acme/api/pull/115",
+              "createdAt": "2026-11-29T05:38:00Z",
+              "updatedAt": "2026-11-29T05:52:00Z",
+              "isDraft": false,
+              "baseRefName": "main",
+              "headRefName": "dependabot/go_modules/golang.org/x/net-0.41.0",
+              "author": {
+                "login": "dependabot",
+                "__typename": "Bot"
+              },
+              "repository": {
+                "nameWithOwner": "acme/api",
+                "isPrivate": true,
+                "isArchived": false
+              },
+              "labels": {
+                "nodes": [
+                  {
+                    "name": "dependencies"
+                  },
+                  {
+                    "name": "go"
+                  },
+                  {
+                    "name": "security"
+                  }
+                ]
+              }
+            },
+            {
+              "__typename": "PullRequest",
+              "id": "PR_kwDEMOacmeweb0045",
+              "number": 45,
+              "title": "chore(main): release 2.4.0",
+              "url": "https://github.example/acme/web/pull/45",
+              "createdAt": "2026-11-28T15:30:00Z",
+              "updatedAt": "2026-11-28T15:36:00Z",
+              "isDraft": false,
+              "baseRefName": "main",
+              "headRefName": "release-please--branches--main",
+              "author": {
+                "login": "github-actions",
+                "__typename": "Bot"
+              },
+              "repository": {
+                "nameWithOwner": "acme/web",
+                "isPrivate": false,
+                "isArchived": false
+              },
+              "labels": {
+                "nodes": [
+                  {
+                    "name": "autorelease: pending"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "rateLimit": {
+          "cost": 1,
+          "remaining": 4998,
+          "resetAt": "2026-12-02T12:00:00Z"
+        }
+      }
+    },
+    {
+      "operation": "PrSearch",
+      "variables": {
+        "q": {
+          "$match": "(^|\\s)org:acme-labs(\\s|$)"
+        }
+      },
+      "note": "every open pull request of the acme-labs workspace",
+      "data": {
+        "search": {
+          "issueCount": 0,
+          "pageInfo": {
+            "hasNextPage": false,
+            "endCursor": null
+          },
+          "nodes": []
+        },
+        "rateLimit": {
+          "cost": 1,
+          "remaining": 4998,
+          "resetAt": "2026-12-02T12:00:00Z"
+        }
+      }
+    },
+    {
+      "operation": "PrSearch",
+      "variables": {
+        "q": {
+          "$match": "(^|\\s)user:octo-demo(\\s|$)"
+        }
+      },
+      "note": "every open pull request of the octo-demo workspace",
+      "data": {
+        "search": {
+          "issueCount": 0,
+          "pageInfo": {
+            "hasNextPage": false,
+            "endCursor": null
+          },
+          "nodes": []
+        },
+        "rateLimit": {
+          "cost": 1,
+          "remaining": 4998,
+          "resetAt": "2026-12-02T12:00:00Z"
+        }
+      }
+    },
+    {
+      "operation": "PrDetail",
+      "resolve": "nodes",
+      "note": "nodes(ids: $ids) from nodes.json",
+      "data": {
+        "rateLimit": {
+          "cost": 1,
+          "remaining": 4998,
+          "resetAt": "2026-12-02T12:00:00Z"
+        }
+      }
+    },
+    {
+      "operation": "PrByNumber",
+      "resolve": "pullRequest",
+      "note": "repository(owner, name) { pullRequest(number) } from nodes.json",
+      "data": {
+        "rateLimit": {
+          "cost": 1,
+          "remaining": 4998,
+          "resetAt": "2026-12-02T12:00:00Z"
+        }
+      }
+    }
+  ]
+}

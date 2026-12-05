@@ -1,6 +1,10 @@
-# Keep the pinned actions fresh; dependabot PRs flow through the GitHubAI
-# auto-merge lane (claude-auto-merge.yml) - Claude's safety gate evaluates
-# each bump and low-risk ones merge themselves once checks pass.
+# Keep the pinned actions, the lockfile and the base images fresh; Dependabot PRs flow through the
+# githubai auto-merge lane (claude-auto-merge.yml) - Claude's safety gate evaluates each bump and
+# low-risk ones merge themselves once checks pass.
+#
+# npm: the product workspace's root is packages/ (there is no package.json at the repository root),
+# and its committed packages/package-lock.json moves only through these grouped weekly PRs (ADR 0007
+# decision 9). docker: the Dockerfile's node:24 and node:24-alpine base images.
 
 version: 2
 updates:
@@ -11,6 +15,32 @@ updates:
     labels:
       - "type:chore"
   - package-ecosystem: pip
+    directory: /
+    schedule:
+      interval: weekly
+    labels:
+      - "type:chore"
+  - package-ecosystem: npm
+    directory: /packages
+    schedule:
+      interval: weekly
+    groups:
+      packages:
+        patterns:
+          - "*"
+    # The two ceilings in .github/sdlc.yml (UPS-QA-40), which Dependabot cannot read from there. vsce
+    # refuses to package when @types/vscode is newer than engines.vscode (^1.101.0), so only its patch
+    # releases move here; its minor and major move by hand together with engines.vscode. @types/node stays
+    # on 22 to type the Node 22.13 runtime floor; its major moves with that floor. Without these, the one
+    # grouped weekly PR fails `npm run package -w vscode` and no npm update merges.
+    ignore:
+      - dependency-name: "@types/vscode"
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
+    labels:
+      - "type:chore"
+  - package-ecosystem: docker
     directory: /
     schedule:
       interval: weekly

@@ -1,0 +1,57 @@
+{
+  "schema": "verify-report/v1",
+  "base": "http://127.0.0.1:4731",
+  "generated": "2026-12-03T00:02:33.974Z",
+  "by": "agent",
+  "run": null,
+  "total": 3,
+  "passed": 3,
+  "failed": 0,
+  "scenarios": [
+    {
+      "id": "pr-queue",
+      "title": "The PR queue shows every open pull request in the workspace, grouped, with who moves next",
+      "features": [
+        "GHAI-011"
+      ],
+      "ok": true,
+      "dir": "test/evidence/pr-queue",
+      "screenshots": [
+        "test/evidence/pr-queue/desktop-queue.png",
+        "test/evidence/pr-queue/desktop-queue-all.png",
+        "test/evidence/pr-queue/narrow-queue.png",
+        "test/evidence/pr-queue/narrow-queue-all.png"
+      ]
+    },
+    {
+      "id": "repo-runs",
+      "title": "A repository's runs, and Re-run failed jobs as a plan you preview before anything is written",
+      "features": [
+        "GHAI-012"
+      ],
+      "ok": true,
+      "dir": "test/evidence/repo-runs",
+      "screenshots": [
+        "test/evidence/repo-runs/desktop-runs.png",
+        "test/evidence/repo-runs/desktop-rerun-preview.png",
+        "test/evidence/repo-runs/narrow-runs.png",
+        "test/evidence/repo-runs/narrow-rerun-preview.png"
+      ]
+    },
+    {
+      "id": "smoke-home",
+      "title": "Home renders in demo mode and the shell is usable",
+      "features": [
+        "GHAI-010"
+      ],
+      "ok": true,
+      "dir": "test/evidence/smoke-home",
+      "screenshots": [
+        "test/evidence/smoke-home/desktop-home.png",
+        "test/evidence/smoke-home/desktop-repos.png",
+        "test/evidence/smoke-home/narrow-home.png",
+        "test/evidence/smoke-home/narrow-repos.png"
+      ]
+    }
+  ]
+}

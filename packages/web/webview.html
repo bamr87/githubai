@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en" data-host="vscode">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>githubai</title>
+    <!--
+      The webview build's entry. The extension does not load this file: packages/vscode/src/webview.ts writes the
+      panel's HTML with its nonce CSP and loads dist/webview/webview.js and webview.css (fixed names) from
+      asWebviewUri, plus fleet-feedback-capture.js and fleet-feedback.js from the same folder.
+    -->
+    <script src="/fleet-feedback-capture.js"></script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="./src/entries/webview.tsx"></script>
+  </body>
+</html>

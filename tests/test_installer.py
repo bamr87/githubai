@@ -66,3 +66,10 @@ def test_installer_mentions_oauth_first_setup(repo_root):
     assert "claude setup-token" in text
     assert "CLAUDE_CODE_OAUTH_TOKEN" in text
     assert "github.com/apps/claude" in text
+
+
+def test_installer_says_auth_is_oauth_only(repo_root):
+    """Constitution I5: the lanes authenticate with CLAUDE_CODE_OAUTH_TOKEN only; an ANTHROPIC_API_KEY is ignored."""
+    text = installer_text(repo_root)
+    assert not re.search(r"ANTHROPIC_API_KEY\s+works|fallback", text, re.I), (
+        "setup/install.sh must not offer ANTHROPIC_API_KEY as a fallback: the workflows ignore it")

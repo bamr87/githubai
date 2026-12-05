@@ -1,0 +1,327 @@
+{
+  "rest": [
+    {
+      "path": "/user",
+      "headers": {
+        "x-oauth-scopes": "read:org, repo, workflow",
+        "x-accepted-oauth-scopes": ""
+      },
+      "body": {
+        "login": "octo-demo",
+        "id": 9000001,
+        "node_id": "U_kgDEMO0001",
+        "avatar_url": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 4 4'%3E%3Crect width='4' height='4' fill='%234f46e5'/%3E%3C/svg%3E",
+        "gravatar_id": "",
+        "url": "https://api.github.example/users/octo-demo",
+        "html_url": "https://github.example/octo-demo",
+        "repos_url": "https://api.github.example/users/octo-demo/repos",
+        "type": "User",
+        "user_view_type": "public",
+        "site_admin": false,
+        "name": "Octo Demo",
+        "company": "@acme",
+        "blog": "",
+        "location": null,
+        "email": null,
+        "hireable": null,
+        "bio": "The signed-in user of the githubai demo",
+        "twitter_username": null,
+        "notification_email": null,
+        "public_repos": 1,
+        "public_gists": 0,
+        "followers": 3,
+        "following": 0,
+        "created_at": "2021-05-04T12:00:00Z",
+        "updated_at": "2026-11-30T09:00:00Z",
+        "private_gists": 0,
+        "total_private_repos": 0,
+        "owned_private_repos": 0,
+        "two_factor_authentication": true
+      }
+    },
+    {
+      "path": "/users/octo-demo",
+      "body": {
+        "login": "octo-demo",
+        "id": 9000001,
+        "node_id": "U_kgDEMO0001",
+        "avatar_url": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 4 4'%3E%3Crect width='4' height='4' fill='%234f46e5'/%3E%3C/svg%3E",
+        "gravatar_id": "",
+        "url": "https://api.github.example/users/octo-demo",
+        "html_url": "https://github.example/octo-demo",
+        "repos_url": "https://api.github.example/users/octo-demo/repos",
+        "type": "User",
+        "user_view_type": "public",
+        "site_admin": false,
+        "name": "Octo Demo",
+        "company": "@acme",
+        "blog": "",
+        "location": null,
+        "email": null,
+        "hireable": null,
+        "bio": "The signed-in user of the githubai demo",
+        "twitter_username": null,
+        "notification_email": null,
+        "public_repos": 1,
+        "public_gists": 0,
+        "followers": 3,
+        "following": 0,
+        "created_at": "2021-05-04T12:00:00Z",
+        "updated_at": "2026-11-30T09:00:00Z"
+      }
+    },
+    {
+      "path": "/user/orgs",
+      "body": [
+        {
+          "login": "acme",
+          "id": 9100001,
+          "node_id": "O_kgDEMO0001",
+          "url": "https://api.github.example/orgs/acme",
+          "repos_url": "https://api.github.example/orgs/acme/repos",
+          "events_url": "https://api.github.example/orgs/acme/events",
+          "hooks_url": "https://api.github.example/orgs/acme/hooks",
+          "issues_url": "https://api.github.example/orgs/acme/issues",
+          "members_url": "https://api.github.example/orgs/acme/members{/member}",
+          "public_members_url": "https://api.github.example/orgs/acme/public_members{/member}",
+          "avatar_url": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 4 4'%3E%3Crect width='4' height='4' fill='%237c3aed'/%3E%3C/svg%3E",
+          "description": "A fictional organization for the githubai demo"
+        },
+        {
+          "login": "acme-labs",
+          "id": 9100002,
+          "node_id": "O_kgDEMO0002",
+          "url": "https://api.github.example/orgs/acme-labs",
+          "repos_url": "https://api.github.example/orgs/acme-labs/repos",
+          "events_url": "https://api.github.example/orgs/acme-labs/events",
+          "hooks_url": "https://api.github.example/orgs/acme-labs/hooks",
+          "issues_url": "https://api.github.example/orgs/acme-labs/issues",
+          "members_url": "https://api.github.example/orgs/acme-labs/members{/member}",
+          "public_members_url": "https://api.github.example/orgs/acme-labs/public_members{/member}",
+          "avatar_url": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 4 4'%3E%3Crect width='4' height='4' fill='%23059669'/%3E%3C/svg%3E",
+          "description": "Acme's experiments, just as fictional"
+        }
+      ]
+    },
+    {
+      "path": "/user/memberships/orgs",
+      "body": [
+        {
+          "url": "https://api.github.example/orgs/acme/memberships/octo-demo",
+          "state": "active",
+          "role": "member",
+          "organization_url": "https://api.github.example/orgs/acme",
+          "organization": {
+            "login": "acme",
+            "id": 9100001,
+            "node_id": "O_kgDEMO0001",
+            "url": "https://api.github.example/orgs/acme",
+            "repos_url": "https://api.github.example/orgs/acme/repos",
+            "events_url": "https://api.github.example/orgs/acme/events",
+            "hooks_url": "https://api.github.example/orgs/acme/hooks",
+            "issues_url": "https://api.github.example/orgs/acme/issues",
+            "members_url": "https://api.github.example/orgs/acme/members{/member}",
+            "public_members_url": "https://api.github.example/orgs/acme/public_members{/member}",
+            "avatar_url": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 4 4'%3E%3Crect width='4' height='4' fill='%237c3aed'/%3E%3C/svg%3E",
+            "description": "A fictional organization for the githubai demo"
+          },
+          "user": {
+            "login": "octo-demo",
+            "id": 9000001,
+            "node_id": "U_kgDEMO0001",
+            "avatar_url": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 4 4'%3E%3Crect width='4' height='4' fill='%234f46e5'/%3E%3C/svg%3E",
+            "gravatar_id": "",
+            "url": "https://api.github.example/users/octo-demo",
+            "html_url": "https://github.example/octo-demo",
+            "repos_url": "https://api.github.example/users/octo-demo/repos",
+            "type": "User",
+            "user_view_type": "public",
+            "site_admin": false
+          }
+        },
+        {
+          "url": "https://api.github.example/orgs/acme-labs/memberships/octo-demo",
+          "state": "active",
+          "role": "admin",
+          "organization_url": "https://api.github.example/orgs/acme-labs",
+          "organization": {
+            "login": "acme-labs",
+            "id": 9100002,
+            "node_id": "O_kgDEMO0002",
+            "url": "https://api.github.example/orgs/acme-labs",
+            "repos_url": "https://api.github.example/orgs/acme-labs/repos",
+            "events_url": "https://api.github.example/orgs/acme-labs/events",
+            "hooks_url": "https://api.github.example/orgs/acme-labs/hooks",
+            "issues_url": "https://api.github.example/orgs/acme-labs/issues",
+            "members_url": "https://api.github.example/orgs/acme-labs/members{/member}",
+            "public_members_url": "https://api.github.example/orgs/acme-labs/public_members{/member}",
+            "avatar_url": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 4 4'%3E%3Crect width='4' height='4' fill='%23059669'/%3E%3C/svg%3E",
+            "description": "Acme's experiments, just as fictional"
+          },
+          "user": {
+            "login": "octo-demo",
+            "id": 9000001,
+            "node_id": "U_kgDEMO0001",
+            "avatar_url": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 4 4'%3E%3Crect width='4' height='4' fill='%234f46e5'/%3E%3C/svg%3E",
+            "gravatar_id": "",
+            "url": "https://api.github.example/users/octo-demo",
+            "html_url": "https://github.example/octo-demo",
+            "repos_url": "https://api.github.example/users/octo-demo/repos",
+            "type": "User",
+            "user_view_type": "public",
+            "site_admin": false
+          }
+        }
+      ]
+    },
+    {
+      "path": "/orgs/acme",
+      "body": {
+        "login": "acme",
+        "id": 9100001,
+        "node_id": "O_kgDEMO0001",
+        "url": "https://api.github.example/orgs/acme",
+        "repos_url": "https://api.github.example/orgs/acme/repos",
+        "events_url": "https://api.github.example/orgs/acme/events",
+        "hooks_url": "https://api.github.example/orgs/acme/hooks",
+        "issues_url": "https://api.github.example/orgs/acme/issues",
+        "members_url": "https://api.github.example/orgs/acme/members{/member}",
+        "public_members_url": "https://api.github.example/orgs/acme/public_members{/member}",
+        "avatar_url": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 4 4'%3E%3Crect width='4' height='4' fill='%237c3aed'/%3E%3C/svg%3E",
+        "description": "A fictional organization for the githubai demo",
+        "name": "Acme",
+        "company": null,
+        "blog": "https://acme.example",
+        "location": null,
+        "email": null,
+        "twitter_username": null,
+        "is_verified": false,
+        "has_organization_projects": true,
+        "has_repository_projects": true,
+        "public_repos": 2,
+        "public_gists": 0,
+        "followers": 12,
+        "following": 0,
+        "html_url": "https://github.example/acme",
+        "created_at": "2019-02-14T10:00:00Z",
+        "updated_at": "2026-11-01T00:00:00Z",
+        "archived_at": null,
+        "type": "Organization"
+      }
+    },
+    {
+      "path": "/orgs/acme-labs",
+      "body": {
+        "login": "acme-labs",
+        "id": 9100002,
+        "node_id": "O_kgDEMO0002",
+        "url": "https://api.github.example/orgs/acme-labs",
+        "repos_url": "https://api.github.example/orgs/acme-labs/repos",
+        "events_url": "https://api.github.example/orgs/acme-labs/events",
+        "hooks_url": "https://api.github.example/orgs/acme-labs/hooks",
+        "issues_url": "https://api.github.example/orgs/acme-labs/issues",
+        "members_url": "https://api.github.example/orgs/acme-labs/members{/member}",
+        "public_members_url": "https://api.github.example/orgs/acme-labs/public_members{/member}",
+        "avatar_url": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 4 4'%3E%3Crect width='4' height='4' fill='%23059669'/%3E%3C/svg%3E",
+        "description": "Acme's experiments, just as fictional",
+        "name": "Acme Labs",
+        "company": null,
+        "blog": "",
+        "location": null,
+        "email": null,
+        "twitter_username": null,
+        "is_verified": false,
+        "has_organization_projects": true,
+        "has_repository_projects": true,
+        "public_repos": 1,
+        "public_gists": 0,
+        "followers": 1,
+        "following": 0,
+        "html_url": "https://github.example/acme-labs",
+        "created_at": "2024-06-03T08:00:00Z",
+        "updated_at": "2026-11-01T00:00:00Z",
+        "archived_at": null,
+        "type": "Organization"
+      }
+    },
+    {
+      "path": "/users/acme",
+      "body": {
+        "login": "acme",
+        "id": 9100001,
+        "node_id": "O_kgDEMO0001",
+        "avatar_url": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 4 4'%3E%3Crect width='4' height='4' fill='%237c3aed'/%3E%3C/svg%3E",
+        "gravatar_id": "",
+        "url": "https://api.github.example/users/acme",
+        "html_url": "https://github.example/acme",
+        "repos_url": "https://api.github.example/users/acme/repos",
+        "type": "Organization",
+        "user_view_type": "public",
+        "site_admin": false,
+        "name": "Acme",
+        "blog": "https://acme.example",
+        "public_repos": 2,
+        "created_at": "2019-02-14T10:00:00Z",
+        "updated_at": "2026-11-01T00:00:00Z"
+      }
+    },
+    {
+      "path": "/users/acme-labs",
+      "body": {
+        "login": "acme-labs",
+        "id": 9100002,
+        "node_id": "O_kgDEMO0002",
+        "avatar_url": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 4 4'%3E%3Crect width='4' height='4' fill='%23059669'/%3E%3C/svg%3E",
+        "gravatar_id": "",
+        "url": "https://api.github.example/users/acme-labs",
+        "html_url": "https://github.example/acme-labs",
+        "repos_url": "https://api.github.example/users/acme-labs/repos",
+        "type": "Organization",
+        "user_view_type": "public",
+        "site_admin": false,
+        "name": "Acme Labs",
+        "blog": "",
+        "public_repos": 1,
+        "created_at": "2024-06-03T08:00:00Z",
+        "updated_at": "2026-11-01T00:00:00Z"
+      }
+    },
+    {
+      "path": "/rate_limit",
+      "body": {
+        "resources": {
+          "core": {
+            "limit": 5000,
+            "used": 1,
+            "remaining": 4999,
+            "reset": 1796212800
+          },
+          "search": {
+            "limit": 30,
+            "used": 0,
+            "remaining": 30,
+            "reset": 1796212800
+          },
+          "graphql": {
+            "limit": 5000,
+            "used": 2,
+            "remaining": 4998,
+            "reset": 1796212800
+          },
+          "integration_manifest": {
+            "limit": 5000,
+            "used": 0,
+            "remaining": 5000,
+            "reset": 1796212800
+          }
+        },
+        "rate": {
+          "limit": 5000,
+          "used": 1,
+          "remaining": 4999,
+          "reset": 1796212800
+        }
+      }
+    }
+  ]
+}

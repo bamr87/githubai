@@ -1,0 +1,22 @@
+{
+  "name": "@bamr87/githubai-core",
+  "version": "0.7.0",
+  "private": true,
+  "description": "githubai's web-standard core: createApp(deps), a Hono app that runs in Node, in the VS Code extension host and in a browser tab.",
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@bamr87/githubai-engine": "*",
+    "@bamr87/githubai-github": "*",
+    "@hono/zod-openapi": "^1.6.3",
+    "hono": "^4.13.23",
+    "zod": "^4.6.7"
+  }
+}

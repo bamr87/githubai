@@ -1,0 +1,109 @@
+{
+  "schema": "githubai.policy/v1",
+  "markers": {
+    "namespace": "githubai",
+    "maintainer_names": [
+      "Amr"
+    ]
+  },
+  "gate": {
+    "labels": [
+      "needs-amr"
+    ],
+    "hold_labels": [
+      "agent:hold",
+      "blocked"
+    ],
+    "paths": [
+      "(^|/)\\.github/",
+      "(^|/)_data/(fleet|agents|standards|agent_roles|specs|mcp_servers)\\.yml$",
+      "(^|/)\\.claude/(settings[^/]*\\.json$|hooks/)",
+      "(^|/)\\.mcp\\.json$",
+      "(^|/)\\.git(modules|attributes)$",
+      "(^|/)docs/(constitution\\.md|amendments/|adr/)",
+      "(^|/)(CONSTITUTION|AGENTS|CLAUDE|SECURITY)\\.md$",
+      "(^|/)CODEOWNERS$",
+      "(^|/)(infra|compose)/",
+      "(^|/)((docker-)?compose[^/]*\\.ya?ml|Dockerfile[^/]*)$",
+      "(^|/)\\.env",
+      "(^|/)\\.(vscode|devcontainer)/",
+      "(^|/)\\.pre-commit-config\\.ya?ml$",
+      "(^|/)tools/(dash|dash-gen|[^/]+\\.sh)$",
+      "(^|/)tools/(weekly|jev|fleetcore)/",
+      "(^|/)tools/(pm_review|projects_backfill|check_rollup)\\.py$",
+      "(^|/)tools/console/[^/]+\\.py$",
+      "^[^/]+\\.py$",
+      "(^|/)(templates|specs)/"
+    ],
+    "repo_paths": {},
+    "release_heads": [
+      "release-please--"
+    ],
+    "never_merge": [
+      "o/noagents"
+    ]
+  },
+  "readiness": {
+    "hold_labels": [
+      "needs-human",
+      "human-review",
+      "do-not-merge"
+    ],
+    "reviewed_loops": [
+      {
+        "head_prefix": "ai-evolution/",
+        "label": "ai-evolution",
+        "why": "the evolution loop's draft: a person reviews it and nothing merges automatically (docs/EVOLUTION.md)"
+      }
+    ]
+  },
+  "trust": {
+    "people": [
+      "bamr87"
+    ],
+    "bots": [
+      "claude",
+      "github-actions"
+    ],
+    "dependabot": [
+      "dependabot"
+    ]
+  },
+  "prs": {
+    "ttl_s": 600,
+    "budget_s": 20,
+    "detail_batch": 5,
+    "concurrency": 6,
+    "batch_min_repos": 2,
+    "draft_stale_days": 14,
+    "rerun_wait_s": 900,
+    "harness_paths": [
+      "(^|/)\\.claude/",
+      "(^|/)(CLAUDE|AGENTS)\\.md$",
+      "(^|/)\\.mcp\\.json$",
+      "(^|/)\\.github/(agents|prompts|instructions|copilot-instructions\\.md)",
+      "(^|/)\\.github/workflows/[^/]*(claude|copilot|agent|ai[-_]|evolv|scout|doctor)[^/]*\\.ya?ml$",
+      "(^|/)tools/jev/steps/"
+    ],
+    "harness_heads": [
+      "^(ci/harness|chore/agent-context|ci/evolve-lane|chore/harness)"
+    ]
+  },
+  "standing": {
+    "enabled": false,
+    "actions": [
+      "ready",
+      "update-branch",
+      "rerun",
+      "gate-label",
+      "comment",
+      "ask"
+    ],
+    "per_hour": 200
+  },
+  "caps": {
+    "plan_ops": 50,
+    "hourly_ops": 200,
+    "plan_ttl_s": 900
+  }
+}

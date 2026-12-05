@@ -2,7 +2,7 @@
 
 > An optional, private GitHub App with no webhook, registered by the maintainer from `app/identity/manifest.json`, whose installation token every lane and session writes with, so the agent's work is authored by its own bot and approved by a person.
 
-- **Status**: proposed
+- **Status**: accepted (shipped in 0.7.0; kept by [ADR 0007](0007-rebuild-one-engine-every-surface.md), and accepted by the merge of the rebuild's P0 pull request)
 - **Date**: 2026-11-22
 - **Deciders**: proposed by an agent at the maintainer's request (2026-11-22: "build the GitHub App, incorporate this into the githubai repo", after asking how to tie all of Claude's activity to its own identity so it can be reviewed and approved)
 - **Related**: constitution § 1 (missions 2 and 3), § 2 (invariants), § 4 (roles); [app/identity/README.md](../../app/identity/README.md); [docs/security.md](../security.md#authentication); bamr87/bamr87#565 (the fleet's open bot-identity decision) and bamr87/bamr87 ADR 0015 (its default-branch ruleset)

@@ -1,0 +1,312 @@
+{
+  "id": "repo-runs",
+  "title": "A repository's runs, and Re-run failed jobs as a plan you preview before anything is written",
+  "features": [
+    "GHAI-012"
+  ],
+  "path": "verify/scenarios/repo-runs.yml",
+  "started": "2026-12-03T00:02:28.726Z",
+  "viewports": [
+    {
+      "name": "desktop",
+      "width": 1280,
+      "height": 800,
+      "ok": true,
+      "steps": [
+        {
+          "step": "goto",
+          "arg": "/repos/acme/web",
+          "ok": true,
+          "ms": 603
+        },
+        {
+          "step": "expect",
+          "arg": {
+            "status": 200
+          },
+          "ok": true,
+          "ms": 0
+        },
+        {
+          "step": "expect",
+          "arg": {
+            "visible": "main, [role=main]"
+          },
+          "ok": true,
+          "ms": 25
+        },
+        {
+          "step": "expect",
+          "arg": {
+            "text": "web"
+          },
+          "ok": true,
+          "ms": 1
+        },
+        {
+          "step": "click",
+          "arg": "role=tab[name=/runs/i]",
+          "ok": true,
+          "ms": 31
+        },
+        {
+          "step": "wait",
+          "arg": {
+            "selector": "[data-rerun]"
+          },
+          "ok": true,
+          "ms": 32
+        },
+        {
+          "step": "expect",
+          "arg": {
+            "count": {
+              "selector": "role=row",
+              "min": 2
+            }
+          },
+          "ok": true,
+          "value": 12,
+          "ms": 1
+        },
+        {
+          "step": "screenshot",
+          "arg": "runs",
+          "ok": true,
+          "file": "test/evidence/repo-runs/desktop-runs.png",
+          "ms": 48
+        },
+        {
+          "step": "click",
+          "arg": "role=button[name=/re-?run failed/i]",
+          "ok": true,
+          "ms": 27
+        },
+        {
+          "step": "wait",
+          "arg": {
+            "selector": "[role=dialog], [role=alertdialog]"
+          },
+          "ok": true,
+          "ms": 25
+        },
+        {
+          "step": "expect",
+          "arg": {
+            "visible": "[role=dialog], [role=alertdialog]"
+          },
+          "ok": true,
+          "ms": 1
+        },
+        {
+          "step": "wait",
+          "arg": {
+            "ms": 400
+          },
+          "ok": true,
+          "ms": 402
+        },
+        {
+          "step": "screenshot",
+          "arg": "rerun-preview",
+          "ok": true,
+          "file": "test/evidence/repo-runs/desktop-rerun-preview.png",
+          "ms": 41
+        },
+        {
+          "step": "press",
+          "arg": "Escape",
+          "ok": true,
+          "ms": 4
+        },
+        {
+          "step": "expect",
+          "arg": {
+            "hidden": "[role=dialog], [role=alertdialog]"
+          },
+          "ok": true,
+          "ms": 56
+        },
+        {
+          "step": "expect",
+          "arg": {
+            "no_horizontal_scroll": true
+          },
+          "ok": true,
+          "value": {
+            "sw": 1280,
+            "cw": 1280
+          },
+          "ms": 1
+        },
+        {
+          "step": "expect",
+          "arg": {
+            "no_console_errors": true
+          },
+          "ok": true,
+          "ms": 0
+        }
+      ],
+      "console_errors": [],
+      "screenshots": [
+        "test/evidence/repo-runs/desktop-runs.png",
+        "test/evidence/repo-runs/desktop-rerun-preview.png"
+      ],
+      "evals": {},
+      "final_url": "about:blank"
+    },
+    {
+      "name": "narrow",
+      "width": 360,
+      "height": 780,
+      "ok": true,
+      "steps": [
+        {
+          "step": "goto",
+          "arg": "/repos/acme/web",
+          "ok": true,
+          "ms": 596
+        },
+        {
+          "step": "expect",
+          "arg": {
+            "status": 200
+          },
+          "ok": true,
+          "ms": 0
+        },
+        {
+          "step": "expect",
+          "arg": {
+            "visible": "main, [role=main]"
+          },
+          "ok": true,
+          "ms": 24
+        },
+        {
+          "step": "expect",
+          "arg": {
+            "text": "web"
+          },
+          "ok": true,
+          "ms": 1
+        },
+        {
+          "step": "click",
+          "arg": "role=tab[name=/runs/i]",
+          "ok": true,
+          "ms": 30
+        },
+        {
+          "step": "wait",
+          "arg": {
+            "selector": "[data-rerun]"
+          },
+          "ok": true,
+          "ms": 59
+        },
+        {
+          "step": "expect",
+          "arg": {
+            "count": {
+              "selector": "role=row",
+              "min": 2
+            }
+          },
+          "ok": true,
+          "value": 12,
+          "ms": 2
+        },
+        {
+          "step": "screenshot",
+          "arg": "runs",
+          "ok": true,
+          "file": "test/evidence/repo-runs/narrow-runs.png",
+          "ms": 43
+        },
+        {
+          "step": "click",
+          "arg": "role=button[name=/re-?run failed/i]",
+          "ok": true,
+          "ms": 31
+        },
+        {
+          "step": "wait",
+          "arg": {
+            "selector": "[role=dialog], [role=alertdialog]"
+          },
+          "ok": true,
+          "ms": 24
+        },
+        {
+          "step": "expect",
+          "arg": {
+            "visible": "[role=dialog], [role=alertdialog]"
+          },
+          "ok": true,
+          "ms": 2
+        },
+        {
+          "step": "wait",
+          "arg": {
+            "ms": 400
+          },
+          "ok": true,
+          "ms": 401
+        },
+        {
+          "step": "screenshot",
+          "arg": "rerun-preview",
+          "ok": true,
+          "file": "test/evidence/repo-runs/narrow-rerun-preview.png",
+          "ms": 23
+        },
+        {
+          "step": "press",
+          "arg": "Escape",
+          "ok": true,
+          "ms": 5
+        },
+        {
+          "step": "expect",
+          "arg": {
+            "hidden": "[role=dialog], [role=alertdialog]"
+          },
+          "ok": true,
+          "ms": 60
+        },
+        {
+          "step": "expect",
+          "arg": {
+            "no_horizontal_scroll": true
+          },
+          "ok": true,
+          "value": {
+            "sw": 360,
+            "cw": 360
+          },
+          "ms": 1
+        },
+        {
+          "step": "expect",
+          "arg": {
+            "no_console_errors": true
+          },
+          "ok": true,
+          "ms": 0
+        }
+      ],
+      "console_errors": [],
+      "screenshots": [
+        "test/evidence/repo-runs/narrow-runs.png",
+        "test/evidence/repo-runs/narrow-rerun-preview.png"
+      ],
+      "evals": {},
+      "final_url": "about:blank"
+    }
+  ],
+  "ok": true,
+  "finished": "2026-12-03T00:02:31.392Z",
+  "base": "http://127.0.0.1:4731"
+}

@@ -1,0 +1,37 @@
+/*
+ * Inside a VS Code webview the console's roles follow the editor's theme: each role (tokens.css) is pointed at
+ * the --vscode-* variable VS Code sets on the webview's <html>, with the bashOS value as the fallback for a host
+ * that leaves one out. Loaded after app.css by the webview entry only; the entry sets data-host="vscode" and keeps
+ * data-theme in step with the body class VS Code sets (vscode-light, vscode-dark, vscode-high-contrast).
+ */
+html:root[data-host="vscode"] {
+  --page: var(--vscode-editor-background, #101418);
+  --surface: var(--vscode-sideBar-background, var(--vscode-editor-background, #151a20));
+  --panel: var(--vscode-list-hoverBackground, #1d242e);
+  --ink: var(--vscode-foreground, #d4d8de);
+  --ink-2: var(--vscode-descriptionForeground, #a9b1bb);
+  --muted: var(--vscode-disabledForeground, #7b8591);
+  --grid: var(--vscode-panel-border, var(--vscode-widget-border, #2a323c));
+  --border: var(--vscode-widget-border, rgba(212, 216, 222, 0.12));
+  --accent: var(--vscode-focusBorder, #00b7c3);
+  --good: var(--vscode-testing-iconPassed, #4ec9b0);
+  --good-text: var(--vscode-testing-iconPassed, #4ec9b0);
+  --warning: var(--vscode-editorWarning-foreground, #d7ba7d);
+  --serious: var(--vscode-editorWarning-foreground, #d7ba7d);
+  --critical: var(--vscode-errorForeground, #f14c4c);
+  --secondary: var(--vscode-textLink-foreground, #4ec9b0);
+  --highlight: var(--vscode-charts-purple, #c586c0);
+  --font-sans: var(--vscode-font-family, ui-sans-serif, system-ui, sans-serif);
+  --font-mono: var(--vscode-editor-font-family, ui-monospace, monospace);
+}
+
+html:root[data-host="vscode"] body {
+  font-size: var(--vscode-font-size, 13px);
+}
+
+/* High contrast themes draw every control's edge in the contrast border. */
+html:root[data-host="vscode"] body.vscode-high-contrast {
+  --grid: var(--vscode-contrastBorder, #6fc3df);
+  --border: var(--vscode-contrastBorder, #6fc3df);
+  --accent: var(--vscode-contrastActiveBorder, var(--vscode-focusBorder, #f38518));
+}

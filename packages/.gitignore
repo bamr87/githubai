@@ -1,0 +1,11 @@
+# The product workspace's build and test output. The lockfile (package-lock.json) is committed on purpose (ADR 0007 decision 9).
+node_modules/
+dist/
+.tsbuild/
+*.tsbuildinfo
+*.vsix
+coverage/
+test-results/
+playwright-report/
+blob-report/
+.vite/

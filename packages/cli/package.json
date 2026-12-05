@@ -1,0 +1,25 @@
+{
+  "name": "@bamr87/githubai-cli",
+  "version": "0.7.0",
+  "private": true,
+  "description": "The githubai command: serve the core and the web UI on any OS, doctor, version. Published to npm as `githubai` from the generated dist/package.json, bundled so it declares no dependencies.",
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "githubai": "dist/githubai.mjs"
+  },
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "vitest run"
+  },
+  "dependencies": {},
+  "devDependencies": {
+    "@bamr87/githubai-core": "*",
+    "@bamr87/githubai-engine": "*",
+    "@bamr87/githubai-github": "*",
+    "@hono/node-server": "^2.1.11"
+  }
+}

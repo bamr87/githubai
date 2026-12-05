@@ -21,31 +21,30 @@
 schema: verify/v1
 
 app:
-  # Command that serves the app (run from the repo root, in the background).
-  # Leave empty and set `static_dir` to serve a built directory instead.
-  start: ""
-  # Optional one-shot build before `start` / before serving `static_dir`.
-  build: ""
-  # Directory to serve statically when `start` is empty (e.g. _site, dist, build).
+  # githubai's core serving the web UI on recorded fixtures of the fictional `acme`
+  # organization: no token, no network (FR44). Run from the repository root.
+  start: "node packages/cli/dist/githubai.mjs serve --demo --port 4000"
+  # The product workspace's root is packages/; it installs from the committed lockfile.
+  build: "npm --prefix packages ci --no-audit --no-fund && npm --prefix packages run build"
+  # Directory to serve statically when `start` is empty (unused: the core serves the UI).
   static_dir: ""
   # Base URL the scenarios navigate against.
   url: http://127.0.0.1:4000
-  # Path polled until it answers 200 before any scenario runs.
-  ready: /
-  # Seconds to wait for `ready`.
+  # Polled until it answers 200 before any scenario runs; it needs no key.
+  ready: /health
+  # Seconds to wait for `ready` (the build runs first).
   timeout_s: 180
-  # Optional install step (CI runs `npm install` / `bundle install` /
-  # `pip install -r requirements.txt` automatically when the manifest exists;
-  # set this to override).
-  # pyproject.toml only configures dev tools (no package), so the default
-  # `pip install -e .` fallback fails; install the self-test deps instead.
-  install: "pip install --quiet -r requirements-dev.txt"
+  # Nothing to install at the root: there is no root package.json, and pyproject.toml only
+  # configures dev tools. The build step installs the workspace.
+  install: ""
 
-# Named viewports scenarios can reference by name.
+# Named viewports scenarios can reference by name. 360 px is the narrowest width the
+# accessibility gate holds (constitution I13).
 viewports:
   desktop: { width: 1280, height: 800 }
   tablet: { width: 768, height: 1024 }
   mobile: { width: 390, height: 844 }
+  narrow: { width: 360, height: 780 }
 
 # Where things live (relative to the repo root).
 features: features/features.yml
@@ -55,8 +54,11 @@ evidence_dir: test/evidence
 # The agent pass (fleet-verify.yml with `agent: true`, or the verify-feature skill).
 agent:
   # Routes the agent should start from when exploring beyond the scenarios.
-  entry_routes: ["/"]
+  entry_routes: ["/", "/repos", "/repos/acme/web", "/prs", "/audit"]
   # Things the agent must never do against this app (it reads this list).
   never:
+    - "paste, type or ask for a real GitHub token: the demo needs none"
+    - "start the core without --demo, or point it at a real organization"
+    - "confirm or apply a plan outside the demo fixtures"
     - "submit forms that send email or create real records against a shared backend"
     - "sign in with real credentials"

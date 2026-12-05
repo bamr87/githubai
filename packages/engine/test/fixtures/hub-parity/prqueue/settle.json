@@ -1,0 +1,171 @@
+{
+  "schema": "githubai.hub-parity/v1",
+  "source": "tools/fleetcore/prqueue.py",
+  "now": "2026-11-15T12:00:00Z",
+  "policy": "hub-policy.json",
+  "cases": [
+    {
+      "name": "waits on a wait item",
+      "fn": "settle_next",
+      "args": {
+        "row": {
+          "key": "o/app#7",
+          "next": {
+            "who": "agent",
+            "action": "merge it",
+            "act": "merge",
+            "why": "ok"
+          },
+          "readiness": {
+            "verdict": "waiting",
+            "merge": "agent",
+            "items": [
+              {
+                "key": "base",
+                "state": "wait",
+                "text": "GitHub has not yet said whether it merges"
+              }
+            ]
+          }
+        }
+      },
+      "out": {
+        "who": "loop",
+        "action": "wait",
+        "why": "GitHub has not yet said whether it merges"
+      }
+    },
+    {
+      "name": "never merges unchecked",
+      "fn": "settle_next",
+      "args": {
+        "row": {
+          "key": "o/app#7",
+          "next": {
+            "who": "agent",
+            "action": "merge it",
+            "act": "merge",
+            "why": "ok"
+          }
+        }
+      },
+      "out": {
+        "who": "loop",
+        "action": "read its merge readiness",
+        "why": "the row carries no readiness verdict",
+        "command": "tools/dash prs ready --pr o/app#7"
+      }
+    },
+    {
+      "name": "only an agent's merge is settled",
+      "fn": "settle_next",
+      "args": {
+        "row": {
+          "next": {
+            "who": "amr",
+            "action": "review and merge it",
+            "act": "merge",
+            "why": "gated"
+          },
+          "readiness": {}
+        }
+      },
+      "out": {
+        "who": "amr",
+        "action": "review and merge it",
+        "act": "merge",
+        "why": "gated"
+      }
+    },
+    {
+      "name": "ready for an agent",
+      "fn": "settle_next",
+      "args": {
+        "row": {
+          "next": {
+            "who": "agent",
+            "action": "merge it",
+            "act": "merge",
+            "why": "ok"
+          },
+          "readiness": {
+            "verdict": "ready",
+            "merge": "agent",
+            "items": []
+          }
+        }
+      },
+      "out": {
+        "who": "agent",
+        "action": "merge it",
+        "act": "merge",
+        "why": "ok"
+      }
+    },
+    {
+      "name": "held for the maintainer",
+      "fn": "settle_next",
+      "args": {
+        "row": {
+          "next": {
+            "who": "agent",
+            "action": "merge it",
+            "act": "merge",
+            "why": "ok"
+          },
+          "readiness": {
+            "verdict": "ready",
+            "merge": "maintainer",
+            "items": [
+              {
+                "key": "hold",
+                "state": "held",
+                "text": "carries the needs-human label: a person decides",
+                "who": "amr"
+              }
+            ]
+          }
+        }
+      },
+      "out": {
+        "who": "amr",
+        "action": "review and merge it",
+        "act": "merge",
+        "why": "carries the needs-human label: a person decides"
+      }
+    },
+    {
+      "name": "a todo with an act",
+      "fn": "settle_next",
+      "args": {
+        "row": {
+          "next": {
+            "who": "agent",
+            "action": "merge it",
+            "act": "merge",
+            "why": "ok"
+          },
+          "readiness": {
+            "verdict": "not-ready",
+            "merge": "agent",
+            "items": [
+              {
+                "key": "label",
+                "state": "todo",
+                "text": "gated",
+                "who": "agent",
+                "act": "needs-amr"
+              }
+            ]
+          }
+        }
+      },
+      "out": {
+        "who": "agent",
+        "action": "finish what is left",
+        "why": "gated",
+        "act": "needs-amr"
+      }
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json.schemastore.org/tsconfig",
+  "extends": "../tsconfig.base.json",
+  "compilerOptions": {
+    "rootDir": ".",
+    "outDir": ".tsbuild",
+    "tsBuildInfoFile": ".tsbuild/vscode.tsbuildinfo",
+    "lib": ["es2024", "dom"],
+    "types": ["node", "vscode"]
+  },
+  "include": ["src", "test", "vitest.config.ts", "vitest.browser.config.ts"],
+  "references": [{ "path": "../engine" }, { "path": "../github" }, { "path": "../core" }]
+}

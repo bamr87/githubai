@@ -1,0 +1,23 @@
+# The image build reads only the product workspace, the feedback widget and the two files the published
+# package carries (see Dockerfile). Everything else stays out of the build context: the Actions half,
+# docs, tests, .git, and any local install or build output, so the image is built from the committed
+# lockfile and never from a developer's node_modules.
+*
+!packages
+!public
+!LICENSE
+!README.md
+
+packages/**/node_modules
+packages/**/dist
+packages/**/.tsbuild
+packages/**/*.tsbuildinfo
+packages/**/coverage
+packages/**/test-results
+packages/**/playwright-report
+packages/**/blob-report
+packages/**/.vite
+packages/**/*.vsix
+packages/**/.env
+packages/**/.env.*
+**/.DS_Store

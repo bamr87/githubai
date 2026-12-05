@@ -1,0 +1,15 @@
+// githubai · .vscode/tasks.json · the build "Run the extension" (launch.json) waits on.
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "githubai: build the extension",
+      "detail": "The web UI's webview build, then the extension with source maps (packages/vscode/dist)",
+      "type": "shell",
+      "command": "npm run build -w web && npm run build:dev -w vscode",
+      "options": { "cwd": "${workspaceFolder}/packages" },
+      "group": "build",
+      "problemMatcher": []
+    }
+  ]
+}

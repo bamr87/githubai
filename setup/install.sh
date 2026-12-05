@@ -184,11 +184,12 @@ cat <<'NEXT'
 
 GitHubAI installed. Three manual steps remain:
 
-1. Claude Code OAuth token (the default auth for every workflow):
+1. Claude Code OAuth token (the only auth the workflows use):
      claude setup-token           # prints a token; then:
      gh secret set CLAUDE_CODE_OAUTH_TOKEN
-   (Organizations can set it once as an org secret instead. ANTHROPIC_API_KEY
-   works as a fallback secret if you cannot use OAuth.)
+   (Organizations can set it once as an org secret instead. Auth is OAuth
+   only: the lanes need CLAUDE_CODE_OAUTH_TOKEN, and an ANTHROPIC_API_KEY
+   secret is ignored.)
 
 2. Install the Claude GitHub App on this repo (required by claude-code-action
    for branch/PR operations): https://github.com/apps/claude

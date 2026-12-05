@@ -1,0 +1,302 @@
+{
+  "schema": "githubai.hub-parity/v1",
+  "source": "tools/weekly/closeout.py",
+  "cases": [
+    {
+      "name": "an empty rollup",
+      "fn": "checks_green",
+      "args": {
+        "rollup": []
+      },
+      "out": [
+        false,
+        "no check ran on it"
+      ]
+    },
+    {
+      "name": "no rollup",
+      "fn": "checks_green",
+      "args": {
+        "rollup": null
+      },
+      "out": [
+        false,
+        "no check ran on it"
+      ]
+    },
+    {
+      "name": "success, skipped and neutral",
+      "fn": "checks_green",
+      "args": {
+        "rollup": [
+          {
+            "name": "a",
+            "status": "COMPLETED",
+            "conclusion": "SUCCESS"
+          },
+          {
+            "name": "b",
+            "status": "COMPLETED",
+            "conclusion": "SKIPPED"
+          },
+          {
+            "name": "c",
+            "status": "COMPLETED",
+            "conclusion": "NEUTRAL"
+          }
+        ]
+      },
+      "out": [
+        true,
+        "3 checks green"
+      ]
+    },
+    {
+      "name": "only skipped",
+      "fn": "checks_green",
+      "args": {
+        "rollup": [
+          {
+            "name": "a",
+            "status": "COMPLETED",
+            "conclusion": "SKIPPED"
+          }
+        ]
+      },
+      "out": [
+        false,
+        "no check succeeded on it: every one was skipped"
+      ]
+    },
+    {
+      "name": "a pending status",
+      "fn": "checks_green",
+      "args": {
+        "rollup": [
+          {
+            "name": "ci",
+            "status": "COMPLETED",
+            "conclusion": "SUCCESS"
+          },
+          {
+            "__typename": "StatusContext",
+            "context": "ci/legacy",
+            "state": "PENDING"
+          }
+        ]
+      },
+      "out": [
+        false,
+        "ci/legacy is PENDING"
+      ]
+    },
+    {
+      "name": "alone: {'status': 'IN_PROGRESS', 'conclusion': None}",
+      "fn": "checks_green",
+      "args": {
+        "rollup": [
+          {
+            "name": "x",
+            "status": "IN_PROGRESS",
+            "conclusion": null
+          }
+        ]
+      },
+      "out": [
+        false,
+        "x has not finished"
+      ]
+    },
+    {
+      "name": "alone: {'status': 'COMPLETED', 'conclusion': 'FAILURE'}",
+      "fn": "checks_green",
+      "args": {
+        "rollup": [
+          {
+            "name": "x",
+            "status": "COMPLETED",
+            "conclusion": "FAILURE"
+          }
+        ]
+      },
+      "out": [
+        false,
+        "x concluded FAILURE"
+      ]
+    },
+    {
+      "name": "alone: {'status': 'COMPLETED', 'conclusion': 'CANCELLED'}",
+      "fn": "checks_green",
+      "args": {
+        "rollup": [
+          {
+            "name": "x",
+            "status": "COMPLETED",
+            "conclusion": "CANCELLED"
+          }
+        ]
+      },
+      "out": [
+        false,
+        "x concluded CANCELLED"
+      ]
+    },
+    {
+      "name": "alone: {'status': 'QUEUED'}",
+      "fn": "checks_green",
+      "args": {
+        "rollup": [
+          {
+            "name": "x",
+            "status": "QUEUED"
+          }
+        ]
+      },
+      "out": [
+        false,
+        "x has not finished"
+      ]
+    },
+    {
+      "name": "beside a green check: {'status': 'COMPLETED', 'conclusion': 'CANCELLED'}",
+      "fn": "checks_green",
+      "args": {
+        "rollup": [
+          {
+            "name": "ci",
+            "status": "COMPLETED",
+            "conclusion": "SUCCESS"
+          },
+          {
+            "name": "x",
+            "status": "COMPLETED",
+            "conclusion": "CANCELLED"
+          }
+        ]
+      },
+      "out": [
+        false,
+        "x concluded CANCELLED"
+      ]
+    },
+    {
+      "name": "beside a green check: {'status': 'COMPLETED', 'conclusion': 'TIMED_OUT'}",
+      "fn": "checks_green",
+      "args": {
+        "rollup": [
+          {
+            "name": "ci",
+            "status": "COMPLETED",
+            "conclusion": "SUCCESS"
+          },
+          {
+            "name": "x",
+            "status": "COMPLETED",
+            "conclusion": "TIMED_OUT"
+          }
+        ]
+      },
+      "out": [
+        false,
+        "x concluded TIMED_OUT"
+      ]
+    },
+    {
+      "name": "beside a green check: {'status': 'COMPLETED', 'conclusion': 'ACTION_REQUIRED'}",
+      "fn": "checks_green",
+      "args": {
+        "rollup": [
+          {
+            "name": "ci",
+            "status": "COMPLETED",
+            "conclusion": "SUCCESS"
+          },
+          {
+            "name": "x",
+            "status": "COMPLETED",
+            "conclusion": "ACTION_REQUIRED"
+          }
+        ]
+      },
+      "out": [
+        false,
+        "x concluded ACTION_REQUIRED"
+      ]
+    },
+    {
+      "name": "beside a green check: {'status': 'IN_PROGRESS'}",
+      "fn": "checks_green",
+      "args": {
+        "rollup": [
+          {
+            "name": "ci",
+            "status": "COMPLETED",
+            "conclusion": "SUCCESS"
+          },
+          {
+            "name": "x",
+            "status": "IN_PROGRESS"
+          }
+        ]
+      },
+      "out": [
+        false,
+        "x has not finished"
+      ]
+    },
+    {
+      "name": "a superseded cancellation",
+      "fn": "checks_green",
+      "args": {
+        "rollup": [
+          {
+            "__typename": "CheckRun",
+            "workflowName": "Evidence gate",
+            "name": "Visual evidence gate",
+            "status": "COMPLETED",
+            "conclusion": "CANCELLED",
+            "startedAt": "2026-11-14T05:31:38Z",
+            "completedAt": "2026-11-14T05:31:38Z"
+          },
+          {
+            "__typename": "CheckRun",
+            "workflowName": "Evidence gate",
+            "name": "Visual evidence gate",
+            "status": "COMPLETED",
+            "conclusion": "SUCCESS",
+            "startedAt": "2026-11-14T05:31:43Z",
+            "completedAt": "2026-11-14T05:31:43Z"
+          }
+        ]
+      },
+      "out": [
+        true,
+        "1 checks green (1 cancelled run superseded by a later run)"
+      ]
+    },
+    {
+      "name": "the gate never reads a failed-then-passed check as green",
+      "fn": "checks_green",
+      "args": {
+        "rollup": [
+          {
+            "__typename": "CheckRun",
+            "name": "verify",
+            "status": "COMPLETED",
+            "conclusion": "FAILURE"
+          },
+          {
+            "__typename": "CheckRun",
+            "name": "verify",
+            "status": "COMPLETED",
+            "conclusion": "SUCCESS"
+          }
+        ]
+      },
+      "out": [
+        false,
+        "verify concluded FAILURE"
+      ]
+    }
+  ]
+}

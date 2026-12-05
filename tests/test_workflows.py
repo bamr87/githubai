@@ -201,3 +201,42 @@ def test_auto_merge_uses_structured_output_and_auto_flag(repo_root):
     assert "--json-schema" in text, "auto-merge must demand a structured verdict"
     assert "--auto" in text, "auto-merge must defer to branch protection via gh pr merge --auto"
     assert "structured_output" in text
+
+
+def test_dependabot_keeps_the_type_ceilings(repo_root):
+    """vsce refuses @types/vscode newer than engines.vscode, and @types/node types the Node 22.13 floor
+    (UPS-QA-40 in .github/sdlc.yml): Dependabot's grouped npm update must not raise either past its ceiling."""
+    config = load_yaml(repo_root / ".github" / "dependabot.yml")
+    npm = next(u for u in config["updates"] if u["package-ecosystem"] == "npm" and u["directory"] == "/packages")
+    ignored = {i["dependency-name"]: set(i.get("update-types") or ["every update"]) for i in npm.get("ignore") or []}
+    vscode = ignored.get("@types/vscode", set())
+    assert "every update" in vscode or {"version-update:semver-major", "version-update:semver-minor"} <= vscode
+    node = ignored.get("@types/node", set())
+    assert "every update" in node or "version-update:semver-major" in node
+
+
+def test_release_publish_holds_the_writes_and_runs_no_install_or_build(repo_root):
+    """The release's privileged job only downloads the unprivileged build job's artifacts and publishes them, so
+    no install script runs while id-token, packages or contents write is held."""
+    jobs = load_yaml(repo_root / ".github" / "workflows" / "release.yml")["jobs"]
+    build, publish = jobs["build"], jobs["publish"]
+    assert build["permissions"] == {"contents": "read"}, "the build job holds no write permission"
+    build_runs = "\n".join(s.get("run", "") for s in build["steps"])
+    assert re.search(r"npm ci\b.*--ignore-scripts", build_runs), "the build job installs with install scripts off"
+    needs = publish["needs"] if isinstance(publish["needs"], list) else [publish["needs"]]
+    assert "build" in needs
+    assert {"id-token", "packages", "contents"} <= set(publish["permissions"])
+    for step in publish["steps"]:
+        uses, run = step.get("uses", ""), step.get("run", "")
+        assert not uses.startswith(
+            ("actions/checkout", "docker/build-push-action", "docker/setup-buildx-action", "docker/setup-qemu-action")
+        ), f"publish job uses {uses}"
+        # A command, not words in a message: at the start of a line or after $( ; && || |.
+        command = r"(?:^|\$\(|;|&&|\|\|?)\s*(?:npm (?:ci|install|i|run|pack|rebuild|exec)\b|npx\b|docker (?:buildx )?build\b)"
+        assert not re.search(command, run, re.M), f"publish job runs an install or a build:\n{run}"
+
+
+def test_checkout_is_lf_on_every_os(repo_root):
+    """Biome requires LF, and Git for Windows checks out CRLF by default: .gitattributes holds every checkout to LF."""
+    text = (repo_root / ".gitattributes").read_text(encoding="utf-8")
+    assert re.search(r"^\*\s+text=auto\s+eol=lf\s*$", text, re.M)

@@ -1,0 +1,945 @@
+{
+  "schema": "githubai.hub-parity/v1",
+  "source": "tools/check_rollup.py",
+  "cases": [
+    {
+      "name": "a cancelled run a later run superseded is set aside (flat)",
+      "fn": "current",
+      "args": {
+        "rows": [
+          {
+            "__typename": "CheckRun",
+            "workflowName": "Evidence gate",
+            "name": "Visual evidence gate",
+            "status": "COMPLETED",
+            "conclusion": "CANCELLED",
+            "startedAt": "2026-11-14T05:31:38Z",
+            "completedAt": "2026-11-14T05:31:38Z"
+          },
+          {
+            "__typename": "CheckRun",
+            "workflowName": "Evidence gate",
+            "name": "Visual evidence gate",
+            "status": "COMPLETED",
+            "conclusion": "SUCCESS",
+            "startedAt": "2026-11-14T05:31:43Z",
+            "completedAt": "2026-11-14T05:31:43Z"
+          }
+        ]
+      },
+      "out": {
+        "keep": [
+          1
+        ],
+        "aside": [
+          0
+        ]
+      }
+    },
+    {
+      "name": "a cancelled run a later run superseded is set aside (nested)",
+      "fn": "current",
+      "args": {
+        "rows": [
+          {
+            "__typename": "CheckRun",
+            "name": "Visual evidence gate",
+            "status": "COMPLETED",
+            "conclusion": "CANCELLED",
+            "startedAt": "2026-11-14T05:31:38Z",
+            "completedAt": "2026-11-14T05:31:38Z",
+            "checkSuite": {
+              "workflowRun": {
+                "workflow": {
+                  "name": "Evidence gate"
+                }
+              }
+            }
+          },
+          {
+            "__typename": "CheckRun",
+            "name": "Visual evidence gate",
+            "status": "COMPLETED",
+            "conclusion": "SUCCESS",
+            "startedAt": "2026-11-14T05:31:43Z",
+            "completedAt": "2026-11-14T05:31:43Z",
+            "checkSuite": {
+              "workflowRun": {
+                "workflow": {
+                  "name": "Evidence gate"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "out": {
+        "keep": [
+          1
+        ],
+        "aside": [
+          0
+        ]
+      }
+    },
+    {
+      "name": "the latest run of a check is never set aside",
+      "fn": "current",
+      "args": {
+        "rows": [
+          {
+            "__typename": "CheckRun",
+            "workflowName": "Evidence gate",
+            "name": "Visual evidence gate",
+            "status": "COMPLETED",
+            "conclusion": "CANCELLED",
+            "startedAt": "2026-11-14T05:31:38Z",
+            "completedAt": "2026-11-14T05:31:38Z"
+          },
+          {
+            "__typename": "CheckRun",
+            "workflowName": "Evidence gate",
+            "name": "Visual evidence gate",
+            "status": "COMPLETED",
+            "conclusion": "CANCELLED",
+            "startedAt": "2026-11-14T05:31:43Z",
+            "completedAt": "2026-11-14T05:31:43Z"
+          },
+          {
+            "__typename": "CheckRun",
+            "workflowName": "Evidence gate",
+            "name": "Visual evidence gate",
+            "status": "COMPLETED",
+            "conclusion": "CANCELLED",
+            "startedAt": "2026-11-14T05:40:00Z",
+            "completedAt": "2026-11-14T05:40:00Z"
+          }
+        ]
+      },
+      "out": {
+        "keep": [
+          2
+        ],
+        "aside": [
+          0,
+          1
+        ]
+      }
+    },
+    {
+      "name": "a lone cancelled run stays",
+      "fn": "current",
+      "args": {
+        "rows": [
+          {
+            "__typename": "CheckRun",
+            "workflowName": "Evidence gate",
+            "name": "Visual evidence gate",
+            "status": "COMPLETED",
+            "conclusion": "CANCELLED",
+            "startedAt": "2026-11-14T05:31:38Z",
+            "completedAt": "2026-11-14T05:31:38Z"
+          }
+        ]
+      },
+      "out": {
+        "keep": [
+          0
+        ],
+        "aside": []
+      }
+    },
+    {
+      "name": "only a cancellation is set aside (FAILURE)",
+      "fn": "current",
+      "args": {
+        "rows": [
+          {
+            "__typename": "CheckRun",
+            "workflowName": "Evidence gate",
+            "name": "Visual evidence gate",
+            "status": "COMPLETED",
+            "conclusion": "FAILURE",
+            "startedAt": "2026-11-14T05:31:38Z",
+            "completedAt": "2026-11-14T05:31:38Z"
+          },
+          {
+            "__typename": "CheckRun",
+            "workflowName": "Evidence gate",
+            "name": "Visual evidence gate",
+            "status": "COMPLETED",
+            "conclusion": "SUCCESS",
+            "startedAt": "2026-11-14T05:31:43Z",
+            "completedAt": "2026-11-14T05:31:43Z"
+          }
+        ]
+      },
+      "out": {
+        "keep": [
+          0,
+          1
+        ],
+        "aside": []
+      }
+    },
+    {
+      "name": "only a cancellation is set aside (TIMED_OUT)",
+      "fn": "current",
+      "args": {
+        "rows": [
+          {
+            "__typename": "CheckRun",
+            "workflowName": "Evidence gate",
+            "name": "Visual evidence gate",
+            "status": "COMPLETED",
+            "conclusion": "TIMED_OUT",
+            "startedAt": "2026-11-14T05:31:38Z",
+            "completedAt": "2026-11-14T05:31:38Z"
+          },
+          {
+            "__typename": "CheckRun",
+            "workflowName": "Evidence gate",
+            "name": "Visual evidence gate",
+            "status": "COMPLETED",
+            "conclusion": "SUCCESS",
+            "startedAt": "2026-11-14T05:31:43Z",
+            "completedAt": "2026-11-14T05:31:43Z"
+          }
+        ]
+      },
+      "out": {
+        "keep": [
+          0,
+          1
+        ],
+        "aside": []
+      }
+    },
+    {
+      "name": "only a cancellation is set aside (STARTUP_FAILURE)",
+      "fn": "current",
+      "args": {
+        "rows": [
+          {
+            "__typename": "CheckRun",
+            "workflowName": "Evidence gate",
+            "name": "Visual evidence gate",
+            "status": "COMPLETED",
+            "conclusion": "STARTUP_FAILURE",
+            "startedAt": "2026-11-14T05:31:38Z",
+            "completedAt": "2026-11-14T05:31:38Z"
+          },
+          {
+            "__typename": "CheckRun",
+            "workflowName": "Evidence gate",
+            "name": "Visual evidence gate",
+            "status": "COMPLETED",
+            "conclusion": "SUCCESS",
+            "startedAt": "2026-11-14T05:31:43Z",
+            "completedAt": "2026-11-14T05:31:43Z"
+          }
+        ]
+      },
+      "out": {
+        "keep": [
+          0,
+          1
+        ],
+        "aside": []
+      }
+    },
+    {
+      "name": "only a cancellation is set aside (ACTION_REQUIRED)",
+      "fn": "current",
+      "args": {
+        "rows": [
+          {
+            "__typename": "CheckRun",
+            "workflowName": "Evidence gate",
+            "name": "Visual evidence gate",
+            "status": "COMPLETED",
+            "conclusion": "ACTION_REQUIRED",
+            "startedAt": "2026-11-14T05:31:38Z",
+            "completedAt": "2026-11-14T05:31:38Z"
+          },
+          {
+            "__typename": "CheckRun",
+            "workflowName": "Evidence gate",
+            "name": "Visual evidence gate",
+            "status": "COMPLETED",
+            "conclusion": "SUCCESS",
+            "startedAt": "2026-11-14T05:31:43Z",
+            "completedAt": "2026-11-14T05:31:43Z"
+          }
+        ]
+      },
+      "out": {
+        "keep": [
+          0,
+          1
+        ],
+        "aside": []
+      }
+    },
+    {
+      "name": "only a cancellation is set aside (SKIPPED)",
+      "fn": "current",
+      "args": {
+        "rows": [
+          {
+            "__typename": "CheckRun",
+            "workflowName": "Evidence gate",
+            "name": "Visual evidence gate",
+            "status": "COMPLETED",
+            "conclusion": "SKIPPED",
+            "startedAt": "2026-11-14T05:31:38Z",
+            "completedAt": "2026-11-14T05:31:38Z"
+          },
+          {
+            "__typename": "CheckRun",
+            "workflowName": "Evidence gate",
+            "name": "Visual evidence gate",
+            "status": "COMPLETED",
+            "conclusion": "SUCCESS",
+            "startedAt": "2026-11-14T05:31:43Z",
+            "completedAt": "2026-11-14T05:31:43Z"
+          }
+        ]
+      },
+      "out": {
+        "keep": [
+          0,
+          1
+        ],
+        "aside": []
+      }
+    },
+    {
+      "name": "only a cancellation is set aside (SUCCESS)",
+      "fn": "current",
+      "args": {
+        "rows": [
+          {
+            "__typename": "CheckRun",
+            "workflowName": "Evidence gate",
+            "name": "Visual evidence gate",
+            "status": "COMPLETED",
+            "conclusion": "SUCCESS",
+            "startedAt": "2026-11-14T05:31:38Z",
+            "completedAt": "2026-11-14T05:31:38Z"
+          },
+          {
+            "__typename": "CheckRun",
+            "workflowName": "Evidence gate",
+            "name": "Visual evidence gate",
+            "status": "COMPLETED",
+            "conclusion": "SUCCESS",
+            "startedAt": "2026-11-14T05:31:43Z",
+            "completedAt": "2026-11-14T05:31:43Z"
+          }
+        ]
+      },
+      "out": {
+        "keep": [
+          0,
+          1
+        ],
+        "aside": []
+      }
+    },
+    {
+      "name": "a check is its workflow and its name (another name)",
+      "fn": "current",
+      "args": {
+        "rows": [
+          {
+            "__typename": "CheckRun",
+            "workflowName": "Evidence gate",
+            "name": "Visual evidence gate",
+            "status": "COMPLETED",
+            "conclusion": "CANCELLED",
+            "startedAt": "2026-11-14T05:31:38Z",
+            "completedAt": "2026-11-14T05:31:38Z"
+          },
+          {
+            "__typename": "CheckRun",
+            "workflowName": "Evidence gate",
+            "name": "build",
+            "status": "COMPLETED",
+            "conclusion": "SUCCESS",
+            "startedAt": "2026-11-14T05:31:43Z",
+            "completedAt": "2026-11-14T05:31:43Z"
+          }
+        ]
+      },
+      "out": {
+        "keep": [
+          0,
+          1
+        ],
+        "aside": []
+      }
+    },
+    {
+      "name": "a check is its workflow and its name (another workflow)",
+      "fn": "current",
+      "args": {
+        "rows": [
+          {
+            "__typename": "CheckRun",
+            "workflowName": "Evidence gate",
+            "name": "Visual evidence gate",
+            "status": "COMPLETED",
+            "conclusion": "CANCELLED",
+            "startedAt": "2026-11-14T05:31:38Z",
+            "completedAt": "2026-11-14T05:31:38Z"
+          },
+          {
+            "__typename": "CheckRun",
+            "workflowName": "CI",
+            "name": "Visual evidence gate",
+            "status": "COMPLETED",
+            "conclusion": "SUCCESS",
+            "startedAt": "2026-11-14T05:31:43Z",
+            "completedAt": "2026-11-14T05:31:43Z"
+          }
+        ]
+      },
+      "out": {
+        "keep": [
+          0,
+          1
+        ],
+        "aside": []
+      }
+    },
+    {
+      "name": "a check run no workflow made is judged as it stands",
+      "fn": "current",
+      "args": {
+        "rows": [
+          {
+            "__typename": "CheckRun",
+            "workflowName": "",
+            "name": "Visual evidence gate",
+            "status": "COMPLETED",
+            "conclusion": "CANCELLED",
+            "startedAt": "2026-11-14T05:31:38Z",
+            "completedAt": "2026-11-14T05:31:38Z"
+          },
+          {
+            "__typename": "CheckRun",
+            "workflowName": "",
+            "name": "Visual evidence gate",
+            "status": "COMPLETED",
+            "conclusion": "SUCCESS",
+            "startedAt": "2026-11-14T05:31:43Z",
+            "completedAt": "2026-11-14T05:31:43Z"
+          }
+        ]
+      },
+      "out": {
+        "keep": [
+          0,
+          1
+        ],
+        "aside": []
+      }
+    },
+    {
+      "name": "a third-party app's check run is judged as it stands",
+      "fn": "current",
+      "args": {
+        "rows": [
+          {
+            "__typename": "CheckRun",
+            "name": "x",
+            "status": "COMPLETED",
+            "conclusion": "CANCELLED",
+            "startedAt": "2026-11-14T05:31:38Z",
+            "completedAt": "2026-11-14T05:31:38Z",
+            "checkSuite": {
+              "workflowRun": null
+            }
+          },
+          {
+            "__typename": "CheckRun",
+            "name": "x",
+            "status": "COMPLETED",
+            "conclusion": "SUCCESS",
+            "startedAt": "2026-11-14T05:31:43Z",
+            "completedAt": "2026-11-14T05:31:43Z",
+            "checkSuite": {
+              "workflowRun": null
+            }
+          }
+        ]
+      },
+      "out": {
+        "keep": [
+          0,
+          1
+        ],
+        "aside": []
+      }
+    },
+    {
+      "name": "runs that started in the same second are ordered by their end",
+      "fn": "current",
+      "args": {
+        "rows": [
+          {
+            "__typename": "CheckRun",
+            "workflowName": "Evidence gate",
+            "name": "Visual evidence gate",
+            "status": "COMPLETED",
+            "conclusion": "SUCCESS",
+            "startedAt": "2026-11-14T05:31:38Z",
+            "completedAt": "2026-11-14T05:32:07Z"
+          },
+          {
+            "__typename": "CheckRun",
+            "workflowName": "Evidence gate",
+            "name": "Visual evidence gate",
+            "status": "COMPLETED",
+            "conclusion": "CANCELLED",
+            "startedAt": "2026-11-14T05:31:38Z",
+            "completedAt": "2026-11-14T05:31:39Z"
+          }
+        ]
+      },
+      "out": {
+        "keep": [
+          0
+        ],
+        "aside": [
+          1
+        ]
+      }
+    },
+    {
+      "name": "a tie on both stamps proves nothing",
+      "fn": "current",
+      "args": {
+        "rows": [
+          {
+            "__typename": "CheckRun",
+            "workflowName": "Evidence gate",
+            "name": "Visual evidence gate",
+            "status": "COMPLETED",
+            "conclusion": "CANCELLED",
+            "startedAt": "2026-11-14T05:31:38Z",
+            "completedAt": "2026-11-14T05:31:39Z"
+          },
+          {
+            "__typename": "CheckRun",
+            "workflowName": "Evidence gate",
+            "name": "Visual evidence gate",
+            "status": "COMPLETED",
+            "conclusion": "SUCCESS",
+            "startedAt": "2026-11-14T05:31:38Z",
+            "completedAt": "2026-11-14T05:31:39Z"
+          }
+        ]
+      },
+      "out": {
+        "keep": [
+          0,
+          1
+        ],
+        "aside": []
+      }
+    },
+    {
+      "name": "a run still going ends after it",
+      "fn": "current",
+      "args": {
+        "rows": [
+          {
+            "__typename": "CheckRun",
+            "workflowName": "Evidence gate",
+            "name": "Visual evidence gate",
+            "status": "COMPLETED",
+            "conclusion": "CANCELLED",
+            "startedAt": "2026-11-14T05:31:38Z",
+            "completedAt": "2026-11-14T05:31:39Z"
+          },
+          {
+            "__typename": "CheckRun",
+            "workflowName": "Evidence gate",
+            "name": "Visual evidence gate",
+            "status": "IN_PROGRESS",
+            "conclusion": null,
+            "startedAt": "2026-11-14T05:31:38Z",
+            "completedAt": null
+          }
+        ]
+      },
+      "out": {
+        "keep": [
+          1
+        ],
+        "aside": [
+          0
+        ]
+      }
+    },
+    {
+      "name": "a run that has not started is later",
+      "fn": "current",
+      "args": {
+        "rows": [
+          {
+            "__typename": "CheckRun",
+            "workflowName": "Evidence gate",
+            "name": "Visual evidence gate",
+            "status": "COMPLETED",
+            "conclusion": "CANCELLED",
+            "startedAt": "2026-11-14T05:31:38Z",
+            "completedAt": "2026-11-14T05:31:38Z"
+          },
+          {
+            "__typename": "CheckRun",
+            "workflowName": "Evidence gate",
+            "name": "Visual evidence gate",
+            "status": "QUEUED",
+            "conclusion": null,
+            "startedAt": null,
+            "completedAt": null
+          }
+        ]
+      },
+      "out": {
+        "keep": [
+          1
+        ],
+        "aside": [
+          0
+        ]
+      }
+    },
+    {
+      "name": "an unreadable later start is not later (None)",
+      "fn": "current",
+      "args": {
+        "rows": [
+          {
+            "__typename": "CheckRun",
+            "workflowName": "Evidence gate",
+            "name": "Visual evidence gate",
+            "status": "COMPLETED",
+            "conclusion": "CANCELLED",
+            "startedAt": "2026-11-14T05:31:38Z",
+            "completedAt": "2026-11-14T05:31:38Z"
+          },
+          {
+            "__typename": "CheckRun",
+            "workflowName": "Evidence gate",
+            "name": "Visual evidence gate",
+            "status": "COMPLETED",
+            "conclusion": "SUCCESS",
+            "startedAt": null,
+            "completedAt": "2026-11-14T05:31:43Z"
+          }
+        ]
+      },
+      "out": {
+        "keep": [
+          0,
+          1
+        ],
+        "aside": []
+      }
+    },
+    {
+      "name": "an unreadable cancelled start keeps it (None)",
+      "fn": "current",
+      "args": {
+        "rows": [
+          {
+            "__typename": "CheckRun",
+            "workflowName": "Evidence gate",
+            "name": "Visual evidence gate",
+            "status": "COMPLETED",
+            "conclusion": "CANCELLED",
+            "startedAt": null,
+            "completedAt": "2026-11-14T05:31:38Z"
+          },
+          {
+            "__typename": "CheckRun",
+            "workflowName": "Evidence gate",
+            "name": "Visual evidence gate",
+            "status": "COMPLETED",
+            "conclusion": "SUCCESS",
+            "startedAt": "2026-11-14T05:31:43Z",
+            "completedAt": "2026-11-14T05:31:43Z"
+          }
+        ]
+      },
+      "out": {
+        "keep": [
+          0,
+          1
+        ],
+        "aside": []
+      }
+    },
+    {
+      "name": "an unreadable later start is not later ('')",
+      "fn": "current",
+      "args": {
+        "rows": [
+          {
+            "__typename": "CheckRun",
+            "workflowName": "Evidence gate",
+            "name": "Visual evidence gate",
+            "status": "COMPLETED",
+            "conclusion": "CANCELLED",
+            "startedAt": "2026-11-14T05:31:38Z",
+            "completedAt": "2026-11-14T05:31:38Z"
+          },
+          {
+            "__typename": "CheckRun",
+            "workflowName": "Evidence gate",
+            "name": "Visual evidence gate",
+            "status": "COMPLETED",
+            "conclusion": "SUCCESS",
+            "startedAt": "",
+            "completedAt": "2026-11-14T05:31:43Z"
+          }
+        ]
+      },
+      "out": {
+        "keep": [
+          0,
+          1
+        ],
+        "aside": []
+      }
+    },
+    {
+      "name": "an unreadable cancelled start keeps it ('')",
+      "fn": "current",
+      "args": {
+        "rows": [
+          {
+            "__typename": "CheckRun",
+            "workflowName": "Evidence gate",
+            "name": "Visual evidence gate",
+            "status": "COMPLETED",
+            "conclusion": "CANCELLED",
+            "startedAt": "",
+            "completedAt": "2026-11-14T05:31:38Z"
+          },
+          {
+            "__typename": "CheckRun",
+            "workflowName": "Evidence gate",
+            "name": "Visual evidence gate",
+            "status": "COMPLETED",
+            "conclusion": "SUCCESS",
+            "startedAt": "2026-11-14T05:31:43Z",
+            "completedAt": "2026-11-14T05:31:43Z"
+          }
+        ]
+      },
+      "out": {
+        "keep": [
+          0,
+          1
+        ],
+        "aside": []
+      }
+    },
+    {
+      "name": "an unreadable later start is not later ('yesterday')",
+      "fn": "current",
+      "args": {
+        "rows": [
+          {
+            "__typename": "CheckRun",
+            "workflowName": "Evidence gate",
+            "name": "Visual evidence gate",
+            "status": "COMPLETED",
+            "conclusion": "CANCELLED",
+            "startedAt": "2026-11-14T05:31:38Z",
+            "completedAt": "2026-11-14T05:31:38Z"
+          },
+          {
+            "__typename": "CheckRun",
+            "workflowName": "Evidence gate",
+            "name": "Visual evidence gate",
+            "status": "COMPLETED",
+            "conclusion": "SUCCESS",
+            "startedAt": "yesterday",
+            "completedAt": "2026-11-14T05:31:43Z"
+          }
+        ]
+      },
+      "out": {
+        "keep": [
+          0,
+          1
+        ],
+        "aside": []
+      }
+    },
+    {
+      "name": "an unreadable cancelled start keeps it ('yesterday')",
+      "fn": "current",
+      "args": {
+        "rows": [
+          {
+            "__typename": "CheckRun",
+            "workflowName": "Evidence gate",
+            "name": "Visual evidence gate",
+            "status": "COMPLETED",
+            "conclusion": "CANCELLED",
+            "startedAt": "yesterday",
+            "completedAt": "2026-11-14T05:31:38Z"
+          },
+          {
+            "__typename": "CheckRun",
+            "workflowName": "Evidence gate",
+            "name": "Visual evidence gate",
+            "status": "COMPLETED",
+            "conclusion": "SUCCESS",
+            "startedAt": "2026-11-14T05:31:43Z",
+            "completedAt": "2026-11-14T05:31:43Z"
+          }
+        ]
+      },
+      "out": {
+        "keep": [
+          0,
+          1
+        ],
+        "aside": []
+      }
+    },
+    {
+      "name": "an unreadable later start is not later (17)",
+      "fn": "current",
+      "args": {
+        "rows": [
+          {
+            "__typename": "CheckRun",
+            "workflowName": "Evidence gate",
+            "name": "Visual evidence gate",
+            "status": "COMPLETED",
+            "conclusion": "CANCELLED",
+            "startedAt": "2026-11-14T05:31:38Z",
+            "completedAt": "2026-11-14T05:31:38Z"
+          },
+          {
+            "__typename": "CheckRun",
+            "workflowName": "Evidence gate",
+            "name": "Visual evidence gate",
+            "status": "COMPLETED",
+            "conclusion": "SUCCESS",
+            "startedAt": 17,
+            "completedAt": "2026-11-14T05:31:43Z"
+          }
+        ]
+      },
+      "out": {
+        "keep": [
+          0,
+          1
+        ],
+        "aside": []
+      }
+    },
+    {
+      "name": "an unreadable cancelled start keeps it (17)",
+      "fn": "current",
+      "args": {
+        "rows": [
+          {
+            "__typename": "CheckRun",
+            "workflowName": "Evidence gate",
+            "name": "Visual evidence gate",
+            "status": "COMPLETED",
+            "conclusion": "CANCELLED",
+            "startedAt": 17,
+            "completedAt": "2026-11-14T05:31:38Z"
+          },
+          {
+            "__typename": "CheckRun",
+            "workflowName": "Evidence gate",
+            "name": "Visual evidence gate",
+            "status": "COMPLETED",
+            "conclusion": "SUCCESS",
+            "startedAt": "2026-11-14T05:31:43Z",
+            "completedAt": "2026-11-14T05:31:43Z"
+          }
+        ]
+      },
+      "out": {
+        "keep": [
+          0,
+          1
+        ],
+        "aside": []
+      }
+    },
+    {
+      "name": "status contexts and junk pass through",
+      "fn": "current",
+      "args": {
+        "rows": [
+          {
+            "__typename": "StatusContext",
+            "context": "ci/x",
+            "state": "FAILURE"
+          },
+          {
+            "context": "ci/y",
+            "state": "SUCCESS"
+          },
+          {
+            "__typename": "CheckRun",
+            "workflowName": "Evidence gate",
+            "name": "Visual evidence gate",
+            "status": "COMPLETED",
+            "conclusion": "CANCELLED",
+            "startedAt": "2026-11-14T05:31:38Z",
+            "completedAt": "2026-11-14T05:31:38Z"
+          },
+          {
+            "__typename": "CheckRun",
+            "workflowName": "Evidence gate",
+            "name": "Visual evidence gate",
+            "status": "COMPLETED",
+            "conclusion": "SUCCESS",
+            "startedAt": "2026-11-14T05:31:43Z",
+            "completedAt": "2026-11-14T05:31:43Z"
+          },
+          "junk",
+          null,
+          3
+        ]
+      },
+      "out": {
+        "keep": [
+          0,
+          1,
+          3
+        ],
+        "aside": [
+          2
+        ]
+      }
+    },
+    {
+      "name": "no rows",
+      "fn": "current",
+      "args": {
+        "rows": []
+      },
+      "out": {
+        "keep": [],
+        "aside": []
+      }
+    }
+  ]
+}

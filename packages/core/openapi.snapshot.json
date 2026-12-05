@@ -1,0 +1,5093 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "githubai",
+    "version": "0.0.0-snapshot",
+    "description": "The githubai core: repositories, issues, runs, the PR queue and plans for any GitHub account or organization. Every write is a plan, applied with `confirm: true` and audited with how the request authenticated (`via`: vscode, key, bearer or demo), never with what a client says it is. This API applies a plan for anyone holding a credential that could make the same write anyway; the person's confirm is enforced by the surfaces githubai ships (the web dialog, the VS Code modal, and no MCP tool that applies), not by the API.",
+    "license": {
+      "name": "MIT"
+    }
+  },
+  "security": [
+    {
+      "launchKey": []
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "launchKey": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "x-githubai-key",
+        "description": "The per-launch token `githubai serve` prints in the URL it opens, or the operator's access key"
+      },
+      "githubToken": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "The person's own GitHub token, in bring-your-own-token mode only"
+      }
+    },
+    "schemas": {
+      "Health": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "ok"
+            ]
+          },
+          "name": {
+            "type": "string",
+            "enum": [
+              "githubai"
+            ]
+          },
+          "version": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "name",
+          "version"
+        ]
+      },
+      "ErrorBody": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "object",
+            "properties": {
+              "code": {
+                "$ref": "#/components/schemas/ErrorCode"
+              },
+              "message": {
+                "type": "string"
+              },
+              "status": {
+                "type": "integer"
+              },
+              "moved": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/Moved"
+                }
+              },
+              "retry_after_s": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "github": {
+                "type": "object",
+                "properties": {
+                  "status": {
+                    "type": "integer"
+                  },
+                  "kind": {
+                    "type": "string"
+                  },
+                  "documentation_url": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "required": [
+                  "status",
+                  "kind"
+                ]
+              },
+              "sso": {
+                "type": "object",
+                "properties": {
+                  "url": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "organization": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "required": [
+                  "url",
+                  "organization"
+                ]
+              }
+            },
+            "required": [
+              "code",
+              "message",
+              "status"
+            ]
+          }
+        },
+        "required": [
+          "error"
+        ]
+      },
+      "ErrorCode": {
+        "type": "string",
+        "enum": [
+          "bad_request",
+          "unauthorized",
+          "forbidden",
+          "not_found",
+          "misdirected",
+          "conflict",
+          "gone",
+          "rate_limited",
+          "github_error",
+          "sso_required",
+          "unavailable",
+          "internal",
+          "confirm_required",
+          "plan_moved",
+          "plan_expired",
+          "plan_not_yours",
+          "plan_not_pending",
+          "no_permission",
+          "cap_exceeded",
+          "write_slot_busy",
+          "text_mismatch",
+          "lane_refused",
+          "github_refused"
+        ]
+      },
+      "Moved": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "field": {
+            "type": "string"
+          },
+          "planned": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            ]
+          },
+          "observed": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            ]
+          }
+        },
+        "required": [
+          "key",
+          "field",
+          "planned",
+          "observed"
+        ]
+      },
+      "Session": {
+        "type": "object",
+        "properties": {
+          "connected": {
+            "type": "boolean"
+          },
+          "mode": {
+            "$ref": "#/components/schemas/Mode"
+          },
+          "version": {
+            "type": "string"
+          },
+          "login": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "avatar_url": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "token": {
+            "type": "object",
+            "properties": {
+              "source": {
+                "$ref": "#/components/schemas/TokenSource"
+              },
+              "kind": {
+                "$ref": "#/components/schemas/TokenKind"
+              },
+              "scopes": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "required": [
+              "source",
+              "kind",
+              "scopes"
+            ]
+          },
+          "rate": {
+            "$ref": "#/components/schemas/RateLimit"
+          },
+          "github": {
+            "type": "object",
+            "properties": {
+              "api_url": {
+                "type": "string"
+              },
+              "web_url": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "api_url",
+              "web_url"
+            ]
+          },
+          "data_dir": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "capabilities": {
+            "type": "object",
+            "properties": {
+              "apply": {
+                "type": "boolean"
+              },
+              "connect": {
+                "type": "boolean"
+              },
+              "native_confirm": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "apply",
+              "connect",
+              "native_confirm"
+            ]
+          },
+          "error": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "connected",
+          "mode",
+          "version",
+          "login",
+          "name",
+          "avatar_url",
+          "token",
+          "rate",
+          "github",
+          "data_dir",
+          "capabilities",
+          "error"
+        ]
+      },
+      "Mode": {
+        "type": "string",
+        "enum": [
+          "local",
+          "byot",
+          "demo",
+          "vscode"
+        ]
+      },
+      "TokenSource": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "enum": [
+          "GH_TOKEN",
+          "GITHUB_TOKEN",
+          "GH_ENTERPRISE_TOKEN",
+          "GITHUB_ENTERPRISE_TOKEN",
+          "gh",
+          "vscode",
+          "request",
+          "demo",
+          null
+        ]
+      },
+      "TokenKind": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "enum": [
+          "classic",
+          "fine-grained",
+          "oauth",
+          "app-user",
+          "installation",
+          "unknown",
+          null
+        ]
+      },
+      "RateLimit": {
+        "type": [
+          "object",
+          "null"
+        ],
+        "properties": {
+          "resource": {
+            "type": "string"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "remaining": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "used": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "reset": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "resource",
+          "limit",
+          "remaining",
+          "used",
+          "reset"
+        ]
+      },
+      "WorkspaceList": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Workspace"
+            }
+          },
+          "truncated": {
+            "type": "boolean"
+          },
+          "total_count": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "items",
+          "truncated"
+        ]
+      },
+      "Workspace": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "login": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "user",
+              "org"
+            ]
+          },
+          "name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "avatar_url": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "html_url": {
+            "type": "string"
+          },
+          "role": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "admin",
+              "member",
+              null
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "login",
+          "kind",
+          "name",
+          "avatar_url",
+          "html_url",
+          "role"
+        ]
+      },
+      "RepoList": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Repo"
+            }
+          },
+          "truncated": {
+            "type": "boolean"
+          },
+          "total_count": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "items",
+          "truncated"
+        ]
+      },
+      "Repo": {
+        "type": "object",
+        "properties": {
+          "full_name": {
+            "type": "string",
+            "pattern": "^(?=[A-Za-z0-9_-]{1,39}(?![A-Za-z0-9_-]))[A-Za-z0-9][A-Za-z0-9-]*(?:_[A-Za-z0-9]+)?\\/(?!\\.\\.?$)[A-Za-z0-9._-]{1,100}$",
+            "description": "A repository as owner/name"
+          },
+          "owner": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "private": {
+            "type": "boolean"
+          },
+          "archived": {
+            "type": "boolean"
+          },
+          "fork": {
+            "type": "boolean"
+          },
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "language": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "default_branch": {
+            "type": "string"
+          },
+          "html_url": {
+            "type": "string"
+          },
+          "pushed_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "An ISO 8601 timestamp, as GitHub writes it"
+          },
+          "open_issues": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "stars": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "permissions": {
+            "$ref": "#/components/schemas/Permissions"
+          },
+          "permission": {
+            "$ref": "#/components/schemas/PermissionLevel"
+          }
+        },
+        "required": [
+          "full_name",
+          "owner",
+          "name",
+          "private",
+          "archived",
+          "fork",
+          "description",
+          "language",
+          "default_branch",
+          "html_url",
+          "pushed_at",
+          "open_issues",
+          "stars",
+          "permissions",
+          "permission"
+        ]
+      },
+      "Permissions": {
+        "type": "object",
+        "properties": {
+          "admin": {
+            "type": "boolean"
+          },
+          "maintain": {
+            "type": "boolean"
+          },
+          "push": {
+            "type": "boolean"
+          },
+          "triage": {
+            "type": "boolean"
+          },
+          "pull": {
+            "type": "boolean"
+          }
+        }
+      },
+      "PermissionLevel": {
+        "type": "string",
+        "enum": [
+          "admin",
+          "maintain",
+          "push",
+          "triage",
+          "read",
+          "none"
+        ]
+      },
+      "RepoDetail": {
+        "type": "object",
+        "properties": {
+          "full_name": {
+            "type": "string",
+            "pattern": "^(?=[A-Za-z0-9_-]{1,39}(?![A-Za-z0-9_-]))[A-Za-z0-9][A-Za-z0-9-]*(?:_[A-Za-z0-9]+)?\\/(?!\\.\\.?$)[A-Za-z0-9._-]{1,100}$",
+            "description": "A repository as owner/name"
+          },
+          "owner": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "private": {
+            "type": "boolean"
+          },
+          "archived": {
+            "type": "boolean"
+          },
+          "fork": {
+            "type": "boolean"
+          },
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "language": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "default_branch": {
+            "type": "string"
+          },
+          "html_url": {
+            "type": "string"
+          },
+          "pushed_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "An ISO 8601 timestamp, as GitHub writes it"
+          },
+          "open_issues": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "stars": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "permissions": {
+            "$ref": "#/components/schemas/Permissions"
+          },
+          "permission": {
+            "$ref": "#/components/schemas/PermissionLevel"
+          },
+          "homepage": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "visibility": {
+            "type": "string"
+          },
+          "topics": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "forks": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "has_issues": {
+            "type": "boolean"
+          },
+          "merge": {
+            "type": "object",
+            "properties": {
+              "merge_commit": {
+                "type": [
+                  "boolean",
+                  "null"
+                ]
+              },
+              "squash": {
+                "type": [
+                  "boolean",
+                  "null"
+                ]
+              },
+              "rebase": {
+                "type": [
+                  "boolean",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "merge_commit",
+              "squash",
+              "rebase"
+            ]
+          }
+        },
+        "required": [
+          "full_name",
+          "owner",
+          "name",
+          "private",
+          "archived",
+          "fork",
+          "description",
+          "language",
+          "default_branch",
+          "html_url",
+          "pushed_at",
+          "open_issues",
+          "stars",
+          "permissions",
+          "permission",
+          "homepage",
+          "visibility",
+          "topics",
+          "forks",
+          "has_issues",
+          "merge"
+        ]
+      },
+      "IssueList": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Issue"
+            }
+          },
+          "truncated": {
+            "type": "boolean"
+          },
+          "total_count": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "items",
+          "truncated"
+        ]
+      },
+      "Issue": {
+        "type": "object",
+        "properties": {
+          "number": {
+            "type": "integer",
+            "exclusiveMinimum": 0
+          },
+          "title": {
+            "type": "string"
+          },
+          "state": {
+            "type": "string"
+          },
+          "state_reason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "user": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "labels": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "assignees": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "comments": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "created_at": {
+            "type": "string",
+            "description": "An ISO 8601 timestamp, as GitHub writes it"
+          },
+          "updated_at": {
+            "type": "string",
+            "description": "An ISO 8601 timestamp, as GitHub writes it"
+          },
+          "html_url": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "number",
+          "title",
+          "state",
+          "state_reason",
+          "user",
+          "labels",
+          "assignees",
+          "comments",
+          "created_at",
+          "updated_at",
+          "html_url"
+        ]
+      },
+      "PullList": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Pull"
+            }
+          },
+          "truncated": {
+            "type": "boolean"
+          },
+          "total_count": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "items",
+          "truncated"
+        ]
+      },
+      "Pull": {
+        "type": "object",
+        "properties": {
+          "number": {
+            "type": "integer",
+            "exclusiveMinimum": 0
+          },
+          "title": {
+            "type": "string"
+          },
+          "state": {
+            "type": "string"
+          },
+          "user": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "draft": {
+            "type": "boolean"
+          },
+          "head": {
+            "type": "string"
+          },
+          "head_sha": {
+            "type": "string"
+          },
+          "base": {
+            "type": "string"
+          },
+          "labels": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "created_at": {
+            "type": "string",
+            "description": "An ISO 8601 timestamp, as GitHub writes it"
+          },
+          "updated_at": {
+            "type": "string",
+            "description": "An ISO 8601 timestamp, as GitHub writes it"
+          },
+          "html_url": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "number",
+          "title",
+          "state",
+          "user",
+          "draft",
+          "head",
+          "head_sha",
+          "base",
+          "labels",
+          "created_at",
+          "updated_at",
+          "html_url"
+        ]
+      },
+      "RunList": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Run"
+            }
+          },
+          "truncated": {
+            "type": "boolean"
+          },
+          "total_count": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "as_of": {
+            "type": "string",
+            "description": "An ISO 8601 timestamp, as GitHub writes it"
+          }
+        },
+        "required": [
+          "items",
+          "truncated"
+        ]
+      },
+      "Run": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "exclusiveMinimum": 0
+          },
+          "name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "display_title": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "path": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "workflow_id": {
+            "type": "integer",
+            "exclusiveMinimum": 0
+          },
+          "run_number": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "run_attempt": {
+            "type": "integer",
+            "exclusiveMinimum": 0
+          },
+          "event": {
+            "type": "string"
+          },
+          "status": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "conclusion": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "branch": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "head_sha": {
+            "type": "string"
+          },
+          "actor": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "created_at": {
+            "type": "string",
+            "description": "An ISO 8601 timestamp, as GitHub writes it"
+          },
+          "updated_at": {
+            "type": "string",
+            "description": "An ISO 8601 timestamp, as GitHub writes it"
+          },
+          "html_url": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "display_title",
+          "path",
+          "workflow_id",
+          "run_number",
+          "run_attempt",
+          "event",
+          "status",
+          "conclusion",
+          "branch",
+          "head_sha",
+          "actor",
+          "created_at",
+          "updated_at",
+          "html_url"
+        ]
+      },
+      "RunJobList": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RunJob"
+            }
+          },
+          "truncated": {
+            "type": "boolean"
+          },
+          "total_count": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "items",
+          "truncated"
+        ]
+      },
+      "RunJob": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "exclusiveMinimum": 0
+          },
+          "run_id": {
+            "type": "integer",
+            "exclusiveMinimum": 0
+          },
+          "run_attempt": {
+            "type": "integer",
+            "exclusiveMinimum": 0
+          },
+          "name": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "conclusion": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "started_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "An ISO 8601 timestamp, as GitHub writes it"
+          },
+          "completed_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "An ISO 8601 timestamp, as GitHub writes it"
+          },
+          "html_url": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "steps": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RunStep"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "run_id",
+          "run_attempt",
+          "name",
+          "status",
+          "conclusion",
+          "started_at",
+          "completed_at",
+          "html_url",
+          "steps"
+        ]
+      },
+      "RunStep": {
+        "type": "object",
+        "properties": {
+          "number": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "name": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "conclusion": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "started_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "An ISO 8601 timestamp, as GitHub writes it"
+          },
+          "completed_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "An ISO 8601 timestamp, as GitHub writes it"
+          }
+        },
+        "required": [
+          "number",
+          "name",
+          "status",
+          "conclusion",
+          "started_at",
+          "completed_at"
+        ]
+      },
+      "WorkflowList": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Workflow"
+            }
+          },
+          "truncated": {
+            "type": "boolean"
+          },
+          "total_count": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "items",
+          "truncated"
+        ]
+      },
+      "Workflow": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "exclusiveMinimum": 0
+          },
+          "name": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string"
+          },
+          "state": {
+            "type": "string"
+          },
+          "html_url": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "path",
+          "state",
+          "html_url"
+        ]
+      },
+      "PrQueue": {
+        "type": "object",
+        "properties": {
+          "schema": {
+            "type": "string",
+            "enum": [
+              "githubai.prs/v1"
+            ]
+          },
+          "generated_at": {
+            "type": "string",
+            "description": "An ISO 8601 timestamp, as GitHub writes it"
+          },
+          "rows": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PrRow"
+            }
+          },
+          "batches": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PrBatch"
+            }
+          },
+          "groups": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PrGroup"
+            }
+          },
+          "hygiene": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PrHygiene"
+            }
+          },
+          "counts": {
+            "$ref": "#/components/schemas/PrCounts"
+          },
+          "standing": {
+            "$ref": "#/components/schemas/PrStanding"
+          },
+          "actions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PrAction"
+            }
+          },
+          "workspace": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "ok",
+              "partial",
+              "error"
+            ]
+          },
+          "complete": {
+            "type": "boolean"
+          },
+          "detail": {
+            "type": "object",
+            "properties": {
+              "wanted": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "read": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "stale": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "ttl_s": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "wanted",
+              "read",
+              "stale",
+              "ttl_s"
+            ]
+          },
+          "elapsed_s": {
+            "type": "number",
+            "minimum": 0
+          },
+          "budget_s": {
+            "type": "number",
+            "minimum": 0
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "errors": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "stage": {
+                  "type": "string"
+                },
+                "kind": {
+                  "type": "string"
+                },
+                "message": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "message"
+              ]
+            }
+          },
+          "hint": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "schema",
+          "generated_at",
+          "rows",
+          "batches",
+          "groups",
+          "hygiene",
+          "counts",
+          "standing",
+          "actions",
+          "workspace",
+          "status",
+          "complete",
+          "detail",
+          "elapsed_s",
+          "budget_s",
+          "warnings",
+          "errors"
+        ]
+      },
+      "PrRow": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "repo": {
+            "type": "string",
+            "pattern": "^(?=[A-Za-z0-9_-]{1,39}(?![A-Za-z0-9_-]))[A-Za-z0-9][A-Za-z0-9-]*(?:_[A-Za-z0-9]+)?\\/(?!\\.\\.?$)[A-Za-z0-9._-]{1,100}$",
+            "description": "A repository as owner/name"
+          },
+          "number": {
+            "type": "integer",
+            "exclusiveMinimum": 0
+          },
+          "title": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          },
+          "author": {
+            "type": "string"
+          },
+          "bot": {
+            "type": "boolean"
+          },
+          "draft": {
+            "type": "boolean"
+          },
+          "private": {
+            "type": "boolean"
+          },
+          "labels": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "created_at": {
+            "type": "string"
+          },
+          "updated_at": {
+            "type": "string"
+          },
+          "age_days": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "idle_days": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "head": {
+            "type": "string"
+          },
+          "base": {
+            "type": "string"
+          },
+          "head_sha": {
+            "type": "string"
+          },
+          "mergeable": {
+            "type": "string"
+          },
+          "merge_state": {
+            "type": "string"
+          },
+          "review": {
+            "type": "string"
+          },
+          "files": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "checks": {
+            "$ref": "#/components/schemas/PrChecks"
+          },
+          "check_runs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PrCheckRun"
+            }
+          },
+          "kinds": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PrKind"
+            }
+          },
+          "batch": {
+            "type": "string"
+          },
+          "gate": {
+            "type": "object",
+            "properties": {
+              "gated": {
+                "type": "boolean"
+              },
+              "reason": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "gated",
+              "reason"
+            ]
+          },
+          "merge_method": {
+            "type": "string",
+            "enum": [
+              "merge",
+              "squash",
+              "rebase"
+            ]
+          },
+          "auto_merge": {
+            "type": "object",
+            "properties": {
+              "ok": {
+                "type": "boolean"
+              },
+              "why": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "ok",
+              "why"
+            ]
+          },
+          "next": {
+            "$ref": "#/components/schemas/PrNext"
+          },
+          "triage": {
+            "$ref": "#/components/schemas/PrTriage"
+          },
+          "read": {
+            "type": "boolean"
+          },
+          "read_at": {
+            "type": "string"
+          },
+          "review_threads": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "decisions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PrDecision"
+            }
+          },
+          "tasks": {
+            "$ref": "#/components/schemas/PrTasks"
+          },
+          "label": {
+            "type": "object",
+            "properties": {
+              "state": {
+                "type": "string",
+                "enum": [
+                  "labelled",
+                  "missing",
+                  "not-needed"
+                ]
+              },
+              "repo_has_label": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "state"
+            ]
+          },
+          "comment": {
+            "type": "object",
+            "properties": {
+              "state": {
+                "type": "string",
+                "enum": [
+                  "none",
+                  "current",
+                  "stale"
+                ]
+              },
+              "why": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "required": [
+              "state"
+            ]
+          },
+          "flags": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PrFlag"
+            }
+          },
+          "readiness": {
+            "$ref": "#/components/schemas/PrReadiness"
+          },
+          "group": {
+            "$ref": "#/components/schemas/PrGroupId"
+          },
+          "applies": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PrActionId"
+            }
+          }
+        },
+        "required": [
+          "key",
+          "repo",
+          "number",
+          "title",
+          "url",
+          "author",
+          "bot",
+          "draft",
+          "private",
+          "labels",
+          "checks",
+          "check_runs",
+          "kinds",
+          "gate",
+          "auto_merge",
+          "next",
+          "read",
+          "label",
+          "comment",
+          "flags",
+          "readiness",
+          "group",
+          "applies"
+        ]
+      },
+      "PrChecks": {
+        "type": "object",
+        "properties": {
+          "state": {
+            "$ref": "#/components/schemas/PrCheckState"
+          },
+          "rollup": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "total": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "superseded": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "failing": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "cancelled": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "pending": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "action_required": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "green": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "skipped": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "false_red": {
+            "type": "boolean",
+            "description": "GitHub shows the checks red only because of a cancelled run that a later run superseded"
+          },
+          "unread": {
+            "type": "boolean"
+          },
+          "incomplete": {
+            "type": "boolean"
+          },
+          "contexts_read": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "contexts_total": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "state",
+          "rollup",
+          "total",
+          "superseded",
+          "failing",
+          "cancelled",
+          "pending",
+          "action_required",
+          "green",
+          "skipped",
+          "false_red"
+        ]
+      },
+      "PrCheckState": {
+        "type": "string",
+        "enum": [
+          "failing",
+          "action_required",
+          "cancelled",
+          "pending",
+          "green",
+          "skipped",
+          "none"
+        ]
+      },
+      "PrCheckRun": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "workflow": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "check",
+              "status"
+            ]
+          },
+          "status": {
+            "type": "string"
+          },
+          "conclusion": {
+            "type": "string"
+          },
+          "state": {
+            "$ref": "#/components/schemas/PrCheckState"
+          },
+          "at": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          },
+          "run_id": {
+            "type": "integer"
+          },
+          "event": {
+            "type": "string"
+          },
+          "superseded": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "earlier": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "name",
+          "workflow",
+          "kind",
+          "status",
+          "conclusion",
+          "state"
+        ]
+      },
+      "PrKind": {
+        "type": "string",
+        "enum": [
+          "security",
+          "dependabot",
+          "release",
+          "batch",
+          "harness",
+          "ratification",
+          "draft"
+        ]
+      },
+      "PrNext": {
+        "type": "object",
+        "properties": {
+          "who": {
+            "$ref": "#/components/schemas/PrWho"
+          },
+          "action": {
+            "type": "string"
+          },
+          "why": {
+            "type": "string"
+          },
+          "act": {
+            "$ref": "#/components/schemas/PrNextAct"
+          },
+          "command": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "who",
+          "action",
+          "why"
+        ]
+      },
+      "PrWho": {
+        "type": "string",
+        "enum": [
+          "maintainer",
+          "agent",
+          "author",
+          "ci"
+        ]
+      },
+      "PrNextAct": {
+        "type": "string",
+        "enum": [
+          "ready",
+          "update-branch",
+          "rerun",
+          "comment",
+          "gate-label",
+          "ask",
+          "decide",
+          "agent",
+          "merge",
+          "close",
+          "auto-merge"
+        ]
+      },
+      "PrTriage": {
+        "type": "object",
+        "properties": {
+          "next_action": {
+            "type": "string"
+          },
+          "question": {
+            "type": "string"
+          },
+          "commands": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "who_hint": {
+            "$ref": "#/components/schemas/PrWho"
+          },
+          "url": {
+            "type": "string"
+          },
+          "updated_at": {
+            "type": "string"
+          }
+        }
+      },
+      "PrDecision": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "question": {
+            "type": "string"
+          },
+          "options": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "key": {
+                  "type": "string"
+                },
+                "text": {
+                  "type": "string"
+                },
+                "chosen": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "key",
+                "text",
+                "chosen"
+              ]
+            }
+          },
+          "open": {
+            "type": "boolean"
+          },
+          "suggested": {
+            "type": "string"
+          },
+          "suggested_why": {
+            "type": "string"
+          },
+          "context": {
+            "type": "string"
+          },
+          "asked_by": {
+            "type": "string"
+          },
+          "asked_at": {
+            "type": "string"
+          },
+          "decided": {
+            "type": "object",
+            "properties": {
+              "choice": {
+                "type": "string"
+              },
+              "by": {
+                "type": "string"
+              },
+              "at": {
+                "type": "string"
+              },
+              "note": {
+                "type": "string"
+              },
+              "via": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "choice"
+            ]
+          },
+          "problem": {
+            "type": "string"
+          },
+          "comment_id": {
+            "type": "integer"
+          },
+          "url": {
+            "type": "string"
+          },
+          "updated_at": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "question",
+          "options",
+          "open"
+        ]
+      },
+      "PrTasks": {
+        "type": "object",
+        "properties": {
+          "total": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "done": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "open": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "options": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "ci_open": {
+            "type": "boolean"
+          },
+          "ci_items": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "total",
+          "done",
+          "open",
+          "options",
+          "items",
+          "ci_open"
+        ]
+      },
+      "PrFlag": {
+        "type": "string",
+        "enum": [
+          "unlabelled",
+          "stale-comment",
+          "no-comment",
+          "open-tasks",
+          "tasks-contradict"
+        ]
+      },
+      "PrReadiness": {
+        "type": "object",
+        "properties": {
+          "verdict": {
+            "$ref": "#/components/schemas/PrVerdict"
+          },
+          "left": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "merge": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "maintainer",
+              "auto-merge",
+              null
+            ]
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PrReadinessItem"
+            }
+          }
+        },
+        "required": [
+          "verdict",
+          "left",
+          "merge",
+          "items"
+        ]
+      },
+      "PrVerdict": {
+        "type": "string",
+        "enum": [
+          "ready",
+          "waiting",
+          "not-ready"
+        ]
+      },
+      "PrReadinessItem": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "state": {
+            "$ref": "#/components/schemas/PrItemState"
+          },
+          "text": {
+            "type": "string"
+          },
+          "who": {
+            "$ref": "#/components/schemas/PrWho"
+          },
+          "act": {
+            "$ref": "#/components/schemas/PrNextAct"
+          }
+        },
+        "required": [
+          "key",
+          "state",
+          "text"
+        ]
+      },
+      "PrItemState": {
+        "type": "string",
+        "enum": [
+          "done",
+          "todo",
+          "wait",
+          "held",
+          "note"
+        ]
+      },
+      "PrGroupId": {
+        "type": "string",
+        "enum": [
+          "questions",
+          "decide",
+          "mark-ready",
+          "auto-merge",
+          "fix-checks",
+          "rerun",
+          "update",
+          "conflicts",
+          "waiting",
+          "author",
+          "other"
+        ]
+      },
+      "PrActionId": {
+        "type": "string",
+        "enum": [
+          "ready",
+          "update-branch",
+          "rerun",
+          "comment",
+          "gate-label",
+          "ask",
+          "decide",
+          "agent"
+        ]
+      },
+      "PrBatch": {
+        "type": "object",
+        "properties": {
+          "head": {
+            "type": "string"
+          },
+          "count": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "repos": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "green": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "gated": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "draft": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "keys": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "head",
+          "count",
+          "repos",
+          "green",
+          "gated",
+          "draft",
+          "keys"
+        ]
+      },
+      "PrGroup": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/PrGroupId"
+          },
+          "title": {
+            "type": "string"
+          },
+          "who": {
+            "$ref": "#/components/schemas/PrWho"
+          },
+          "act": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PrNextAct"
+              },
+              {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            ]
+          },
+          "hint": {
+            "type": "string"
+          },
+          "count": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "keys": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "parts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PrGroupPart"
+            }
+          },
+          "standing": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "who",
+          "act",
+          "hint",
+          "count",
+          "keys",
+          "parts",
+          "standing"
+        ]
+      },
+      "PrGroupPart": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "count": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "keys": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "count",
+          "keys"
+        ]
+      },
+      "PrHygiene": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "act": {
+            "$ref": "#/components/schemas/PrActionId"
+          },
+          "count": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "keys": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "standing": {
+            "type": "boolean"
+          },
+          "hint": {
+            "type": "string"
+          },
+          "blocked": {
+            "type": "object",
+            "properties": {
+              "count": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "repos": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "why": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "count",
+              "repos",
+              "why"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "act",
+          "count",
+          "keys",
+          "standing",
+          "hint"
+        ]
+      },
+      "PrCounts": {
+        "type": "object",
+        "properties": {
+          "total": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "who": {
+            "type": "object",
+            "properties": {
+              "maintainer": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "agent": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "author": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "ci": {
+                "type": "integer",
+                "minimum": 0
+              }
+            }
+          },
+          "kinds": {
+            "type": "object",
+            "properties": {
+              "security": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "dependabot": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "release": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "batch": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "harness": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "ratification": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "draft": {
+                "type": "integer",
+                "minimum": 0
+              }
+            }
+          },
+          "gated": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "ungated": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "checks": {
+            "type": "object",
+            "properties": {
+              "failing": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "action_required": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "cancelled": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "pending": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "green": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "skipped": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "none": {
+                "type": "integer",
+                "minimum": 0
+              }
+            }
+          },
+          "false_red": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "auto_mergeable": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "unread": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "triaged": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "flags": {
+            "type": "object",
+            "properties": {
+              "unlabelled": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "stale-comment": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "no-comment": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "open-tasks": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "tasks-contradict": {
+                "type": "integer",
+                "minimum": 0
+              }
+            }
+          },
+          "tasks": {
+            "type": "object",
+            "properties": {
+              "with": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "done": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "total": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "with",
+              "done",
+              "total"
+            ]
+          },
+          "repos_without_gate_label": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "readiness": {
+            "type": "object",
+            "properties": {
+              "ready": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "waiting": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "not-ready": {
+                "type": "integer",
+                "minimum": 0
+              }
+            }
+          },
+          "decisions": {
+            "type": "object",
+            "properties": {
+              "open": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "total": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "open",
+              "total"
+            ]
+          },
+          "groups": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        },
+        "required": [
+          "total",
+          "who",
+          "kinds",
+          "gated",
+          "ungated",
+          "checks",
+          "false_red",
+          "auto_mergeable",
+          "unread",
+          "triaged",
+          "flags",
+          "tasks",
+          "repos_without_gate_label",
+          "readiness",
+          "decisions",
+          "groups"
+        ]
+      },
+      "PrStanding": {
+        "type": "object",
+        "properties": {
+          "enabled": {
+            "type": "boolean"
+          },
+          "actions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PrActionId"
+            }
+          },
+          "per_hour": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "why": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "enabled",
+          "actions",
+          "per_hour",
+          "why"
+        ]
+      },
+      "PrAction": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/PrActionId"
+          },
+          "title": {
+            "type": "string"
+          },
+          "writes": {
+            "type": "string"
+          },
+          "governed": {
+            "type": "string"
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "why": {
+            "type": "string"
+          },
+          "spend": {
+            "type": "boolean"
+          },
+          "reversible": {
+            "type": "boolean"
+          },
+          "standing": {
+            "type": "boolean"
+          },
+          "op": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "writes",
+          "governed",
+          "enabled",
+          "why",
+          "spend",
+          "reversible",
+          "standing"
+        ]
+      },
+      "PlanView": {
+        "type": "object",
+        "properties": {
+          "schema": {
+            "type": "string",
+            "enum": [
+              "githubai.plan/v1"
+            ]
+          },
+          "plan_id": {
+            "type": "string"
+          },
+          "action": {
+            "$ref": "#/components/schemas/PlanAction"
+          },
+          "title": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "workspace": {
+            "type": "string"
+          },
+          "created_by": {
+            "type": "string"
+          },
+          "created_at": {
+            "type": "string",
+            "description": "An ISO 8601 timestamp, as GitHub writes it"
+          },
+          "expires_at": {
+            "type": "string",
+            "description": "An ISO 8601 timestamp, as GitHub writes it"
+          },
+          "via": {
+            "$ref": "#/components/schemas/Via"
+          },
+          "state": {
+            "$ref": "#/components/schemas/PlanState"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PlanItemView"
+            }
+          },
+          "counts": {
+            "type": "object",
+            "properties": {
+              "do": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "skip": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "do",
+              "skip"
+            ]
+          },
+          "params": {
+            "type": "object",
+            "additionalProperties": {}
+          },
+          "texts_sha256": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$",
+              "description": "A lowercase hex SHA-256 digest"
+            }
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "proposed_by": {
+            "type": "string"
+          },
+          "applied_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "An ISO 8601 timestamp, as GitHub writes it"
+          },
+          "applied_by": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "can_apply": {
+            "type": "object",
+            "properties": {
+              "ok": {
+                "type": "boolean"
+              },
+              "why": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "ok",
+              "why"
+            ]
+          }
+        },
+        "required": [
+          "schema",
+          "plan_id",
+          "action",
+          "title",
+          "description",
+          "workspace",
+          "created_by",
+          "created_at",
+          "expires_at",
+          "via",
+          "state",
+          "items",
+          "counts",
+          "params",
+          "texts_sha256",
+          "warnings",
+          "can_apply"
+        ]
+      },
+      "PlanAction": {
+        "type": "string",
+        "enum": [
+          "run.rerun_failed",
+          "run.cancel"
+        ]
+      },
+      "Via": {
+        "type": "string",
+        "enum": [
+          "vscode",
+          "key",
+          "bearer",
+          "demo"
+        ]
+      },
+      "PlanState": {
+        "type": "string",
+        "enum": [
+          "pending",
+          "applying",
+          "applied",
+          "partial",
+          "failed",
+          "stale",
+          "expired"
+        ]
+      },
+      "PlanItemView": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "target": {
+            "$ref": "#/components/schemas/PlanTarget"
+          },
+          "do": {
+            "type": "boolean"
+          },
+          "skip": {
+            "type": "string"
+          },
+          "observed": {
+            "type": "object",
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                },
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              ]
+            }
+          },
+          "description": {
+            "type": "string"
+          },
+          "request": {
+            "type": "object",
+            "properties": {
+              "method": {
+                "type": "string",
+                "enum": [
+                  "GET",
+                  "POST",
+                  "PUT",
+                  "PATCH",
+                  "DELETE"
+                ]
+              },
+              "path": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "method",
+              "path"
+            ]
+          },
+          "number": {
+            "type": "integer",
+            "exclusiveMinimum": 0
+          },
+          "display": {
+            "type": "object",
+            "properties": {
+              "title": {
+                "type": "string"
+              },
+              "url": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "required": [
+          "key",
+          "target",
+          "do",
+          "observed",
+          "description"
+        ]
+      },
+      "PlanTarget": {
+        "type": "object",
+        "properties": {
+          "repo": {
+            "type": "string",
+            "pattern": "^(?=[A-Za-z0-9_-]{1,39}(?![A-Za-z0-9_-]))[A-Za-z0-9][A-Za-z0-9-]*(?:_[A-Za-z0-9]+)?\\/(?!\\.\\.?$)[A-Za-z0-9._-]{1,100}$",
+            "description": "A repository as owner/name"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "run",
+              "issue",
+              "pull",
+              "workflow"
+            ]
+          },
+          "id": {
+            "type": "integer",
+            "exclusiveMinimum": 0
+          }
+        },
+        "required": [
+          "repo",
+          "kind",
+          "id"
+        ]
+      },
+      "PlanCreateRequest": {
+        "type": "object",
+        "properties": {
+          "action": {
+            "$ref": "#/components/schemas/PlanAction"
+          },
+          "workspace": {
+            "type": "string",
+            "minLength": 1
+          },
+          "targets": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PlanTarget"
+            },
+            "minItems": 1,
+            "maxItems": 50
+          },
+          "params": {
+            "type": "object",
+            "additionalProperties": {}
+          },
+          "texts": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "action",
+          "workspace",
+          "targets"
+        ]
+      },
+      "PlanList": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Plan"
+            }
+          },
+          "truncated": {
+            "type": "boolean"
+          },
+          "total_count": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "items",
+          "truncated"
+        ]
+      },
+      "Plan": {
+        "type": "object",
+        "properties": {
+          "schema": {
+            "type": "string",
+            "enum": [
+              "githubai.plan/v1"
+            ]
+          },
+          "plan_id": {
+            "type": "string"
+          },
+          "action": {
+            "$ref": "#/components/schemas/PlanAction"
+          },
+          "title": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "workspace": {
+            "type": "string"
+          },
+          "created_by": {
+            "type": "string"
+          },
+          "created_at": {
+            "type": "string",
+            "description": "An ISO 8601 timestamp, as GitHub writes it"
+          },
+          "expires_at": {
+            "type": "string",
+            "description": "An ISO 8601 timestamp, as GitHub writes it"
+          },
+          "via": {
+            "$ref": "#/components/schemas/Via"
+          },
+          "state": {
+            "$ref": "#/components/schemas/PlanState"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PlanItem"
+            }
+          },
+          "counts": {
+            "type": "object",
+            "properties": {
+              "do": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "skip": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "do",
+              "skip"
+            ]
+          },
+          "params": {
+            "type": "object",
+            "additionalProperties": {}
+          },
+          "texts_sha256": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$",
+              "description": "A lowercase hex SHA-256 digest"
+            }
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "proposed_by": {
+            "type": "string"
+          },
+          "applied_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "An ISO 8601 timestamp, as GitHub writes it"
+          },
+          "applied_by": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "schema",
+          "plan_id",
+          "action",
+          "title",
+          "description",
+          "workspace",
+          "created_by",
+          "created_at",
+          "expires_at",
+          "via",
+          "state",
+          "items",
+          "counts",
+          "params",
+          "texts_sha256",
+          "warnings"
+        ]
+      },
+      "PlanItem": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "target": {
+            "$ref": "#/components/schemas/PlanTarget"
+          },
+          "do": {
+            "type": "boolean"
+          },
+          "skip": {
+            "type": "string"
+          },
+          "observed": {
+            "type": "object",
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                },
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              ]
+            }
+          },
+          "description": {
+            "type": "string"
+          },
+          "request": {
+            "type": "object",
+            "properties": {
+              "method": {
+                "type": "string",
+                "enum": [
+                  "GET",
+                  "POST",
+                  "PUT",
+                  "PATCH",
+                  "DELETE"
+                ]
+              },
+              "path": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "method",
+              "path"
+            ]
+          },
+          "number": {
+            "type": "integer",
+            "exclusiveMinimum": 0
+          }
+        },
+        "required": [
+          "key",
+          "target",
+          "do",
+          "observed",
+          "description"
+        ]
+      },
+      "PlanApplyResult": {
+        "type": "object",
+        "properties": {
+          "plan_id": {
+            "type": "string"
+          },
+          "state": {
+            "$ref": "#/components/schemas/PlanState"
+          },
+          "applied_at": {
+            "type": "string",
+            "description": "An ISO 8601 timestamp, as GitHub writes it"
+          },
+          "applied_by": {
+            "type": "string"
+          },
+          "via": {
+            "$ref": "#/components/schemas/Via"
+          },
+          "results": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PlanApplyItemResult"
+            }
+          },
+          "counts": {
+            "type": "object",
+            "properties": {
+              "ok": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "failed": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "skipped": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "ok",
+              "failed",
+              "skipped"
+            ]
+          }
+        },
+        "required": [
+          "plan_id",
+          "state",
+          "applied_at",
+          "applied_by",
+          "via",
+          "results",
+          "counts"
+        ]
+      },
+      "PlanApplyItemResult": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "ok": {
+            "type": "boolean"
+          },
+          "status": {
+            "type": "integer"
+          },
+          "error": {
+            "$ref": "#/components/schemas/ErrorCode"
+          },
+          "audit_id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "ok"
+        ]
+      },
+      "PlanApplyRequest": {
+        "type": "object",
+        "properties": {
+          "confirm": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          },
+          "texts": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "confirm"
+        ]
+      },
+      "AuditList": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AuditRow"
+            }
+          },
+          "truncated": {
+            "type": "boolean"
+          },
+          "total_count": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "items",
+          "truncated"
+        ]
+      },
+      "AuditRow": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "at": {
+            "type": "string",
+            "description": "An ISO 8601 timestamp, as GitHub writes it"
+          },
+          "login": {
+            "type": "string"
+          },
+          "workspace": {
+            "type": "string"
+          },
+          "via": {
+            "$ref": "#/components/schemas/Via"
+          },
+          "action": {
+            "$ref": "#/components/schemas/PlanAction"
+          },
+          "plan_id": {
+            "type": "string"
+          },
+          "repo": {
+            "type": "string",
+            "pattern": "^(?=[A-Za-z0-9_-]{1,39}(?![A-Za-z0-9_-]))[A-Za-z0-9][A-Za-z0-9-]*(?:_[A-Za-z0-9]+)?\\/(?!\\.\\.?$)[A-Za-z0-9._-]{1,100}$",
+            "description": "A repository as owner/name"
+          },
+          "target": {
+            "type": "string"
+          },
+          "number": {
+            "type": "integer",
+            "exclusiveMinimum": 0
+          },
+          "outcome": {
+            "type": "string",
+            "enum": [
+              "ok",
+              "failed",
+              "refused"
+            ]
+          },
+          "status": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "error": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ErrorCode"
+              },
+              {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            ]
+          },
+          "texts_sha256": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$",
+              "description": "A lowercase hex SHA-256 digest"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "at",
+          "login",
+          "workspace",
+          "via",
+          "action",
+          "plan_id",
+          "repo",
+          "target",
+          "outcome",
+          "status",
+          "error"
+        ]
+      }
+    },
+    "parameters": {}
+  },
+  "paths": {
+    "/health": {
+      "get": {
+        "summary": "Liveness and version",
+        "tags": [
+          "health"
+        ],
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "The core is up",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Health"
+                }
+              }
+            }
+          },
+          "421": {
+            "description": "The Host header is not one this core answers (`misdirected`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/session": {
+      "get": {
+        "summary": "Who the core acts as: login, token kind and scopes, rate limit, mode, capabilities (never the token)",
+        "tags": [
+          "session"
+        ],
+        "responses": {
+          "200": {
+            "description": "The session",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Session"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No launch token or access key, or no GitHub token (`unauthorized`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "421": {
+            "description": "The Host header is not one this core answers (`misdirected`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/workspaces": {
+      "get": {
+        "summary": "The signed-in user's account and organizations",
+        "tags": [
+          "session"
+        ],
+        "responses": {
+          "200": {
+            "description": "The workspaces",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkspaceList"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is not valid (`bad_request`, `confirm_required`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No launch token or access key, or no GitHub token (`unauthorized`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Refused: another origin, no push permission, or a lane (`forbidden`, `no_permission`, `lane_refused`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found, or not this login's: another login's plan answers exactly as a missing one (`not_found`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "421": {
+            "description": "The Host header is not one this core answers (`misdirected`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "A cap (a plan's size, the workspace's hourly operations, refused ones included, or a login's pending plans) or GitHub's rate limit (`cap_exceeded`, `rate_limited`), with `retry_after_s`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "GitHub failed to answer (`github_error`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/repos": {
+      "get": {
+        "summary": "A workspace's repositories with live permissions",
+        "tags": [
+          "repos"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^(?=[A-Za-z0-9_-]{1,39}(?![A-Za-z0-9_-]))[A-Za-z0-9][A-Za-z0-9-]*(?:_[A-Za-z0-9]+)?$",
+              "description": "The workspace: the user's login or an organization"
+            },
+            "required": true,
+            "description": "The workspace: the user's login or an organization",
+            "name": "workspace",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The repositories",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RepoList"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is not valid (`bad_request`, `confirm_required`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No launch token or access key, or no GitHub token (`unauthorized`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Refused: another origin, no push permission, or a lane (`forbidden`, `no_permission`, `lane_refused`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found, or not this login's: another login's plan answers exactly as a missing one (`not_found`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "421": {
+            "description": "The Host header is not one this core answers (`misdirected`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "A cap (a plan's size, the workspace's hourly operations, refused ones included, or a login's pending plans) or GitHub's rate limit (`cap_exceeded`, `rate_limited`), with `retry_after_s`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "GitHub failed to answer (`github_error`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/repos/{owner}/{repo}": {
+      "get": {
+        "summary": "One repository's summary",
+        "tags": [
+          "repos"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^(?=[A-Za-z0-9_-]{1,39}(?![A-Za-z0-9_-]))[A-Za-z0-9][A-Za-z0-9-]*(?:_[A-Za-z0-9]+)?$",
+              "description": "The repository's owner"
+            },
+            "required": true,
+            "description": "The repository's owner",
+            "name": "owner",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^(?!\\.\\.?$)[A-Za-z0-9._-]{1,100}$",
+              "description": "The repository's name"
+            },
+            "required": true,
+            "description": "The repository's name",
+            "name": "repo",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The repository",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RepoDetail"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is not valid (`bad_request`, `confirm_required`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No launch token or access key, or no GitHub token (`unauthorized`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Refused: another origin, no push permission, or a lane (`forbidden`, `no_permission`, `lane_refused`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found, or not this login's: another login's plan answers exactly as a missing one (`not_found`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "421": {
+            "description": "The Host header is not one this core answers (`misdirected`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "A cap (a plan's size, the workspace's hourly operations, refused ones included, or a login's pending plans) or GitHub's rate limit (`cap_exceeded`, `rate_limited`), with `retry_after_s`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "GitHub failed to answer (`github_error`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/repos/{owner}/{repo}/issues": {
+      "get": {
+        "summary": "A repository's issues (pull requests left out)",
+        "tags": [
+          "repos"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^(?=[A-Za-z0-9_-]{1,39}(?![A-Za-z0-9_-]))[A-Za-z0-9][A-Za-z0-9-]*(?:_[A-Za-z0-9]+)?$",
+              "description": "The repository's owner"
+            },
+            "required": true,
+            "description": "The repository's owner",
+            "name": "owner",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^(?!\\.\\.?$)[A-Za-z0-9._-]{1,100}$",
+              "description": "The repository's name"
+            },
+            "required": true,
+            "description": "The repository's name",
+            "name": "repo",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "open",
+                "closed",
+                "all"
+              ],
+              "description": "Default open"
+            },
+            "required": false,
+            "description": "Default open",
+            "name": "state",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The issues",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IssueList"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is not valid (`bad_request`, `confirm_required`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No launch token or access key, or no GitHub token (`unauthorized`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Refused: another origin, no push permission, or a lane (`forbidden`, `no_permission`, `lane_refused`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found, or not this login's: another login's plan answers exactly as a missing one (`not_found`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "421": {
+            "description": "The Host header is not one this core answers (`misdirected`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "A cap (a plan's size, the workspace's hourly operations, refused ones included, or a login's pending plans) or GitHub's rate limit (`cap_exceeded`, `rate_limited`), with `retry_after_s`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "GitHub failed to answer (`github_error`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/repos/{owner}/{repo}/pulls": {
+      "get": {
+        "summary": "A repository's pull requests",
+        "tags": [
+          "repos"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^(?=[A-Za-z0-9_-]{1,39}(?![A-Za-z0-9_-]))[A-Za-z0-9][A-Za-z0-9-]*(?:_[A-Za-z0-9]+)?$",
+              "description": "The repository's owner"
+            },
+            "required": true,
+            "description": "The repository's owner",
+            "name": "owner",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^(?!\\.\\.?$)[A-Za-z0-9._-]{1,100}$",
+              "description": "The repository's name"
+            },
+            "required": true,
+            "description": "The repository's name",
+            "name": "repo",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "open",
+                "closed",
+                "all"
+              ],
+              "description": "Default open"
+            },
+            "required": false,
+            "description": "Default open",
+            "name": "state",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The pull requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PullList"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is not valid (`bad_request`, `confirm_required`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No launch token or access key, or no GitHub token (`unauthorized`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Refused: another origin, no push permission, or a lane (`forbidden`, `no_permission`, `lane_refused`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found, or not this login's: another login's plan answers exactly as a missing one (`not_found`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "421": {
+            "description": "The Host header is not one this core answers (`misdirected`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "A cap (a plan's size, the workspace's hourly operations, refused ones included, or a login's pending plans) or GitHub's rate limit (`cap_exceeded`, `rate_limited`), with `retry_after_s`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "GitHub failed to answer (`github_error`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/repos/{owner}/{repo}/runs": {
+      "get": {
+        "summary": "A repository's Actions runs, newest first",
+        "tags": [
+          "repos"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^(?=[A-Za-z0-9_-]{1,39}(?![A-Za-z0-9_-]))[A-Za-z0-9][A-Za-z0-9-]*(?:_[A-Za-z0-9]+)?$",
+              "description": "The repository's owner"
+            },
+            "required": true,
+            "description": "The repository's owner",
+            "name": "owner",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^(?!\\.\\.?$)[A-Za-z0-9._-]{1,100}$",
+              "description": "The repository's name"
+            },
+            "required": true,
+            "description": "The repository's name",
+            "name": "repo",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9._/-]{1,255}$",
+              "description": "Only runs on this branch"
+            },
+            "required": false,
+            "description": "Only runs on this branch",
+            "name": "branch",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "completed",
+                "action_required",
+                "cancelled",
+                "failure",
+                "neutral",
+                "skipped",
+                "stale",
+                "success",
+                "timed_out",
+                "in_progress",
+                "queued",
+                "requested",
+                "waiting",
+                "pending"
+              ],
+              "description": "Only runs with this status or conclusion"
+            },
+            "required": false,
+            "description": "Only runs with this status or conclusion",
+            "name": "status",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The runs",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RunList"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is not valid (`bad_request`, `confirm_required`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No launch token or access key, or no GitHub token (`unauthorized`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Refused: another origin, no push permission, or a lane (`forbidden`, `no_permission`, `lane_refused`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found, or not this login's: another login's plan answers exactly as a missing one (`not_found`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "421": {
+            "description": "The Host header is not one this core answers (`misdirected`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "A cap (a plan's size, the workspace's hourly operations, refused ones included, or a login's pending plans) or GitHub's rate limit (`cap_exceeded`, `rate_limited`), with `retry_after_s`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "GitHub failed to answer (`github_error`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/repos/{owner}/{repo}/runs/{run_id}/jobs": {
+      "get": {
+        "summary": "One run's jobs with their steps",
+        "tags": [
+          "repos"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^(?=[A-Za-z0-9_-]{1,39}(?![A-Za-z0-9_-]))[A-Za-z0-9][A-Za-z0-9-]*(?:_[A-Za-z0-9]+)?$",
+              "description": "The repository's owner"
+            },
+            "required": true,
+            "description": "The repository's owner",
+            "name": "owner",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^(?!\\.\\.?$)[A-Za-z0-9._-]{1,100}$",
+              "description": "The repository's name"
+            },
+            "required": true,
+            "description": "The repository's name",
+            "name": "repo",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,15}$",
+              "description": "The run id"
+            },
+            "required": true,
+            "description": "The run id",
+            "name": "run_id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The jobs",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RunJobList"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is not valid (`bad_request`, `confirm_required`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No launch token or access key, or no GitHub token (`unauthorized`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Refused: another origin, no push permission, or a lane (`forbidden`, `no_permission`, `lane_refused`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found, or not this login's: another login's plan answers exactly as a missing one (`not_found`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "421": {
+            "description": "The Host header is not one this core answers (`misdirected`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "A cap (a plan's size, the workspace's hourly operations, refused ones included, or a login's pending plans) or GitHub's rate limit (`cap_exceeded`, `rate_limited`), with `retry_after_s`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "GitHub failed to answer (`github_error`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/repos/{owner}/{repo}/workflows": {
+      "get": {
+        "summary": "A repository's workflows",
+        "tags": [
+          "repos"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^(?=[A-Za-z0-9_-]{1,39}(?![A-Za-z0-9_-]))[A-Za-z0-9][A-Za-z0-9-]*(?:_[A-Za-z0-9]+)?$",
+              "description": "The repository's owner"
+            },
+            "required": true,
+            "description": "The repository's owner",
+            "name": "owner",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^(?!\\.\\.?$)[A-Za-z0-9._-]{1,100}$",
+              "description": "The repository's name"
+            },
+            "required": true,
+            "description": "The repository's name",
+            "name": "repo",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The workflows",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkflowList"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is not valid (`bad_request`, `confirm_required`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No launch token or access key, or no GitHub token (`unauthorized`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Refused: another origin, no push permission, or a lane (`forbidden`, `no_permission`, `lane_refused`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found, or not this login's: another login's plan answers exactly as a missing one (`not_found`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "421": {
+            "description": "The Host header is not one this core answers (`misdirected`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "A cap (a plan's size, the workspace's hourly operations, refused ones included, or a login's pending plans) or GitHub's rate limit (`cap_exceeded`, `rate_limited`), with `retry_after_s`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "GitHub failed to answer (`github_error`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/prs": {
+      "get": {
+        "summary": "The PR queue of a workspace (githubai.prs/v1)",
+        "tags": [
+          "prs"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^(?=[A-Za-z0-9_-]{1,39}(?![A-Za-z0-9_-]))[A-Za-z0-9][A-Za-z0-9-]*(?:_[A-Za-z0-9]+)?$",
+              "description": "The workspace: the user's login or an organization"
+            },
+            "required": true,
+            "description": "The workspace: the user's login or an organization",
+            "name": "workspace",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "questions",
+                "decide",
+                "mark-ready",
+                "auto-merge",
+                "fix-checks",
+                "rerun",
+                "update",
+                "conflicts",
+                "waiting",
+                "author",
+                "other"
+              ],
+              "description": "Only the rows of this group"
+            },
+            "required": false,
+            "description": "Only the rows of this group",
+            "name": "group",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "auto",
+                "force"
+              ],
+              "description": "`force` reads the search and every pull request's detail again"
+            },
+            "required": false,
+            "description": "`force` reads the search and every pull request's detail again",
+            "name": "refresh",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The PR queue",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PrQueue"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is not valid (`bad_request`, `confirm_required`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No launch token or access key, or no GitHub token (`unauthorized`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Refused: another origin, no push permission, or a lane (`forbidden`, `no_permission`, `lane_refused`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found, or not this login's: another login's plan answers exactly as a missing one (`not_found`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "421": {
+            "description": "The Host header is not one this core answers (`misdirected`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "A cap (a plan's size, the workspace's hourly operations, refused ones included, or a login's pending plans) or GitHub's rate limit (`cap_exceeded`, `rate_limited`), with `retry_after_s`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "GitHub failed to answer (`github_error`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/plans": {
+      "post": {
+        "summary": "Make a plan from its targets' live state and answer the preview a person confirms",
+        "tags": [
+          "plans"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlanCreateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The same plan made again while it is being or has been applied: its record",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlanView"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "The plan's preview",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlanView"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is not valid (`bad_request`, `confirm_required`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No launch token or access key, or no GitHub token (`unauthorized`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Refused: another origin, no push permission, or a lane (`forbidden`, `no_permission`, `lane_refused`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found, or not this login's: another login's plan answers exactly as a missing one (`not_found`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "421": {
+            "description": "The Host header is not one this core answers (`misdirected`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "A cap (a plan's size, the workspace's hourly operations, refused ones included, or a login's pending plans) or GitHub's rate limit (`cap_exceeded`, `rate_limited`), with `retry_after_s`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "GitHub failed to answer (`github_error`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "summary": "This login's plans, newest first",
+        "tags": [
+          "plans"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^(?=[A-Za-z0-9_-]{1,39}(?![A-Za-z0-9_-]))[A-Za-z0-9][A-Za-z0-9-]*(?:_[A-Za-z0-9]+)?$",
+              "description": "Only this workspace's plans"
+            },
+            "required": false,
+            "description": "Only this workspace's plans",
+            "name": "workspace",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "pending",
+                "applying",
+                "applied",
+                "partial",
+                "failed",
+                "stale",
+                "expired"
+              ],
+              "description": "Only plans in this state"
+            },
+            "required": false,
+            "description": "Only plans in this state",
+            "name": "state",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,3}$",
+              "description": "At most this many (default 100, at most 1000)"
+            },
+            "required": false,
+            "description": "At most this many (default 100, at most 1000)",
+            "name": "limit",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The plans",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlanList"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is not valid (`bad_request`, `confirm_required`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No launch token or access key, or no GitHub token (`unauthorized`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "421": {
+            "description": "The Host header is not one this core answers (`misdirected`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/plans/{id}": {
+      "get": {
+        "summary": "One of this login's plans, with its display text read live",
+        "tags": [
+          "plans"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{16}$",
+              "description": "The plan id"
+            },
+            "required": true,
+            "description": "The plan id",
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The plan",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlanView"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is not valid (`bad_request`, `confirm_required`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No launch token or access key, or no GitHub token (`unauthorized`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found, or not this login's: another login's plan answers exactly as a missing one (`not_found`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "421": {
+            "description": "The Host header is not one this core answers (`misdirected`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "GitHub failed to answer (`github_error`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/plans/{id}/apply": {
+      "post": {
+        "summary": "Apply a plan after a person confirmed it: re-checked live, refused with 409 if anything moved",
+        "tags": [
+          "plans"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{16}$",
+              "description": "The plan id"
+            },
+            "required": true,
+            "description": "The plan id",
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlanApplyRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The apply ran; each operation's result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlanApplyResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is not valid (`bad_request`, `confirm_required`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No launch token or access key, or no GitHub token (`unauthorized`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Refused: another origin, no push permission, or a lane (`forbidden`, `no_permission`, `lane_refused`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found, or not this login's: another login's plan answers exactly as a missing one (`not_found`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The plan moved, is not pending, or the workspace's write slot is busy (`plan_moved`, `plan_not_pending`, `write_slot_busy`, `text_mismatch`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "The plan expired (`plan_expired`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "421": {
+            "description": "The Host header is not one this core answers (`misdirected`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "A cap (a plan's size, the workspace's hourly operations, refused ones included, or a login's pending plans) or GitHub's rate limit (`cap_exceeded`, `rate_limited`), with `retry_after_s`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "GitHub failed to answer (`github_error`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/audit": {
+      "get": {
+        "summary": "This login's audit rows, newest first",
+        "tags": [
+          "plans"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^(?=[A-Za-z0-9_-]{1,39}(?![A-Za-z0-9_-]))[A-Za-z0-9][A-Za-z0-9-]*(?:_[A-Za-z0-9]+)?$",
+              "description": "Only this workspace's rows"
+            },
+            "required": false,
+            "description": "Only this workspace's rows",
+            "name": "workspace",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "date-time",
+              "description": "Only rows before this time (paging)"
+            },
+            "required": false,
+            "description": "Only rows before this time (paging)",
+            "name": "before",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,3}$",
+              "description": "At most this many (default 100, at most 1000)"
+            },
+            "required": false,
+            "description": "At most this many (default 100, at most 1000)",
+            "name": "limit",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The audit rows",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuditList"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is not valid (`bad_request`, `confirm_required`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No launch token or access key, or no GitHub token (`unauthorized`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "421": {
+            "description": "The Host header is not one this core answers (`misdirected`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "webhooks": {}
+}
