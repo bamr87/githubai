@@ -2,6 +2,15 @@
 
 All notable changes to this project are documented in this file. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.7.1](https://github.com/bamr87/githubai/compare/v0.7.0...v0.7.1) (2026-12-08)
+
+
+### Fixed
+
+* **ci:** probe the credential inside each lane, not in a separate job ([34f4287](https://github.com/bamr87/githubai/commit/34f42870d4039799473a002b6becc5051e8adb0a))
+* **ci:** skip, not fail, the Claude lanes when no credential is reachable ([6b49148](https://github.com/bamr87/githubai/commit/6b4914803a6be5c711a3115392c0a49155be83a5))
+* **ci:** skip, not fail, the Claude lanes when no credential is reachable ([c42ce88](https://github.com/bamr87/githubai/commit/c42ce883518d8cb6d9eaf10dd80d67f9c23d4e2e))
+
 ## [0.7.0](https://github.com/bamr87/githubai/compare/v0.6.1...v0.7.0) (2026-11-23)
 
 
