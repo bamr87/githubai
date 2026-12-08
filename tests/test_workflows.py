@@ -68,6 +68,26 @@ def test_oauth_only_auth_everywhere(claude_workflow_files):
             )
 
 
+def test_claude_lanes_fail_closed_without_a_credential(repo_root):
+    """With no credential reachable, the review and auto-merge lanes skip the Claude call,
+    and auto-merge also skips acting on a verdict it never got: no verdict never means a merge."""
+    gated = {
+        "claude-review.yml": {"Review with Claude"},
+        "claude-auto-merge.yml": {"Evaluate with Claude (read-only)", "Act on verdict"},
+    }
+    for name, expected in gated.items():
+        (job,) = load_yaml(repo_root / ".github" / "workflows" / name)["jobs"].values()
+        steps = {step.get("name"): step for step in job["steps"]}
+        probe = steps["Claude credential present?"]
+        assert probe["id"] == "credential"
+        assert probe["env"]["ARMED"] == "${{ secrets.CLAUDE_CODE_OAUTH_TOKEN != '' }}"
+        for step_name in expected:
+            condition = steps[step_name].get("if", "")
+            assert "steps.credential.outputs.armed == 'true'" in condition.split(" && ") and "||" not in condition, (
+                f"{name}: '{step_name}' must require the credential probe's `armed` output"
+            )
+
+
 def test_automation_workflows_are_reusable(claude_workflow_files):
     for path in claude_workflow_files:
         triggers = load_yaml(path)[True] if True in load_yaml(path) else load_yaml(path).get("on")

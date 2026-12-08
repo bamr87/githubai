@@ -131,9 +131,26 @@ jobs:
       - name: Remove framework checkout
         run: rm -rf .githubai-framework
 
+      # A Dependabot-triggered run gets no repository secrets (Dependabot has its
+      # own secret store), so claude-code-action failed with `Environment variable
+      # validation failed`: a red check for a missing credential, not for anything
+      # in the pull request. Probe first (a comparison, never the value). Without a
+      # credential there is no verdict, so both the evaluation and the action on it
+      # skip: no verdict never means a merge (fail closed).
+      - name: Claude credential present?
+        id: credential
+        env:
+          ARMED: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN != '' }}
+        run: |
+          echo "armed=$ARMED" >> "$GITHUB_OUTPUT"
+          if [ "$ARMED" != "true" ]; then
+            echo "::warning title=Claude Auto-Merge skipped::No CLAUDE_CODE_OAUTH_TOKEN reachable from this run (a Dependabot run has no repository secrets); no verdict, so nothing merges automatically."
+            printf '### Claude Auto-Merge skipped: no credential\n\nNo verdict, so nothing merges automatically. To evaluate Dependabot pull requests, add `CLAUDE_CODE_OAUTH_TOKEN` as a Dependabot secret.\n' >> "$GITHUB_STEP_SUMMARY"
+          fi
+
       - name: Evaluate with Claude (read-only)
         id: verdict
-        if: steps.cfg.outputs.auto_merge_enabled == 'true'
+        if: steps.cfg.outputs.auto_merge_enabled == 'true' && steps.credential.outputs.armed == 'true'
         uses: anthropics/claude-code-action@v1
         with:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
@@ -174,7 +191,7 @@ jobs:
             ${{ steps.cfg.outputs.prompt_context }}
 
       - name: Act on verdict
-        if: steps.cfg.outputs.auto_merge_enabled == 'true'
+        if: steps.cfg.outputs.auto_merge_enabled == 'true' && steps.credential.outputs.armed == 'true'
         env:
           GH_TOKEN: ${{ steps.agent-token.outputs.token || github.token }}
           VERDICT: ${{ steps.verdict.outputs.structured_output }}
