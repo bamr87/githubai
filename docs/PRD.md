@@ -89,8 +89,9 @@ Every user-facing capability has a stable id in the feature catalog [`features/f
 | [GHAI-004](../features/features.yml) | Implement and auto-merge lanes | shipped | [`.github/workflows/claude-implement.yml`](../.github/workflows/claude-implement.yml) · [`README.md`](../README.md) | §1 |
 | [GHAI-005](../features/features.yml) | PR review, maintenance and release lanes | shipped | [`.github/workflows/claude-review.yml`](../.github/workflows/claude-review.yml) · [`README.md`](../README.md) | §1 |
 | [GHAI-006](../features/features.yml) | GitHub App relay and org policy | shipped | [`app`](../app) · [`README.md`](../README.md) | §1 |
-| [GHAI-007](../features/features.yml) | Constitution missions | planned | [`docs/constitution.md`](constitution.md) · [`docs/PRD.md`](PRD.md) | MR1 |
+| [GHAI-007](../features/features.yml) | Constitution missions | shipped | [`docs/constitution.md`](constitution.md) · [`docs/PRD.md`](PRD.md) | MR1 |
 | [GHAI-008](../features/features.yml) | The agent identity App | shipped | [`app/identity`](../app/identity) · [`app/identity/README.md`](../app/identity/README.md) | §1 |
+| [GHAI-014](../features/features.yml) | GitHub Projects project-management loop | planned | [`https://github.com/bamr87/githubai/issues/134`](https://github.com/bamr87/githubai/issues/134) · [`docs/PRD.md`](PRD.md) | PM1 |
 
 **Requirement → feature trace**
 
@@ -98,6 +99,7 @@ Every user-facing capability has a stable id in the feature catalog [`features/f
 | --- | --- |
 | §1 | GHAI-001, GHAI-002, GHAI-003, GHAI-004, GHAI-005, GHAI-006, GHAI-008 |
 | MR1 | GHAI-007 |
+| PM1 | GHAI-014 |
 <!-- features:end -->
 
 ## 5. Milestones
@@ -106,6 +108,12 @@ Every user-facing capability has a stable id in the feature catalog [`features/f
 - **M2** — tagged `v1` releases; stubs pin by default; adoption in 3+ real repos of different types; prompt tuning from field results.
 - **M3** — hosted GitHubAI App. *Built:* multi-tenant relay with installation lifecycle, per-org policy read from each org's own `.github` repo, read-only activity dashboard behind GitHub sign-in, webhook deduplication, per-installation rate limits, 30-day telemetry retention, and a Node test suite in CI ([app/](app/)). *Remaining, and deliberately not engineering work:* a hosted deployment, a published privacy policy and terms, verified-publisher status, and a pricing decision before plan limits mean anything ([app/MARKETPLACE.md](app/MARKETPLACE.md)).
 - **M4** — fleet intelligence: cross-repo health rollups, org-wide maintenance campaigns, standards drift detection across an organization.
+
+**Requirement**
+
+- PM1: githubai can manage and sync a GitHub Projects board across many repositories (intake, triage and status sync, epic roll-ups, a maintainer queue and reports) using GitHub App installation tokens with the minimal Projects permissions. Requested by the maintainer on 2026-11-02 in [#134](https://github.com/bamr87/githubai/issues/134); planned, not scheduled.
+
+Feature [GHAI-014](../features/features.yml) traces to requirement PM1.
 
 ## 6. OOS (Out of Scope)
 
