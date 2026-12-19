@@ -75,7 +75,7 @@ features:
     title: "Constitution missions"
     description: "One direction statement and exactly three numbered missions in constitution §1, with matching README and AGENTS.md taglines linked to that section."
     implemented: true
-    status: planned
+    status: shipped
     prd: [MR1]
     surface: docs
     link: "docs/constitution.md"
@@ -89,3 +89,12 @@ features:
     surface: infra
     link: "app/identity"
     docs: "app/identity/README.md"
+  - id: GHAI-014
+    title: "GitHub Projects project-management loop"
+    description: "Manage and sync a GitHub Projects board across many repositories as a standard githubai capability: intake, triage and status sync, epic roll-ups, a maintainer queue and reports, using GitHub App installation tokens with the minimal Projects permissions (issue #134, from the hub harness in bamr87/bamr87#588). GHAI-009 to GHAI-013 are taken by the rebuild in #156."
+    implemented: false
+    status: planned
+    prd: [PM1]
+    surface: infra
+    link: "https://github.com/bamr87/githubai/issues/134"
+    docs: "docs/PRD.md"

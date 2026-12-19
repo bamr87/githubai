@@ -1,10 +1,10 @@
 <!-- kit: governance v0.1.0 -->
 # 0002 — Missions
 
-- **Status:** proposed
+- **Status:** ratified
 - **Date:** 2026-11-16
 - **Proposed by:** Grok Bot (agent), at the maintainer's request
-- **Ratified by:**
+- **Ratified by:** the maintainer (bamr87), by merging [#147](https://github.com/bamr87/githubai/pull/147) on 2026-11-18
 - **Affects:** constitution §1; PRD §1.1; feature GHAI-007
 - **Supersedes:** none
 - **Related:** [docs/PRD.md](../../docs/PRD.md) §1.1; feature GHAI-007
