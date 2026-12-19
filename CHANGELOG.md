@@ -2,6 +2,13 @@
 
 All notable changes to this project are documented in this file. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.8.0](https://github.com/bamr87/githubai/compare/v0.7.1...v0.8.0) (2026-12-17)
+
+
+### Added
+
+* import bamr87/ai-seed under ai-seed/ with full history ([#123](https://github.com/bamr87/githubai/issues/123)) ([65c0a06](https://github.com/bamr87/githubai/commit/65c0a060ab9804b58559542f013190098ba3ea1c))
+
 ## [0.7.1](https://github.com/bamr87/githubai/compare/v0.7.0...v0.7.1) (2026-12-08)
 
 
